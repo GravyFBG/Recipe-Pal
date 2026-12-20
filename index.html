@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="config.js?v=1.12"></script>
+<script src="config.js?v=1.14"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -665,6 +665,11 @@ html[data-scheme="contrast"] .card,html[data-scheme="contrast"] .row{background-
 /* editor: every option shown in full, with a thin line between options */
 #ef .optl{border-bottom:1px solid var(--line);padding:10px 0 14px;margin:0}
 #ef .optl .more{display:none!important}
+#ef .optl.collapsed .chip.addnm,#ef .optl.collapsed .addnmw{display:none}
+#ef .chip.addnm{border-style:dashed;color:var(--mute)}
+#ef .addnmw{display:inline-flex;gap:6px;align-items:center}
+#ef .addnmw input{min-height:40px;width:150px;margin:0;padding:6px 12px;border-radius:999px}
+#ef .addnmw .btn{min-height:40px}
 /* settings pop-up + theme cards */
 .modal.pop{background:rgba(0,0,0,.18);align-items:flex-start;justify-content:flex-end;padding:0 10px}
 .modal.pop .mbox{max-width:400px;border-radius:20px;max-height:calc(100vh - 90px);box-shadow:0 14px 40px rgba(0,0,0,.28);border:1.5px solid var(--line);padding:14px 16px 8px}
@@ -718,6 +723,8 @@ html[data-scheme="contrast"] .card,html[data-scheme="contrast"] .row{background-
 .acct li span{flex:1;overflow:hidden;text-overflow:ellipsis}
 .acct li i{font-style:normal;font-size:12px;font-weight:700;color:var(--mute)}
 .acct .row2{display:flex;gap:8px}.acct .row2 input{flex:1}
+#gfiles{width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;padding:0 10px}
+.acct a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .afs{display:none!important}
 .spd{border-bottom:1px solid var(--line)}.spd:last-of-type{border-bottom:0}
 .spd summary{display:flex;align-items:center;gap:10px;min-height:56px;cursor:pointer;list-style:none;font-weight:700;font-size:16px}
@@ -1287,12 +1294,12 @@ function warn(t){const w=$('#warn');w.textContent=t||'';w.hidden=!t;measure()}
 /* ---------- Google Drive storage: all recipes live in one JSON file in the owner's Drive ----------
    Works like Budget Crisis: Google sign-in (drive.file permission only), changes show instantly,
    wait on the phone when offline, and are written to Drive in the background. */
-const APP_VERSION='1.12';
+const APP_VERSION='1.14';
 const CFG=window.RECIPE_CONFIG||{};
 const SCOPE='https://www.googleapis.com/auth/drive.file';
 const FILE_NAME='Recipes Through Time data.json',OLD_FILE_NAME='Recipe Box data.json';
 const DRIVE='https://www.googleapis.com/drive/v3',UPLOAD='https://www.googleapis.com/upload/drive/v3';
-const GK={token:'rb_token',file:'rb_file',email:'rb_email',cache:'rb_cache',pending:'rb_pending'};
+const GK={token:'rb_token',file:'rb_file',email:'rb_email',cache:'rb_cache',pending:'rb_pending',files:'rb_files'};
 const gs={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const needsTap=m=>Object.assign(new Error(m||'Tap "Continue with Google" to sync.'),{needsTap:true});
 const GD={fileId:null,server:null,version:null,pending:gs.get(GK.pending)||[],sync:'',saving:false,email:'',owner:null,canShare:false,people:null,lr:[],lb:[]};
@@ -1329,7 +1336,7 @@ async function gfetch(url,opts={}){
 const gq=x=>encodeURIComponent(x);
 async function aboutMe(){return (await (await gfetch(DRIVE+'/about?fields=user(emailAddress,displayName)')).json()).user}
 async function findFiles(){return (await (await gfetch(`${DRIVE}/files?q=${gq(`(name='${FILE_NAME}' or name='${OLD_FILE_NAME}') and trashed=false`)}&orderBy=modifiedTime desc&fields=files(id,modifiedTime)&supportsAllDrives=true&includeItemsFromAllDrives=true`)).json()).files||[]}
-async function fileMeta(id){return (await gfetch(`${DRIVE}/files/${id}?fields=version,trashed,owners(emailAddress,displayName),capabilities(canShare)&supportsAllDrives=true`)).json()}
+async function fileMeta(id){return (await gfetch(`${DRIVE}/files/${id}?fields=name,version,trashed,owners(emailAddress,displayName),capabilities(canShare)&supportsAllDrives=true`)).json()}
 async function readFile(id){
   const [meta,data]=await Promise.all([fileMeta(id),gfetch(`${DRIVE}/files/${id}?alt=media&supportsAllDrives=true`).then(r=>r.json())]);
   if(meta.trashed)throw Object.assign(new Error('The recipe file is in the Drive trash. Restore it from drive.google.com → Trash.'),{notFound:true});
@@ -1421,7 +1428,7 @@ function gsyncUI(){
 async function gload(){
   const {meta,data}=await readFile(GD.fileId);
   if(data&&data.app&&data.app!=='recipe-box')throw new Error('That file isn’t a Recipes Through Time file.');
-  GD.owner=(meta.owners||[])[0]||null;GD.canShare=!!(meta.capabilities&&meta.capabilities.canShare);
+  GD.owner=(meta.owners||[])[0]||null;GD.canShare=!!(meta.capabilities&&meta.capabilities.canShare);GD.fileName=meta.name||FILE_NAME;rememberFile(GD.fileId,GD.fileName,GD.owner);
   guse(gnorm(data),meta.version);setSync('ok');gemit(false);
 }
 async function grefresh(){
@@ -1480,23 +1487,46 @@ async function continueWithGoogle(btn){
   catch(e){if(e.needsTap||/sign-in/i.test(e.message)){toast(e.message);return}gbootErr(e)}
   finally{if(btn){btn.disabled=false;btn.textContent='Continue with Google'}}
 }
-async function createNewFile(btn){
+async function createNewFile(btn,empty,fname){
   const tok=getToken(true),email=($('#gemail')||{}).value?.trim()||'';
   if(email&&!/^\S+@\S+\.\S+$/.test(email))return toast('That email doesn’t look right.');
   btn.disabled=true;btn.textContent='Creating…';
   try{await tok;
-    const d=gnorm({recipes:Object.fromEntries([...recipes.values()].map(r=>[r.id,r])),meta:BARX.length?{bar:{items:BARX}}:{}});
-    const id=await createDriveFile({name:FILE_NAME,mimeType:'application/json',description:'Recipes for the Recipes Through Time app. Don’t edit by hand.'},JSON.stringify(d));
+    if(empty&&GD.pending.length){await gflush();if(GD.pending.length&&!confirm(GD.pending.length+' change(s) haven’t reached Drive yet and will be lost. Start a new file anyway?'))return}
+    const d=empty?gnorm({}):gnorm({recipes:Object.fromEntries([...recipes.values()].map(r=>[r.id,r])),meta:BARX.length?{bar:{items:BARX}}:{}});
+    const id=await createDriveFile({name:fname?fname.replace(/[\\/]/g,'-')+'.json':FILE_NAME,mimeType:'application/json',description:'Recipes for the Recipes Through Time app. Don’t edit by hand.'},JSON.stringify(d));
     GD.fileId=id;gs.set(GK.file,id);GD.pending=[];gs.set(GK.pending,[]);
     if(email){try{await shareFile(id,email);toast('Shared with '+email)}catch(e){toast('Made the file, but sharing failed: '+e.message)}}
-    await gconnect();
+    GD.version=null;GD.server=null;await gconnect();if(empty){go('');toast('Started a new, empty recipe file');if(!$('#modal').hidden)backupPanel()}
   }catch(e){toast(e.message)}
-  finally{btn.disabled=false;btn.textContent='Start a new recipe file'}
+  finally{if(btn.isConnected){btn.disabled=false;btn.textContent=empty?'Start a new file':'Start a new recipe file'}}
 }
 async function openShared(btn){
   btn.disabled=true;
   try{const id=await pickSharedFile();if(!id)return;GD.fileId=id;gs.set(GK.file,id);await gconnect()}
   catch(e){toast(e.message)}finally{btn.disabled=false}
+}
+/* recipe files this device has opened, newest first, to switch between */
+function rememberFile(id,name,owner){if(!id)return;const L=(gs.get(GK.files)||[]).filter(f=>f.id!==id);L.unshift({id,name:name||FILE_NAME,owner:owner?(owner.displayName||owner.emailAddress||''):'',at:new Date().toISOString()});gs.set(GK.files,L.slice(0,12))}
+function forgetFile(id){gs.set(GK.files,(gs.get(GK.files)||[]).filter(f=>f.id!==id))}
+async function switchFile(id){
+  if(!id||id===GD.fileId)return;
+  const prev={id:GD.fileId,server:GD.server,version:GD.version};
+  if(GD.pending.length){await gflush();if(GD.pending.length&&!confirm(GD.pending.length+' change(s) haven’t reached Drive yet and will be lost if you switch. Switch anyway?')){if(!$('#modal').hidden)backupPanel();return}}
+  GD.fileId=id;GD.server=null;GD.version=null;GD.pending=[];gs.set(GK.pending,[]);
+  try{await getToken(true);await gload();gs.set(GK.file,id);go('');toast('Switched to '+(GD.fileName||'that file'))}
+  catch(e){if(e.notFound)forgetFile(id);GD.fileId=prev.id;GD.server=prev.server;GD.version=prev.version;toast(e.notFound?'That file isn’t available any more, so it was taken off the list.':e.message)}
+  if(!$('#modal').hidden)backupPanel();
+}
+async function openOtherFile(btn){btn.disabled=true;try{const id=await pickSharedFile();if(id)await switchFile(id)}catch(e){toast(e.message)}finally{if(btn.isConnected)btn.disabled=false}}
+document.addEventListener('change',e=>{if(e.target.id==='gfiles')switchFile(e.target.value)});
+function filesHTML(){
+  const L=(gs.get(GK.files)||[]);if(!L.some(f=>f.id===GD.fileId))L.unshift({id:GD.fileId,name:GD.fileName||FILE_NAME,owner:''});
+  const lbl=f=>esc(String(f.name||FILE_NAME).replace(/\.json$/i,''))+(f.owner?' · '+esc(f.owner):'');
+  return `<div class="acct"><b style="font-size:14px">Recipe file</b>
+  <select id="gfiles" aria-label="Recipe file to use">${L.map(f=>`<option value="${esc(f.id)}"${f.id===GD.fileId?' selected':''}>${lbl(f)}</option>`).join('')}</select>
+  <p class="hint">${L.length>1?'Pick a file you’ve opened before to switch to it. ':''}Rename files in Google Drive to tell them apart.</p>
+  <div class="btns"><a class="btn" href="https://drive.google.com/file/d/${encodeURIComponent(GD.fileId)}/view" target="_blank" rel="noopener">Show in Drive</a><button class="btn" data-act="gopen2">Open another file…</button><button class="btn" data-act="gnew2">Start a new file</button></div></div>`;
 }
 function signOutDevice(){
   if(GD.pending.length&&!confirm(GD.pending.length+' change(s) haven’t reached Drive yet and will be lost. Sign out anyway?'))return;
@@ -1509,7 +1539,7 @@ function signOutDevice(){
 function acctHTML(){
   if(!GD.fileId)return `<h3 style="margin:18px 0 4px">Google account</h3><p class="hint">Not signed in. Your recipes are only on this device.</p><div class="btns"><button class="btn pri" data-act="gsign">Continue with Google</button></div>`;
   const own=GD.owner&&GD.owner.emailAddress&&GD.owner.emailAddress.toLowerCase()===GD.email;
-  return `<h3 style="margin:18px 0 4px">Account &amp; sharing</h3>
+  return `<h3 style="margin:18px 0 4px">Recipe file &amp; sharing</h3>${filesHTML()}
   <p class="hint">Signed in as <b>${esc(GD.email||'…')}</b>. ${own?'The recipe file is in your Drive.':GD.owner?`The recipe file belongs to ${esc(GD.owner.displayName||GD.owner.emailAddress)}.`:''}</p>
   <div class="acct"><b style="font-size:14px">People who can open and edit your recipes</b><ul id="gpeople"><li><span class="hint">Loading…</span></li></ul>
   ${GD.canShare?`<div class="row2"><input id="gaddem" type="email" placeholder="Their Google email" autocomplete="off"><button class="btn pri" data-act="gshare">Add</button></div><p class="hint">They get an email from Google. Then they open this app, tap Continue with Google, and choose “Open a file shared with me”.</p>`:''}
@@ -1555,6 +1585,8 @@ if(location.hostname==='127.0.0.1')window.__t={GD,put,grefresh,get recipes(){ret
 /* ---------- Settings › Update log + About ---------- */
 /* Newest first: [date, version, [what changed]]. Add one entry per release. */
 const CHANGELOG=[
+ ['12/19/26','1.14',['Settings › Backup & sharing › Recipe file: a dropdown of the recipe files you’ve opened before, to switch between them','Show in Drive, Open another file… and Start a new file (starts empty; your current file stays in Drive)']],
+ ['12/19/26','1.13',['Chef names are no longer built in: tap “+ Add name” to type one, with names from your other recipes suggested','Names already saved on recipes are kept','Picking N/A folds that option down to just N/A; tap N/A again to bring the choices back']],
  ['12/19/26','1.12',['Recipe editor: every option is shown in full again, so you can pick several without anything closing, with a thin line between options','Fixed: Dreamcaster’s ripples kept moving with Moving backgrounds turned off']],
  ['12/19/26','1.11',['Recipe editor: each option is now one tidy row showing what’s picked (like “Glass  Coupe ›”); tap a row to open its choices, one at a time','Single-choice options close by themselves once you pick','Paste a whole recipe now sits just above Ingredients']],
  ['12/19/26','1.10',['Removed the full screen button and the Always open full screen setting: the installed app already fills the screen','The strip behind the phone’s bottom gesture bar is no longer orange','Added About and this Update log to Settings']],
@@ -1826,6 +1858,24 @@ const TIMES=[5,10,15,20,30,45,60,90,120,180,240,360,480,720];
 const SERV=[1,2,4,6,8,10,12];
 const NAL={category:'Course / style',cuisine:'Cuisine',spirit:'Base spirit',glass:'Glass',garnish:'Garnish',rim:'Rim',makers:'Chef',method:'Method',servings:'Servings',ovenTemp:'Temperature',grillFan:'Grill fan',prepMinutes:'Prep time',cookMinutes:'Cook time'};
 const naChip=(k,on)=>`<button type="button" class="chip na${on?' on':''}" data-pick="${k}" data-nav="1" aria-pressed="${on}">N/A</button><input type="hidden" name="na:${k}" value="${on?1:''}">`;
+/* chef names: none are built in; "+ Add name" types one, suggesting names used on other recipes */
+function addNameBox(btn){
+  if(btn.previousElementSibling&&btn.previousElementSibling.classList.contains('addnmw')){btn.previousElementSibling.querySelector('input').focus();return}
+  const have=new Set([...btn.parentElement.querySelectorAll('[data-mk]')].map(c=>c.dataset.mk.toLowerCase()));
+  const names=[...new Set([...recipes.values()].flatMap(x=>x.makers||[]))].filter(n=>!have.has(n.toLowerCase())).sort((a,b)=>a.localeCompare(b));
+  const w=document.createElement('span');w.className='addnmw';
+  w.innerHTML=`<input type="text" class="addnm-in" list="nmlist" placeholder="Name" autocomplete="off" enterkeyhint="done" aria-label="Chef name"><datalist id="nmlist">${names.map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist><button type="button" class="btn sm" data-addok="1">Add</button>`;
+  btn.before(w);btn.hidden=true;w.querySelector('input').focus();
+}
+function addNameDone(inp){
+  if(!inp)return;const w=inp.closest('.addnmw'),pg=w.parentElement,btn=pg.querySelector('.addnm'),v=inp.value.trim().replace(/\s+/g,' ');
+  w.remove();if(btn)btn.hidden=false;if(!v)return;
+  let chip=[...pg.querySelectorAll('[data-mk]')].find(c=>c.dataset.mk.toLowerCase()===v.toLowerCase());
+  if(!chip){chip=document.createElement('button');chip.type='button';chip.className='chip';chip.dataset.mk=v;chip.setAttribute('aria-pressed','false');chip.textContent=v;btn.before(chip)}
+  if(!chip.classList.contains('on'))chip.click();
+}
+document.addEventListener('keydown',e=>{if(e.target.classList&&e.target.classList.contains('addnm-in')){if(e.key==='Enter'){e.preventDefault();addNameDone(e.target)}else if(e.key==='Escape'){e.target.value='';addNameDone(e.target)}}});
+document.addEventListener('focusout',e=>{if(e.target.classList&&e.target.classList.contains('addnm-in')){const inp=e.target;setTimeout(()=>{if(inp.isConnected&&!inp.closest('.addnmw').contains(document.activeElement))addNameDone(inp)},150)}});
 const MORE='<button type="button" class="more" data-more="1" aria-label="Show all options">⋯</button>';
 function pick(r,k,label,list,o={}){
   const isNA=(r.na||[]).includes(k)||NONE.test(String(r[k]??'').trim()),cur=isNA?'':String(r[k]??''),lc=cur.toLowerCase();
@@ -1878,7 +1928,7 @@ function renderEdit(p){
   <form class="card form k-${r.kind}" id="ef" data-eid="${esc(r.id)}" autocomplete="off">
     <div class="khead"><h1 style="font-size:30px">${recipes.has(r.id)?'Edit recipe':'New recipe'}</h1><button type="button" class="ib sm" data-act="fs" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
     ${inp('title','Name','text','required')}
-    ${(()=>{const mna=(r.na||[]).includes('makers');return `<div class="f pf${(r.makers||[]).length||mna?' collapsed':''}${mna?' isna':''}" data-k="makers"><span>Chef</span><div class="pg mkset">`})()}${[...new Set([...PEOPLE,...(r.makers||[])])].map(n=>{const on=(r.makers||[]).includes(n);return `<button type="button" class="chip${on?' on':''}" data-mk="${esc(n)}" aria-pressed="${on}">${esc(n)}</button>`}).join('')}${naChip('makers',(r.na||[]).includes('makers'))}${MORE}</div><input type="hidden" name="makers" value="${esc((r.makers||[]).join(','))}"></div>
+    ${(()=>{const mna=(r.na||[]).includes('makers');return `<div class="f pf${(r.makers||[]).length||mna?' collapsed':''}${mna?' isna':''}" data-k="makers"><span>Chef</span><div class="pg mkset">`})()}${[...new Set(r.makers||[])].map(n=>{const on=true;return `<button type="button" class="chip${on?' on':''}" data-mk="${esc(n)}" aria-pressed="${on}">${esc(n)}</button>`}).join('')}<button type="button" class="chip addnm" data-addnm="1">+ Add name</button>${naChip('makers',(r.na||[]).includes('makers'))}${MORE}</div><input type="hidden" name="makers" value="${esc((r.makers||[]).join(','))}"></div>
     <div class="f pf"><span>Rating</span><div class="pg stars" data-g="rating">${[1,2,3,4,5].map(n=>`<button type="button" data-star="${n}" aria-label="${n} star${n>1?'s':''}" aria-pressed="${rt>=n}">${rt>=n?'★':'☆'}</button>`).join('')}<input name="rating" type="hidden" value="${rt||''}"></div></div>
     <div class="f pf collapsed" data-k="status"><span>Status</span><div class="pg stset">${[['incomplete','Incomplete'],['needswork','Needs work'],['needstesting','Needs testing'],['','Ready']].map(([k,l])=>`<button type="button" class="chip st-${k||'ok'}${(r.status||'')===k?' on':''}" data-est="${k}" aria-pressed="${(r.status||'')===k}">${l}</button>`).join('')}${MORE}</div><input type="hidden" name="status" value="${esc(r.status||'')}"></div>
     <div class="kwrap"><span>Recipe type</span><div class="kinds" role="group" aria-label="Recipe type"><button type="button" class="f" data-k="food" aria-pressed="${r.kind==='food'}">Cooking</button><button type="button" class="f" data-k="baking" aria-pressed="${r.kind==='baking'}">Baking</button><button type="button" class="c" data-k="cocktail" aria-pressed="${isC&&!isS}">Cocktail</button><button type="button" class="c" data-k="shot" aria-pressed="${isS}">Shot</button></div></div>
@@ -2284,6 +2334,8 @@ document.addEventListener('click',async e=>{
   else if(d.fk){(S.f[d.fk]??=new Set());S.f[d.fk].has(d.v)?S.f[d.fk].delete(d.v):S.f[d.fk].add(d.v);b.classList.toggle('on');render()}
   else if(d.lpick&&S.pick){S.pick.has(d.lpick)?S.pick.delete(d.lpick):S.pick.add(d.lpick);renderList()}
   else if(d.est!==undefined&&b.closest('#ef')){$('#ef [name=status]').value=d.est;b.parentElement.querySelectorAll('.chip').forEach(c=>{const on=c===b;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on)});const g=b.closest('.pf');setTimeout(()=>g.classList.add('collapsed'),350)}
+  else if(d.addnm&&b.closest('#ef')){addNameBox(b)}
+  else if(d.addok){addNameDone(b.parentElement.querySelector('input'))}
   else if(d.mk!==undefined&&b.closest('#ef')){{const g0=b.closest('.pf'),nv=g0.querySelector('input[name="na:makers"]');if(nv)nv.value='';g0.classList.remove('isna');g0.querySelectorAll('.chip.na').forEach(c=>{c.classList.remove('on');c.setAttribute('aria-pressed','false')})}const on=!b.classList.contains('on');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);$('#ef [name=makers]').value=[...b.parentElement.querySelectorAll('.chip.on')].map(c=>c.dataset.mk).join(',');const g=b.closest('.pf');if(on)setTimeout(()=>g.classList.add('collapsed'),350);else if(!g.querySelector('.chip.on'))g.classList.remove('collapsed')}
   else if(d.open)go('r-'+d.open);
   else if(d.tag){S.f.tags=new Set([d.tag]);go('')}
@@ -2375,6 +2427,8 @@ document.addEventListener('click',async e=>{
     case 'gunshare':unsharePerson(b.dataset.pid,b.dataset.em);break;
     case 'glink':shareAppLink();break;
     case 'gout':signOutDevice();break;
+    case 'gopen2':openOtherFile(b);break;
+    case 'gnew2':{const nm=prompt('Name for the new, empty recipe file (your current file stays in Drive, and you can switch back from this list):','Recipes 2');if(nm&&nm.trim())createNewFile(b,true,nm.trim());break}
     case 'backup':backupPanel();break;
     case 'zstep':{const dir=Number(b.dataset.d),k=b.dataset.k;
       if(k==='i'){const i=Math.max(0,IFSZ.findIndex(z=>z[0]===IFS)),n=IFSZ[Math.min(IFSZ.length-1,Math.max(0,i+dir))];IFS=n[0];applyIFS();try{localStorage.setItem('recipebox.ingfs',IFS)}catch(err){}}
@@ -2421,7 +2475,7 @@ measure();route();
 /* ---------- editor: show every option in full, with a line between options ---------- */
 (function(){
   const rowsOf=ef=>[...ef.children].filter(el=>(el.classList.contains('pf')||el.classList.contains('kwrap'))&&!el.querySelector('#ingEd,textarea'));
-  let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;const ef=document.getElementById('ef');if(!ef)return;rowsOf(ef).forEach(r=>{if(!r.classList.contains('optl'))r.classList.add('optl');if(r.classList.contains('collapsed'))r.classList.remove('collapsed')})})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;const ef=document.getElementById('ef');if(!ef)return;rowsOf(ef).forEach(r=>{if(!r.classList.contains('optl'))r.classList.add('optl');const na=r.classList.contains('isna')||!!r.querySelector('.chip.na.on');if(na&&!r.classList.contains('collapsed'))r.classList.add('collapsed');else if(!na&&r.classList.contains('collapsed'))r.classList.remove('collapsed')})})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 })();
 </script>
 <script>
