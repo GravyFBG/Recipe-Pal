@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="config.js?v=1.11"></script>
+<script src="config.js?v=1.12"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -653,7 +653,7 @@ body.fs .ib.sm[data-act=fs]{visibility:hidden}
 #split::after{background:var(--food)!important;opacity:1!important}
 
 /* ===== themes from Lyric Buddy (picked in Settings, saved per device) ===== */
-html.noanim body::before,html.noanim body::after,html.noanim #wx,html.noanim #wx *{animation:none!important}
+html.noanim body::before,html.noanim body::after,html.noanim #wx,html.noanim #wx *,html.noanim[data-scheme] body::before,html.noanim[data-scheme] body::after,html.noanim[data-scheme] #wx *{animation:none!important}
 html[data-scheme] h1,html[data-scheme] h2,html[data-scheme] h3,html[data-scheme] .brand{font-family:var(--hf),"Schibsted Grotesk",system-ui,sans-serif}
 html[data-scheme] .steps li,html[data-scheme] .ing .it{font-family:var(--lyf),"Schibsted Grotesk",system-ui,sans-serif}
 html[data-scheme] .lhead:not(.sc){background:color-mix(in srgb,var(--surface) 72%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -662,18 +662,9 @@ html[data-scheme] .card{background-color:color-mix(in srgb,var(--surface) 78%,tr
 html[data-scheme="contrast"] .card,html[data-scheme="contrast"] .row{background-color:var(--surface);backdrop-filter:none}
 #wx{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;display:none}
 #stars{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-/* editor: each option is one summary row (Chef  Matt L ›); tap to open its choices, one at a time */
-#ef .acc{display:block;border-bottom:1px solid var(--line);padding:0;margin:0}
-#ef .acc>.acch{display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer;font-size:16px;font-weight:700;color:var(--ink);-webkit-user-select:none;user-select:none}
-#ef .acc>.acch small{display:none}
-#ef .accv{margin-left:auto;font-style:normal;font-weight:500;font-size:15px;color:var(--mute);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;max-width:62%}
-#ef .accv.set{color:var(--ink)}
-#ef .accv.stars{color:var(--acc);letter-spacing:1px}
-#ef .acch::after{content:"";flex:none;width:9px;height:9px;border-right:2.5px solid var(--mute);border-bottom:2.5px solid var(--mute);transform:rotate(-45deg);margin-right:4px;transition:transform .2s}
-#ef .acc.open>.acch::after{transform:rotate(45deg);margin-top:-5px}
-#ef .acc:not(.open)>:not(.acch){display:none!important}
-#ef .acc.open{padding-bottom:14px}
-#ef .acc.open>.acch{color:var(--acct,var(--acc))}
+/* editor: every option shown in full, with a thin line between options */
+#ef .optl{border-bottom:1px solid var(--line);padding:10px 0 14px;margin:0}
+#ef .optl .more{display:none!important}
 /* settings pop-up + theme cards */
 .modal.pop{background:rgba(0,0,0,.18);align-items:flex-start;justify-content:flex-end;padding:0 10px}
 .modal.pop .mbox{max-width:400px;border-radius:20px;max-height:calc(100vh - 90px);box-shadow:0 14px 40px rgba(0,0,0,.28);border:1.5px solid var(--line);padding:14px 16px 8px}
@@ -1296,7 +1287,7 @@ function warn(t){const w=$('#warn');w.textContent=t||'';w.hidden=!t;measure()}
 /* ---------- Google Drive storage: all recipes live in one JSON file in the owner's Drive ----------
    Works like Budget Crisis: Google sign-in (drive.file permission only), changes show instantly,
    wait on the phone when offline, and are written to Drive in the background. */
-const APP_VERSION='1.11';
+const APP_VERSION='1.12';
 const CFG=window.RECIPE_CONFIG||{};
 const SCOPE='https://www.googleapis.com/auth/drive.file';
 const FILE_NAME='Recipes Through Time data.json',OLD_FILE_NAME='Recipe Box data.json';
@@ -1564,6 +1555,7 @@ if(location.hostname==='127.0.0.1')window.__t={GD,put,grefresh,get recipes(){ret
 /* ---------- Settings › Update log + About ---------- */
 /* Newest first: [date, version, [what changed]]. Add one entry per release. */
 const CHANGELOG=[
+ ['12/19/26','1.12',['Recipe editor: every option is shown in full again, so you can pick several without anything closing, with a thin line between options','Fixed: Dreamcaster’s ripples kept moving with Moving backgrounds turned off']],
  ['12/19/26','1.11',['Recipe editor: each option is now one tidy row showing what’s picked (like “Glass  Coupe ›”); tap a row to open its choices, one at a time','Single-choice options close by themselves once you pick','Paste a whole recipe now sits just above Ingredients']],
  ['12/19/26','1.10',['Removed the full screen button and the Always open full screen setting: the installed app already fills the screen','The strip behind the phone’s bottom gesture bar is no longer orange','Added About and this Update log to Settings']],
  ['12/19/26','1.9',['Backups now download as recipes-through-time-(date).json and .csv']],
@@ -2426,45 +2418,10 @@ measure();route();
 }
 </script>
 <script>
-/* ---------- editor summary rows ---------- */
+/* ---------- editor: show every option in full, with a line between options ---------- */
 (function(){
   const rowsOf=ef=>[...ef.children].filter(el=>(el.classList.contains('pf')||el.classList.contains('kwrap'))&&!el.querySelector('#ingEd,textarea'));
-  function summary(row){
-    const st=row.querySelector('.pg.stars');
-    if(st){const n=st.querySelectorAll('[aria-pressed=true]').length;return n?{t:'★'.repeat(n)+'☆'.repeat(5-n),c:'stars'}:{t:'Add'}}
-    if(row.classList.contains('kwrap')){const b=row.querySelector('[aria-pressed=true]');return {t:b?b.textContent:'Pick',c:'set'}}
-    if(row.classList.contains('isna')||row.querySelector('.chip.na.on'))return {t:'N/A',c:'set'};
-    const out=[];
-    row.querySelectorAll('.pg .chip.on:not(.oth):not(.na)').forEach(c=>out.push(c.textContent.trim()));
-    row.querySelectorAll('input:not([type=hidden])').forEach(i=>{const v=i.value.trim();if(v&&!i.hidden&&!out.some(x=>x.toLowerCase()===v.toLowerCase()))out.push(i.type==='number'&&row.dataset.k==='servings'?v:v)});
-    if(!out.length){const h=row.querySelector('input[type=hidden][name]');if(h&&h.value&&!/^(status|makers)$/.test(h.name))out.push(h.value)}
-    return out.length?{t:out.join(', '),c:'set'}:{t:'Add'};
-  }
-  function paint(row){const v=row.querySelector(':scope>.acch>.accv');if(!v)return;const s=summary(row);v.textContent=s.t;v.className='accv'+(s.c?' '+s.c:'')}
-  function setup(ef){
-    ef.dataset.acc='1';
-    rowsOf(ef).forEach(row=>{const h=row.firstElementChild;if(!h||h.tagName!=='SPAN')return;
-      row.classList.add('acc');h.classList.add('acch');h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded','false');
-      const v=document.createElement('em');v.className='accv';h.append(v);paint(row)});
-  }
-  function toggle(row,open){const ef=row.closest('#ef');
-    ef.querySelectorAll('.acc.open').forEach(r=>{if(r!==row){r.classList.remove('open');r.firstElementChild.setAttribute('aria-expanded','false');paint(r)}});
-    row.classList.toggle('open',open);row.firstElementChild.setAttribute('aria-expanded',String(open));
-    if(open){row.classList.remove('collapsed');const top=row.getBoundingClientRect().top;if(top<70||top>innerHeight-160)row.scrollIntoView({block:'nearest',behavior:'smooth'})}
-    paint(row);
-  }
-  document.addEventListener('click',e=>{
-    const h=e.target.closest&&e.target.closest('#ef .acch');
-    if(h){e.preventDefault();toggle(h.parentElement,!h.parentElement.classList.contains('open'));return}
-    const row=e.target.closest&&e.target.closest('#ef .acc.open');if(!row)return;
-    const chip=e.target.closest('button');if(!chip)return;
-    requestAnimationFrame(()=>{paint(row);
-      const single=!row.dataset.multi&&!row.querySelector('.mkset')&&!chip.classList.contains('oth')&&!chip.dataset.sv&&!chip.classList.contains('more');
-      if(single&&(chip.getAttribute('aria-pressed')==='true'||chip.classList.contains('on')||chip.dataset.star))setTimeout(()=>{if(row.isConnected)toggle(row,false)},180)});
-  });
-  document.addEventListener('keydown',e=>{const h=e.target.closest&&e.target.closest('#ef .acch');if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();h.click()}});
-  document.addEventListener('input',e=>{const row=e.target.closest&&e.target.closest('#ef .acc');if(row)paint(row)});
-  let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;const ef=document.getElementById('ef');if(ef&&!ef.dataset.acc)setup(ef)})}).observe(document.body,{childList:true,subtree:true});
+  let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;const ef=document.getElementById('ef');if(!ef)return;rowsOf(ef).forEach(r=>{if(!r.classList.contains('optl'))r.classList.add('optl');if(r.classList.contains('collapsed'))r.classList.remove('collapsed')})})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 })();
 </script>
 <script>
