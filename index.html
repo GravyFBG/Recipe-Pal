@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="config.js?v=1.15"></script>
+<script src="config.js?v=1.16"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1298,7 +1298,7 @@ function warn(t){const w=$('#warn');w.textContent=t||'';w.hidden=!t;measure()}
 /* ---------- Google Drive storage: all recipes live in one JSON file in the owner's Drive ----------
    Works like Budget Crisis: Google sign-in (drive.file permission only), changes show instantly,
    wait on the phone when offline, and are written to Drive in the background. */
-const APP_VERSION='1.15';
+const APP_VERSION='1.16';
 const CFG=window.RECIPE_CONFIG||{};
 const SCOPE='https://www.googleapis.com/auth/drive.file';
 const FILE_NAME='Recipes Through Time data.json',OLD_FILE_NAME='Recipe Box data.json';
@@ -1306,7 +1306,7 @@ const DRIVE='https://www.googleapis.com/drive/v3',UPLOAD='https://www.googleapis
 const GK={token:'rb_token',file:'rb_file',email:'rb_email',cache:'rb_cache',pending:'rb_pending',files:'rb_files'};
 const gs={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const needsTap=m=>Object.assign(new Error(m||'Tap "Continue with Google" to sync.'),{needsTap:true});
-const GD={fileId:null,server:null,version:null,pending:gs.get(GK.pending)||[],sync:'',saving:false,email:'',owner:null,canShare:false,people:null,lr:[],lb:[]};
+const GD={fileId:null,server:null,version:null,pending:gs.get(GK.pending)||[],sync:'',saving:false,email:'',owner:null,canShare:false,people:null,lr:[],lm:{}};
 const G=GD;
 
 /* sign-in (Google Identity Services) */
@@ -1374,7 +1374,7 @@ function gapply(d,op){if(op.p.startsWith('recipes/')){const id=op.p.slice(8);if(
 function gview(){const d=gnorm(JSON.parse(JSON.stringify(GD.server||{})));for(const op of GD.pending)gapply(d,op);return d}
 function guse(d,v){GD.server=d;if(v)GD.version=v;gs.set(GK.cache,{fileId:GD.fileId,version:GD.version,data:d,at:new Date().toISOString()})}
 /* tells the app what's in the file (plus changes still waiting) */
-function gemit(fromCache){const d=gview();const snap={metadata:{fromCache:!!fromCache},docs:Object.entries(d.recipes).map(([id,r])=>({id,data:()=>r}))};GD.lr.forEach(f=>f(snap));const b=d.meta.bar;GD.lb.forEach(f=>f({exists:!!b,data:()=>b}))}
+function gemit(fromCache){const d=gview();const snap={metadata:{fromCache:!!fromCache},docs:Object.entries(d.recipes).map(([id,r])=>({id,data:()=>r}))};GD.lr.forEach(f=>f(snap));for(const [k,fs] of Object.entries(GD.lm)){const v=d.meta[k];fs.forEach(f=>f({exists:!!v,data:()=>v}))}}
 
 /* saving: every change waits in a list on the phone until Drive has it */
 function gqueue(op){
@@ -1384,7 +1384,7 @@ function gqueue(op){
   return Promise.resolve();
 }
 const gcol={doc:id=>({set:v=>gqueue({t:'set',p:'recipes/'+id,v}),delete:()=>gqueue({t:'del',p:'recipes/'+id})}),onSnapshot:cb=>{GD.lr.push(cb)}};
-const gdb={collection:()=>gcol,doc:p=>({set:v=>gqueue({t:'set',p,v}),delete:()=>gqueue({t:'del',p}),onSnapshot:cb=>{GD.lb.push(cb)}})};
+const gdb={collection:()=>gcol,doc:p=>({set:v=>gqueue({t:'set',p,v}),delete:()=>gqueue({t:'del',p}),onSnapshot:cb=>{const k=p.split('/')[1];(GD.lm[k]=GD.lm[k]||[]).push(cb)}})};
 
 /* Writes every waiting change in one go: read the latest file, apply them, write it back.
    If another phone saved in between, start over with its copy. */
@@ -1460,7 +1460,7 @@ function gscreen(kind,text){
 }
 function waitFor(test,ms=10000){return new Promise(r=>{const t0=Date.now();(function tick(){if(test())return r(true);if(Date.now()-t0>ms)return r(false);setTimeout(tick,100)})()})}
 async function gboot(){
-  dbRef=gdb;gdb.doc('meta/bar').onSnapshot(sn=>{if(sn.exists){const d=sn.data();BARX=Array.isArray(d.items)?d.items:[];try{localStorage.setItem('recipebox.bar',JSON.stringify(BARX))}catch(e){}}});
+  dbRef=gdb;gdb.doc('meta/people').onSnapshot(sn=>{if(sn.exists)useChefs(sn.data())});gdb.doc('meta/bar').onSnapshot(sn=>{if(sn.exists){const d=sn.data();BARX=Array.isArray(d.items)?d.items:[];try{localStorage.setItem('recipebox.bar',JSON.stringify(BARX))}catch(e){}}});
   if(!CFG.googleClientId||/YOUR_/.test(CFG.googleClientId+CFG.googleApiKey+CFG.googleProjectNumber))return gscreen('notice','Setup isn’t finished: config.js still needs the Google Client ID, API key and project number.');
   GD.email=(gs.get(GK.email)||'').toLowerCase();
   const c=gs.get(GK.cache);
@@ -1497,7 +1497,7 @@ async function createNewFile(btn,empty,fname){
   btn.disabled=true;btn.textContent='Creating…';
   try{await tok;
     if(empty&&GD.pending.length){await gflush();if(GD.pending.length&&!confirm(GD.pending.length+' change(s) haven’t reached Drive yet and will be lost. Start a new file anyway?'))return}
-    const d=empty?gnorm({}):gnorm({recipes:Object.fromEntries([...recipes.values()].map(r=>[r.id,r])),meta:BARX.length?{bar:{items:BARX}}:{}});
+    const d=empty?gnorm({}):gnorm({recipes:Object.fromEntries([...recipes.values()].map(r=>[r.id,r])),meta:Object.assign({},BARX.length?{bar:{items:BARX}}:{},CHEFX.length?{people:{names:CHEFX}}:{})});
     const id=await createDriveFile({name:fname?fname.replace(/[\\/]/g,'-')+'.json':FILE_NAME,mimeType:'application/json',description:'Recipes for the Recipes Through Time app. Don’t edit by hand.'},JSON.stringify(d));
     GD.fileId=id;gs.set(GK.file,id);GD.pending=[];gs.set(GK.pending,[]);
     if(email){try{await shareFile(id,email);toast('Shared with '+email)}catch(e){toast('Made the file, but sharing failed: '+e.message)}}
@@ -1589,6 +1589,7 @@ if(location.hostname==='127.0.0.1')window.__t={GD,put,grefresh,get recipes(){ret
 /* ---------- Settings › Update log + About ---------- */
 /* Newest first: [date, version, [what changed]]. Add one entry per release. */
 const CHANGELOG=[
+ ['12/20/26','1.16',['Chef names you add show up right away on every recipe, and on everyone’s phone that shares the file','Chef lists every name used on any recipe, so you just tap it']],
  ['12/20/26','1.15',['Recipe editor: options fold down to your pick once you choose (tap ⋯ to change it), except Chef and Tags, which stay open','Fixed: picking N/A for Servings hid the N/A chip too','New setting: Recipe on the left, list on the right (on the unfolded screen)','Removed the leftover code that switched the app to full screen after a tap']],
  ['12/19/26','1.14',['Settings › Backup & sharing › Recipe file: a dropdown of the recipe files you’ve opened before, to switch between them','Show in Drive, Open another file… and Start a new file (starts empty; your current file stays in Drive)']],
  ['12/19/26','1.13',['Chef names are no longer built in: tap “+ Add name” to type one, with names from your other recipes suggested','Names already saved on recipes are kept','Picking N/A folds that option down to just N/A; tap N/A again to bring the choices back']],
@@ -1877,6 +1878,7 @@ function addNameDone(inp){
   w.remove();if(btn)btn.hidden=false;if(!v)return;
   let chip=[...pg.querySelectorAll('[data-mk]')].find(c=>c.dataset.mk.toLowerCase()===v.toLowerCase());
   if(!chip){chip=document.createElement('button');chip.type='button';chip.className='chip';chip.dataset.mk=v;chip.setAttribute('aria-pressed','false');chip.textContent=v;btn.before(chip)}
+  if(!allChefs().some(n=>n.toLowerCase()===v.toLowerCase())){CHEFX.push(v);saveChefs()}
   if(!chip.classList.contains('on'))chip.click();
 }
 document.addEventListener('keydown',e=>{if(e.target.classList&&e.target.classList.contains('addnm-in')){if(e.key==='Enter'){e.preventDefault();addNameDone(e.target)}else if(e.key==='Escape'){e.target.value='';addNameDone(e.target)}}});
@@ -1903,6 +1905,11 @@ const BAR=[
  ['Garnish and extras','',['Sugar','Cinnamon and Sugar','Lime Wedge','Mint','Cherries','Berries','Apple(s)','Nutmeg','Cinnamon','Vanilla Extract','Andes Mints','Yellow Food Coloring']]
 ];
 let dbRef=null,BARX=[];try{BARX=JSON.parse(localStorage.getItem('recipebox.bar')||'[]')||[]}catch(e){}
+/* chef names: every name on any recipe, plus names added with "+ Add name" (kept in shared storage so they show on every recipe and device) */
+let CHEFX=[];try{CHEFX=JSON.parse(localStorage.getItem('recipebox.chefs')||'[]')||[]}catch(e){}
+function allChefs(extra=[]){const seen=new Map();for(const n of [...extra,...[...recipes.values()].flatMap(r=>r.makers||[]),...CHEFX]){const t=String(n||'').trim();if(t&&!seen.has(t.toLowerCase()))seen.set(t.toLowerCase(),t)}return [...seen.values()].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}))}
+async function saveChefs(){try{localStorage.setItem('recipebox.chefs',JSON.stringify(CHEFX))}catch(e){}if(dbRef)try{await dbRef.doc('meta/people').set({names:CHEFX})}catch(e){}}
+function useChefs(d){CHEFX=Array.isArray(d&&d.names)?d.names:[];try{localStorage.setItem('recipebox.chefs',JSON.stringify(CHEFX))}catch(e){}}
 function barGroups(){const g=BAR.map(([n,u,l])=>[n,u,[...l]]);for(const x of BARX){const t=g.find(q=>q[0]===x.group)||g[g.length-1];if(!t[2].some(y=>y.toLowerCase()===x.name.toLowerCase()))t[2].push(x.name)}for(const t of g)t[2].sort((a,b)=>a.localeCompare(b));return g}
 /* drinks are measured in parts: picking from the bar list adds no unit */
 const barUnit=()=>'';
@@ -1933,7 +1940,7 @@ function renderEdit(p){
   <form class="card form k-${r.kind}" id="ef" data-eid="${esc(r.id)}" autocomplete="off">
     <div class="khead"><h1 style="font-size:30px">${recipes.has(r.id)?'Edit recipe':'New recipe'}</h1><button type="button" class="ib sm" data-act="fs" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
     ${inp('title','Name','text','required')}
-    ${(()=>{const mna=(r.na||[]).includes('makers');return `<div class="f pf${(r.makers||[]).length||mna?' collapsed':''}${mna?' isna':''}" data-k="makers"><span>Chef</span><div class="pg mkset">`})()}${[...new Set(r.makers||[])].map(n=>{const on=true;return `<button type="button" class="chip${on?' on':''}" data-mk="${esc(n)}" aria-pressed="${on}">${esc(n)}</button>`}).join('')}<button type="button" class="chip addnm" data-addnm="1">+ Add name</button>${naChip('makers',(r.na||[]).includes('makers'))}${MORE}</div><input type="hidden" name="makers" value="${esc((r.makers||[]).join(','))}"></div>
+    ${(()=>{const mna=(r.na||[]).includes('makers');return `<div class="f pf${(r.makers||[]).length||mna?' collapsed':''}${mna?' isna':''}" data-k="makers"><span>Chef</span><div class="pg mkset">`})()}${allChefs(r.makers||[]).map(n=>{const on=(r.makers||[]).some(m=>m.toLowerCase()===n.toLowerCase());return `<button type="button" class="chip${on?' on':''}" data-mk="${esc(n)}" aria-pressed="${on}">${esc(n)}</button>`}).join('')}<button type="button" class="chip addnm" data-addnm="1">+ Add name</button>${naChip('makers',(r.na||[]).includes('makers'))}${MORE}</div><input type="hidden" name="makers" value="${esc((r.makers||[]).join(','))}"></div>
     <div class="f pf"><span>Rating</span><div class="pg stars" data-g="rating">${[1,2,3,4,5].map(n=>`<button type="button" data-star="${n}" aria-label="${n} star${n>1?'s':''}" aria-pressed="${rt>=n}">${rt>=n?'★':'☆'}</button>`).join('')}<input name="rating" type="hidden" value="${rt||''}"></div></div>
     <div class="f pf collapsed" data-k="status"><span>Status</span><div class="pg stset">${[['incomplete','Incomplete'],['needswork','Needs work'],['needstesting','Needs testing'],['','Ready']].map(([k,l])=>`<button type="button" class="chip st-${k||'ok'}${(r.status||'')===k?' on':''}" data-est="${k}" aria-pressed="${(r.status||'')===k}">${l}</button>`).join('')}${MORE}</div><input type="hidden" name="status" value="${esc(r.status||'')}"></div>
     <div class="kwrap"><span>Recipe type</span><div class="kinds" role="group" aria-label="Recipe type"><button type="button" class="f" data-k="food" aria-pressed="${r.kind==='food'}">Cooking</button><button type="button" class="f" data-k="baking" aria-pressed="${r.kind==='baking'}">Baking</button><button type="button" class="c" data-k="cocktail" aria-pressed="${isC&&!isS}">Cocktail</button><button type="button" class="c" data-k="shot" aria-pressed="${isS}">Shot</button></div></div>
