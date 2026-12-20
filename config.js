@@ -1,4 +1,4 @@
-// Google settings for Recipe Box (from Google Cloud Console). Same project as Budget Crisis:
+// Google settings for Recipes Through Time (from Google Cloud Console). Same project as Budget Crisis:
 // both apps live at https://yummygravy.github.io, so the same sign-in client works for both.
 // None of these are passwords: they only work from https://yummygravy.github.io
 window.RECIPE_CONFIG = {

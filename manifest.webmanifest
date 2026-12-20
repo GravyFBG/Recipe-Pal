@@ -1,6 +1,6 @@
 {
-  "name": "Recipe Box",
-  "short_name": "Recipe Box",
+  "name": "Recipes Through Time",
+  "short_name": "Recipes",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
