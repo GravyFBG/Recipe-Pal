@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="config.js?v=1.8"></script>
+<script src="config.js?v=1.10"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -715,6 +715,19 @@ html[data-scheme="contrast"] .card,html[data-scheme="contrast"] .row{background-
 .acct li span{flex:1;overflow:hidden;text-overflow:ellipsis}
 .acct li i{font-style:normal;font-size:12px;font-weight:700;color:var(--mute)}
 .acct .row2{display:flex;gap:8px}.acct .row2 input{flex:1}
+.afs{display:none!important}
+.spd{border-bottom:1px solid var(--line)}.spd:last-of-type{border-bottom:0}
+.spd summary{display:flex;align-items:center;gap:10px;min-height:56px;cursor:pointer;list-style:none;font-weight:700;font-size:16px}
+.spd summary::-webkit-details-marker{display:none}
+.spd summary span:first-child{flex:none}.spd summary .hint{flex:1;font-weight:400}
+.spd summary::after{content:"";width:10px;height:10px;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:rotate(45deg);margin:-4px 6px 0 0;transition:transform .2s}
+.spd[open] summary::after{transform:rotate(-135deg);margin-top:6px}
+.ulog{display:grid;gap:14px;padding:0 0 14px 8px}
+.uhead{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+.uday ul,.about ul{margin:0;padding-left:20px;display:grid;gap:5px;font-size:14.5px;line-height:1.45}
+.uday:not(.latest) ul{color:var(--mute)}
+.about{padding:0 0 12px;font-size:15px;line-height:1.5}.about p{margin:0 0 10px}.about ul{margin-bottom:12px}
+.about a{color:inherit;font-weight:700}
 </style>
 <style id="tkthemes">
 /* Theme Kit themes.css + theme-effects.css, class names mapped to this app (.sheet→.card, #side→#listp, .sec→.row) */
@@ -1271,7 +1284,7 @@ function warn(t){const w=$('#warn');w.textContent=t||'';w.hidden=!t;measure()}
 /* ---------- Google Drive storage: all recipes live in one JSON file in the owner's Drive ----------
    Works like Budget Crisis: Google sign-in (drive.file permission only), changes show instantly,
    wait on the phone when offline, and are written to Drive in the background. */
-const APP_VERSION='1.8';
+const APP_VERSION='1.10';
 const CFG=window.RECIPE_CONFIG||{};
 const SCOPE='https://www.googleapis.com/auth/drive.file';
 const FILE_NAME='Recipes Through Time data.json',OLD_FILE_NAME='Recipe Box data.json';
@@ -1535,6 +1548,35 @@ col=gcol;
 })();
 window.gboot=gboot;
 if(location.hostname==='127.0.0.1')window.__t={GD,put,grefresh,get recipes(){return recipes}};
+
+/* ---------- Settings › Update log + About ---------- */
+/* Newest first: [date, version, [what changed]]. Add one entry per release. */
+const CHANGELOG=[
+ ['12/19/26','1.10',['Removed the full screen button and the Always open full screen setting: the installed app already fills the screen','The strip behind the phone’s bottom gesture bar is no longer orange','Added About and this Update log to Settings']],
+ ['12/19/26','1.9',['Backups now download as recipes-through-time-(date).json and .csv']],
+ ['12/19/26','1.8',['New app icon: a chef’s hat']],
+ ['12/19/26','1.7',['Renamed the app to Recipes Through Time','The Drive file is now called “Recipes Through Time data.json”; an older “Recipe Box data.json” is still found','The default theme is now called Original']],
+ ['12/19/26','1.6',['Paste a whole recipe into the editor to fill the form: reads names, servings, times, oven temperature, ingredients, steps and notes, no AI needed']],
+ ['12/19/26','1.5',['The recipe editor now starts with Name, Chef, Rating and Status, then Recipe type and the rest']],
+ ['12/19/26','1.4',['Dreamcaster: each recipe type gets a controller button colour: Cooking red, Baking yellow, Cocktails green, Shots blue']],
+ ['12/19/26','1.3',['Settings is now a small pop-up under the gear (like Lyric Buddy); tap outside it to close','Themes opens a window of big preview tiles; ⚡ marks the animated ones','Text sizes use A− / A+ buttons','Backup & sharing has its own panel']],
+ ['12/19/26','1.2',['Dreamcaster uses its bright orange again, and recipe cards get their orange top bar back']],
+ ['12/19/26','1.1',['The following themes have been updated: SMES, Star Walk, Star Walk Computer, FrostyWheat, Winter','SMES: easier-to-read pixel font','Star Walk: square corners, same colours','Star Walk Computer: console-style frame with a thick side bar curving into the top bar']],
+ ['12/16/26','1.0',['First GitHub version: sign in with Google and your recipes are saved to a file in your Google Drive','Share the recipes with other people from Settings','Works offline and installs on your home screen','40 themes from the Theme Kit']],
+];
+function infoHTML(){
+  const [d,v]=CHANGELOG[0];
+  return `<details class="spd"><summary><span>Update log</span><span class="hint">${esc(d)} · v${esc(v)}</span></summary>
+  <div class="ulog">${CHANGELOG.map(([dt,ver,lines],i)=>`<div class="uday${i?'':' latest'}"><div class="uhead"><b>${esc(dt)}</b><span class="hint">v${esc(ver)}</span></div><ul>${lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`).join('')}</div></details>
+  <details class="spd"><summary><span>About</span><span class="hint">v${esc(APP_VERSION)}</span></summary>
+  <div class="about"><p><b>Recipes Through Time</b> keeps your recipes and drinks in one place, with timers, a made log and scaling for any size.</p>
+  <ul><li><b>Your recipes</b> live in one file in your Google Drive, “${FILE_NAME}”. There’s no Recipes Through Time server and no account besides Google.</li>
+  <li><b>Google access</b> is limited to files this app made or that you picked, nothing else in your Drive.</li>
+  <li><b>No AI, no ads, no tracking.</b> Pasting a recipe into the editor uses simple rules that run on your phone.</li>
+  <li><b>On this phone only:</b> your theme, text sizes and switches, cooking progress, plus a copy of the recipes so the app opens fast and works offline.</li></ul>
+  <p><a href="privacy.html" target="_blank" rel="noopener">Privacy details</a></p>
+  <p class="hint">Made by Gravy for the household. Version ${esc(APP_VERSION)}.</p></div></details>`;
+}
 let migrated=false,servMig=false;
 
 /* ---------- cooking progress (this device) ---------- */
@@ -1995,9 +2037,8 @@ function tools(){
   <div class="sw"><span>Ingredient text size</span>${stepper('i',pct(IFS/20),ii,IFSZ.length)}</div>
   <div class="sw"><span>Recipe list text size</span>${stepper('l',pct(ZL),zi(ZL),ZOOMS.length)}</div>
   ${sw('Moving backgrounds (battery)',!document.documentElement.classList.contains('noanim'),'noanim')}
-  ${sw('Always open full screen',AFS,'afs')}
   ${sw('Fireworks when crossing off',FX,'fx')}
-  ${BARX.length?`<div class="sw" style="display:block"><span>Your bar list additions<br><span class="hint" style="font-weight:400">Ingredients you added with “Other…”. Tap ✕ to remove one from the list (recipes keep it).</span></span><ul class="bxl">${BARX.map(x=>`<li>${esc(x.name)}<button data-act="barx" data-n="${esc(x.name)}" aria-label="Remove ${esc(x.name)}">✕</button></li>`).join('')}</ul></div>`:''}`,'pop');
+  ${BARX.length?`<div class="sw" style="display:block"><span>Your bar list additions<br><span class="hint" style="font-weight:400">Ingredients you added with “Other…”. Tap ✕ to remove one from the list (recipes keep it).</span></span><ul class="bxl">${BARX.map(x=>`<li>${esc(x.name)}<button data-act="barx" data-n="${esc(x.name)}" aria-label="Remove ${esc(x.name)}">✕</button></li>`).join('')}</ul></div>`:''}${infoHTML()}`,'pop');
 }
 function backupPanel(){
   modal(`<div class="mh"><button class="ib" data-act="settings" aria-label="Back to Settings">‹</button><h2 style="flex:1;margin-left:6px">Backup &amp; sharing</h2><button class="ib" data-act="close" aria-label="Close">✕</button></div>
@@ -2009,7 +2050,7 @@ function backupPanel(){
   <div class="btns">${downloads?`<button class="btn" data-act="dljson">Download backup (.json)</button><button class="btn" data-act="dlcsv">Download as spreadsheet (.csv)</button>`:`<button class="btn" data-act="cpjson">Copy backup to clipboard</button>`}</div>
   <h3 style="margin:18px 0 4px">Restore</h3><label class="btn dk" style="width:fit-content">Restore from backup file<input id="rf" type="file" accept=".json,application/json" hidden></label>
   <p class="hint" style="margin-top:8px">Restoring adds recipes and updates ones with the same id. It never deletes.</p>
-  <h3 style="margin:18px 0 4px">About</h3><p class="hint">Recipes Through Time v${APP_VERSION} · <a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy</a></p>`);
+`);
   if(G.fileId)loadPeople();
 }
 function dl(name,data){const u=URL.createObjectURL(new Blob([data],{type:name.endsWith('.csv')?'text/csv':'application/json'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
@@ -2191,7 +2232,7 @@ function setFS(on){
 document.addEventListener('fullscreenchange',()=>{document.querySelectorAll('.afs').forEach(b=>{b.classList.toggle('on',!!document.fullscreenElement);b.setAttribute('aria-label',document.fullscreenElement?'Exit app full screen':'App full screen')});if(!document.fullscreenElement&&nativeFS)setFS(false)});
 $('#fsx').onclick=()=>setFS(false);
 /* always full screen: browsers only allow it from a tap, so every tap re-enters full screen if it was left */
-let AFS=false;try{AFS=localStorage.getItem('recipebox.afs')==='1'}catch(e){}
+let AFS=false;
 function goFS(){if(!AFS||document.fullscreenElement||document.webkitFullscreenElement)return;const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f)return;try{const pr=f.call(el,{navigationUI:'hide'});if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}
 for(const ev of ['pointerup','touchend','click','keydown'])document.addEventListener(ev,goFS,{capture:true,passive:true});
 
@@ -2353,8 +2394,8 @@ document.addEventListener('click',async e=>{
     case 'del':if(b.dataset.arm){S.sel=null;go('');drop(r.id);toast('Deleted '+r.title+'. Undo brings it back.')}else{b.dataset.arm=1;b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Delete'}},3000)}break;
     case 'parse':{const t=$('#csvt').value;if(!t.trim()){toast('Paste some rows first');break}const tab=t.includes('\t');loadCSV(tab?Papa.unparse(t.split(/\r?\n/).map(l=>l.split('\t'))):t,'pasted rows');break}
     case 'runimport':if(!IM.busy)runImport();break;
-    case 'dljson':dl('recipe-box-'+today()+'.json',JSON.stringify({app:'recipe-box',version:1,exported:new Date().toISOString(),recipes:[...recipes.values()],bar:BARX},null,1));break;
-    case 'dlcsv':dl('recipe-box-'+today()+'.csv',csvOut());break;
+    case 'dljson':dl('recipes-through-time-'+today()+'.json',JSON.stringify({app:'recipe-box',version:1,exported:new Date().toISOString(),recipes:[...recipes.values()],bar:BARX},null,1));break;
+    case 'dlcsv':dl('recipes-through-time-'+today()+'.csv',csvOut());break;
     case 'cpjson':try{await navigator.clipboard.writeText(JSON.stringify({recipes:[...recipes.values()]}));toast('Backup copied. Paste it into a note or email.')}catch(err){toast('Your browser blocked copying')}break;
     case 'smart':{
       const txt=$('#smart').value.trim();if(!txt)break;

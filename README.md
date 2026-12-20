@@ -37,10 +37,10 @@ GitHub or Google may email a "secret exposed" warning about it. With those two r
 - Don't edit the JSON by hand, rename it, or move it to the trash.
 - Drive keeps earlier versions of the file (Drive → the file → **Manage versions**).
 - Settings › Backup & sharing downloads a .json backup or a spreadsheet (.csv).
-- Display settings (theme, text sizes, full screen, fireworks) and cooking progress are saved per device.
+- Display settings (theme, text sizes, fireworks) and cooking progress are saved per device.
 
 ## Updating
-Upload the changed files to the repo. Each release bumps the `?v=` number on `config.js` in `index.html`, the cache name in `sw.js`, and `APP_VERSION` in `index.html` (shown in Settings › About). Data in Drive is never touched by an update.
+Upload the changed files to the repo. Each release bumps the `?v=` number on `config.js` in `index.html`, the cache name in `sw.js`, and `APP_VERSION` in `index.html`, and adds an entry to the top of `CHANGELOG` in `index.html` (shown in Settings › Update log). Data in Drive is never touched by an update.
 
 ## Troubleshooting
 - **"Chrome blocked the sign-in window":** tap the button again; sign-in has to start from a tap.
