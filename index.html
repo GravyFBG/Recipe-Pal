@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="config.js?v=1.20"></script>
+<script src="config.js?v=1.21"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1287,8 +1287,11 @@ function shotFix(o){if(isOldShot(o)){o.kind='shot';const c=splitM(o.category).fi
 
 /* ---------- storage: artifact db when available, this browser as cache ---------- */
 let recipes=new Map(), col=null, dbState='local';
-function needFix(r){return (r.sections||[]).some(x=>(x.items||[]).some(amtInUnit))||isOldShot(r)||(r.kind==='shot'&&SHOTX.some(k=>r[k]!=null||(r.na||[]).includes(k)))||(r.kind==='cocktail'&&!r.servings&&!(r.na||[]).includes('servings'))||(isNum(r.ovenTemp)&&r.tempUnit!=='F')||(!r.ovenTemp&&r.extra&&heatOf(r.extra.Temp))||(r.makers||[]).some(x=>PALIAS[String(x).toLowerCase()])||(DRINK(r.kind)&&r.prepMinutes!=null)||r.spirit!=null||(r.na||[]).includes('spirit')||hasDropX(r)}
-function fixRec(r){const c={...r};delete c.spirit;if(hasDropX(c)){const x=stripX(c.extra);if(x)c.extra=x;else delete c.extra}if(c.na){c.na=c.na.filter(k=>k!=='spirit');if(!c.na.length)delete c.na}if(DRINK(c.kind))delete c.prepMinutes;if((c.makers||[]).some(x=>PALIAS[String(x).toLowerCase()]))c.makers=[...new Set(c.makers.map(x=>PALIAS[String(x).toLowerCase()]||x))];if(c.kind==='cocktail'&&!c.servings&&!(c.na||[]).includes('servings'))c.servings=1;if(!c.ovenTemp&&c.extra&&heatOf(c.extra.Temp)){c.ovenTemp=heatOf(c.extra.Temp);c.extra={...c.extra};delete c.extra.Temp;c.na=(c.na||[]).filter(x=>x!=='ovenTemp')}if(isNum(c.ovenTemp)&&c.tempUnit!=='F'){if(c.tempUnit==='C')c.ovenTemp=Math.round((c.ovenTemp*9/5+32)/5)*5;c.tempUnit='F'}if((c.sections||[]).some(x=>(x.items||[]).some(amtInUnit)))c.sections=cleanSections(c.sections);return shotFix(c)}
+/* rim names (Gravy, 12/20/26): only the six rims, each with what wets the glass */
+const RIMOLD={'sugar':'Sugar (Simple Syrup)','salt':'Salt (Lime Juice)','black salt':'Black Salt (Lime Juice)','tajín':'Tajin (Lime Juice)','tajin':'Tajin (Lime Juice)','toasted coconut':'Toasted Coconut (Simple Syrup)','cinnamon/sugar':'Cinnamon/Sugar (Maple Syrup)','cinnamon sugar':'Cinnamon/Sugar (Maple Syrup)','maple syrup, brown sugar & cinnamon':'Cinnamon/Sugar (Maple Syrup)'};
+const rimNew=v=>RIMOLD[String(v||'').trim().toLowerCase()];
+function needFix(r){return !!rimNew(r.rim)||(r.sections||[]).some(x=>(x.items||[]).some(amtInUnit))||isOldShot(r)||(r.kind==='shot'&&SHOTX.some(k=>r[k]!=null||(r.na||[]).includes(k)))||(r.kind==='cocktail'&&!r.servings&&!(r.na||[]).includes('servings'))||(isNum(r.ovenTemp)&&r.tempUnit!=='F')||(!r.ovenTemp&&r.extra&&heatOf(r.extra.Temp))||(r.makers||[]).some(x=>PALIAS[String(x).toLowerCase()])||(DRINK(r.kind)&&r.prepMinutes!=null)||r.spirit!=null||(r.na||[]).includes('spirit')||hasDropX(r)}
+function fixRec(r){const c={...r};if(rimNew(c.rim))c.rim=rimNew(c.rim);delete c.spirit;if(hasDropX(c)){const x=stripX(c.extra);if(x)c.extra=x;else delete c.extra}if(c.na){c.na=c.na.filter(k=>k!=='spirit');if(!c.na.length)delete c.na}if(DRINK(c.kind))delete c.prepMinutes;if((c.makers||[]).some(x=>PALIAS[String(x).toLowerCase()]))c.makers=[...new Set(c.makers.map(x=>PALIAS[String(x).toLowerCase()]||x))];if(c.kind==='cocktail'&&!c.servings&&!(c.na||[]).includes('servings'))c.servings=1;if(!c.ovenTemp&&c.extra&&heatOf(c.extra.Temp)){c.ovenTemp=heatOf(c.extra.Temp);c.extra={...c.extra};delete c.extra.Temp;c.na=(c.na||[]).filter(x=>x!=='ovenTemp')}if(isNum(c.ovenTemp)&&c.tempUnit!=='F'){if(c.tempUnit==='C')c.ovenTemp=Math.round((c.ovenTemp*9/5+32)/5)*5;c.tempUnit='F'}if((c.sections||[]).some(x=>(x.items||[]).some(amtInUnit)))c.sections=cleanSections(c.sections);return shotFix(c)}
 try{for(const r0 of JSON.parse(localStorage.getItem(LS)||'[]')){const r=needFix(r0)?fixRec(r0):r0;recipes.set(r.id,r)}}catch(e){}
 let lsT;const cache=()=>{clearTimeout(lsT);lsT=setTimeout(()=>{try{localStorage.setItem(LS,JSON.stringify([...recipes.values()]))}catch(e){}},400)};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -1319,7 +1322,7 @@ function warn(t){const w=$('#warn');w.textContent=t||'';w.hidden=!t;measure()}
 /* ---------- Google Drive storage: all recipes live in one JSON file in the owner's Drive ----------
    Works like Budget Crisis: Google sign-in (drive.file permission only), changes show instantly,
    wait on the phone when offline, and are written to Drive in the background. */
-const APP_VERSION='1.20';
+const APP_VERSION='1.21';
 const CFG=window.RECIPE_CONFIG||{};
 const SCOPE='https://www.googleapis.com/auth/drive.file';
 const BOOK_PREFIX='Recipes Through Time - ',FILE_NAME=BOOK_PREFIX+'My recipe book.json',OLD_FILE_NAMES=['My recipe book.json','Recipes Through Time data.json','Recipe Box data.json'],APP_TAG='recipes-through-time';
@@ -1640,6 +1643,7 @@ if(location.hostname==='127.0.0.1')window.__t={GD,put,grefresh,get recipes(){ret
 /* ---------- Settings › Update log + About ---------- */
 /* Newest first: [date, version, [what changed]]. Add one entry per release. */
 const CHANGELOG=[
+ ['12/20/26','1.21',['Rim choices are now just six, in A–Z order, each with what to wet the glass with: Black Salt (Lime Juice), Cinnamon/Sugar (Maple Syrup), Salt (Lime Juice), Sugar (Simple Syrup), Tajin (Lime Juice), Toasted Coconut (Simple Syrup), plus Other','Cocktails that already had a rim were switched to the matching new name']],
  ['12/20/26','1.20',['New recipe books are saved in Google Drive as “Recipes Through Time - (your name).json”, so they’re easy to spot in Drive; the app still shows just the name you typed','An empty book now says “Your recipe book is empty”']],
  ['12/20/26','1.19',['Recipe files are now called recipe books everywhere: Start a new recipe book, Open another recipe book…, Switch to another recipe book','You name your first book when you set up the app (it starts as “My recipe book”)','New books are tagged so the app finds them on a new phone whatever they’re named']],
  ['12/20/26','1.18',['Backup & sharing is tidier: separate, spaced-out cards for Recipe file, Sharing, Backups, Import and This phone','Questions now open in the app’s own window instead of the browser pop-up titled with the web address','Start a new file says exactly where the file goes (My Drive in your Google Drive) and shows its full name as you type','Clearer wording when signing out, switching files or stopping sharing']],
@@ -1935,7 +1939,7 @@ const PRE={
  spirit:['Tequila','Vodka','Gin','White rum','Dark rum','Coconut rum','Flavored rum','Bourbon','Whiskey','Moonshine','Liqueur','Schnapps','Wine','Prosecco','Beer','Mezcal','Scotch','Brandy'],
  glass:['Coupe','Rocks','Highball','Collins','Martini','Copper mug','Tiki mug','Wine','Flute','Shot','Wooden pint'],
  garnish:['Coffee beans','Lime wheel','Lime wedge','Lemon wedge','Lemon twist','Orange peel','Cherry','Mint sprig','Olive','Cucumber','Nutmeg','Pineapple','Pom seeds'],
- rim:['Sugar','Maple syrup','Maple syrup, brown sugar & cinnamon','Salt','Salt & sugar','Tajín'],
+ rim:['Black Salt (Lime Juice)','Cinnamon/Sugar (Maple Syrup)','Salt (Lime Juice)','Sugar (Simple Syrup)','Tajin (Lime Juice)','Toasted Coconut (Simple Syrup)'],
  method:{food:['Oven','Grill','Smoker','Stovetop','Air fryer','Slow cooker','Pressure cooker','Sous vide','Deep fry','No cook'],cocktail:['Shaken','Stirred','Built','Blended','Swizzled','Dry shake','Batched']},
  grillFan:['Off','Low','Med-low','Medium','Med-high','High','25%','50%','75%','100%'],
  tags:{food:['autumn','weeknight','make ahead','meal prep','party','holiday','date night','vegetarian','spicy','kid friendly','one pan','leftovers'],cocktail:['autumn','classic','original','batchable','brunch','summer','winter','lunch','dinner','night cap','party','bitter','sweet','spirit forward']}
@@ -2026,7 +2030,7 @@ function renderEdit(p){
     <div class="f pf collapsed" data-k="status"><span>Status</span><div class="pg stset">${[['incomplete','Incomplete'],['needswork','Needs work'],['needstesting','Needs testing'],['','Ready']].map(([k,l])=>`<button type="button" class="chip st-${k||'ok'}${(r.status||'')===k?' on':''}" data-est="${k}" aria-pressed="${(r.status||'')===k}">${l}</button>`).join('')}${MORE}</div><input type="hidden" name="status" value="${esc(r.status||'')}"></div>
     <div class="kwrap"><span>Recipe type</span><div class="kinds" role="group" aria-label="Recipe type"><button type="button" class="f" data-k="food" aria-pressed="${r.kind==='food'}">Cooking</button><button type="button" class="f" data-k="baking" aria-pressed="${r.kind==='baking'}">Baking</button><button type="button" class="c" data-k="cocktail" aria-pressed="${isC&&!isS}">Cocktail</button><button type="button" class="c" data-k="shot" aria-pressed="${isS}">Shot</button></div></div>
     ${isS?'':pick(r,'category',isC?'Style':'Course',isC?PRE.category[K].filter(x=>x!=='Shot'):PRE.category[KC])}
-    ${isS?'':isC?pick(r,'glass','Glass',PRE.glass)+pick(r,'garnish','Garnish',PRE.garnish)+pick(r,'rim','Rim',PRE.rim):pick(r,'cuisine','Cuisine',PRE.cuisine)}
+    ${isS?'':isC?pick(r,'glass','Glass',PRE.glass)+pick(r,'garnish','Garnish',PRE.garnish)+pick(r,'rim','Rim',PRE.rim,{used:false}):pick(r,'cuisine','Cuisine',PRE.cuisine)}
     ${pick(r,'method','Method',PRE.method[K])}
     ${isS?'':(()=>{const sn=(r.na||[]).includes('servings');return `<div class="f pf${r.servings||sn?' collapsed':''}${sn?' isna':''}" data-k="servings"><span>Servings</span><div class="pg" data-g="servings"><span class="stp"><button type="button" data-sv="-1" aria-label="Fewer">−</button><input name="servings" type="number" min="0" step="any" inputmode="decimal" value="${esc(r.servings??'')}" style="width:76px;text-align:center"><button type="button" data-sv="1" aria-label="More">+</button></span>${SERV.map(n=>`<button type="button" class="chip${Number(r.servings)===n?' on':''}" data-pick="servings" data-v="${n}">${n}</button>`).join('')}${naChip('servings',sn)}${MORE}</div></div>`})()}
     ${isC?'':`${(()=>{const on=(r.na||[]).includes('ovenTemp');return `<div class="f pf${r.ovenTemp||on?' collapsed':''}${on?' isna':''}"><span>Temperature<input type="hidden" name="tempUnit" value="F"></span>${pick(r,'ovenTemp','',OVEN.F.map(n=>[String(n),n+'°']).concat(HEATS.map(h=>[h,h])),{used:false,type:'text',x:'inputmode="text"',ph:'Exact temperature or setting'}).replace(/^<div class="f pf[^"]*"><span><\/span>/,'').replace(/<\/div>$/,'')}</div>`})()}
