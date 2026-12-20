@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="config.js?v=1.19"></script>
+<script src="config.js?v=1.20"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1319,11 +1319,12 @@ function warn(t){const w=$('#warn');w.textContent=t||'';w.hidden=!t;measure()}
 /* ---------- Google Drive storage: all recipes live in one JSON file in the owner's Drive ----------
    Works like Budget Crisis: Google sign-in (drive.file permission only), changes show instantly,
    wait on the phone when offline, and are written to Drive in the background. */
-const APP_VERSION='1.19';
+const APP_VERSION='1.20';
 const CFG=window.RECIPE_CONFIG||{};
 const SCOPE='https://www.googleapis.com/auth/drive.file';
-const FILE_NAME='My recipe book.json',OLD_FILE_NAMES=['Recipes Through Time data.json','Recipe Box data.json'],APP_TAG='recipes-through-time';
-const bookName=n=>String(n||FILE_NAME).replace(/\.json$/i,'');
+const BOOK_PREFIX='Recipes Through Time - ',FILE_NAME=BOOK_PREFIX+'My recipe book.json',OLD_FILE_NAMES=['My recipe book.json','Recipes Through Time data.json','Recipe Box data.json'],APP_TAG='recipes-through-time';
+/* a book's name as shown in the app: the file name without the app prefix or .json */
+const bookName=n=>String(n||FILE_NAME).replace(/\.json$/i,'').replace(/^Recipes Through Time\s*[-–:·]\s*/i,'')||'Recipes Through Time';
 const DRIVE='https://www.googleapis.com/drive/v3',UPLOAD='https://www.googleapis.com/upload/drive/v3';
 const GK={token:'rb_token',file:'rb_file',email:'rb_email',cache:'rb_cache',pending:'rb_pending',files:'rb_files'};
 const gs={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1550,7 +1551,8 @@ function uiAsk({title,body='',input=null,ok='OK',cancel='Cancel',danger=false}){
     else setTimeout(()=>w.querySelector('[data-ask="1"]').focus(),50);
   });
 }
-const fileNameFor=v=>String(v||'').trim().replace(/[\\/:*?"<>|]+/g,'-').replace(/\.json$/i,'')+'.json';
+/* the file name in Google Drive: always starts with “Recipes Through Time - ” */
+const fileNameFor=v=>{const n=String(v||'').trim().replace(/[\\/:*?"<>|]+/g,'-').replace(/\.json$/i,'').replace(/^Recipes Through Time\s*[-–:·]?\s*/i,'').trim();return BOOK_PREFIX+(n||'My recipe book')+'.json'};
 async function askNewFile(btn){
   const cur=GD.fileName||FILE_NAME;
   const name=await uiAsk({title:'Start a new recipe book',ok:'Create book',
@@ -1638,6 +1640,7 @@ if(location.hostname==='127.0.0.1')window.__t={GD,put,grefresh,get recipes(){ret
 /* ---------- Settings › Update log + About ---------- */
 /* Newest first: [date, version, [what changed]]. Add one entry per release. */
 const CHANGELOG=[
+ ['12/20/26','1.20',['New recipe books are saved in Google Drive as “Recipes Through Time - (your name).json”, so they’re easy to spot in Drive; the app still shows just the name you typed','An empty book now says “Your recipe book is empty”']],
  ['12/20/26','1.19',['Recipe files are now called recipe books everywhere: Start a new recipe book, Open another recipe book…, Switch to another recipe book','You name your first book when you set up the app (it starts as “My recipe book”)','New books are tagged so the app finds them on a new phone whatever they’re named']],
  ['12/20/26','1.18',['Backup & sharing is tidier: separate, spaced-out cards for Recipe file, Sharing, Backups, Import and This phone','Questions now open in the app’s own window instead of the browser pop-up titled with the web address','Start a new file says exactly where the file goes (My Drive in your Google Drive) and shows its full name as you type','Clearer wording when signing out, switching files or stopping sharing']],
  ['12/20/26','1.17',['A new recipe file starts with no chef names; names belong to the file they were added in','Switching recipe files also switches the chef names and bar list additions to that file’s own']],
@@ -1802,7 +1805,7 @@ function renderList(){
   for(const x of list)if(!isKid.has(x.id))place(x,0);
   for(const x of list)place(x,1);
   if(!recipes.size){
-    $('#lbody').innerHTML=`<div class="empty"><h2>Your recipe box is empty</h2><p>Add a dish or a drink, or bring in your Google Sheets in one go.</p><div class="btns"><button class="btn pri" data-act="new">Add a recipe</button><button class="btn dk" data-act="import">Import from Sheets</button></div></div>`;return;
+    $('#lbody').innerHTML=`<div class="empty"><h2>Your recipe book is empty</h2><p>Add a dish or a drink, or bring in your Google Sheets in one go.</p><div class="btns"><button class="btn pri" data-act="new">Add a recipe</button><button class="btn dk" data-act="import">Import from Sheets</button></div></div>`;return;
   }
   if(S.pick)for(const id of S.pick)if(!recipes.has(id))S.pick.delete(id);
   const allOn=S.pick&&list.length&&list.every(r=>S.pick.has(r.id));
