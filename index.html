@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="config.js?v=1.14"></script>
+<script src="config.js?v=1.15"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -380,7 +380,7 @@ label.f{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--mute)}
 .pg .chip.na:not(.on){border-style:dashed;color:var(--mute)}
 .pf.isna .stp{display:none}
 .pf.collapsed .pg .chip:not(.on),.pf.collapsed .pg .chip.oth{display:none}
-.pf.collapsed[data-k=servings] .pg .chip{display:none}
+.pf.collapsed[data-k=servings] .pg .chip:not(.on){display:none}
 .pf>span{font-size:13px;font-weight:700;color:var(--mute)}
 .pg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .pg .chip{min-height:40px;font-weight:600}
@@ -664,12 +664,15 @@ html[data-scheme="contrast"] .card,html[data-scheme="contrast"] .row{background-
 #stars{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 /* editor: every option shown in full, with a thin line between options */
 #ef .optl{border-bottom:1px solid var(--line);padding:10px 0 14px;margin:0}
-#ef .optl .more{display:none!important}
 #ef .optl.collapsed .chip.addnm,#ef .optl.collapsed .addnmw{display:none}
 #ef .chip.addnm{border-style:dashed;color:var(--mute)}
 #ef .addnmw{display:inline-flex;gap:6px;align-items:center}
 #ef .addnmw input{min-height:40px;width:150px;margin:0;padding:6px 12px;border-radius:999px}
 #ef .addnmw .btn{min-height:40px}
+/* swapped sides: recipe on the left, list on the right (wide screens) */
+@media (min-width:680px){body.swaps .wrap{grid-template-columns:minmax(0,1fr) 0 var(--lw,38%)}
+ body.swaps #cardp{grid-column:1;grid-row:1}body.swaps #split{grid-column:2;grid-row:1}body.swaps #listp{grid-column:3;grid-row:1;border-right:0;border-left:1px solid var(--line)}}
+@media (min-width:680px) and (horizontal-viewport-segments:2){body.swaps .wrap{grid-template-columns:minmax(0,1fr) 0 var(--lw,env(viewport-segment-width 1 0))}body.swaps #listp{border-left:0}}
 /* settings pop-up + theme cards */
 .modal.pop{background:rgba(0,0,0,.18);align-items:flex-start;justify-content:flex-end;padding:0 10px}
 .modal.pop .mbox{max-width:400px;border-radius:20px;max-height:calc(100vh - 90px);box-shadow:0 14px 40px rgba(0,0,0,.28);border:1.5px solid var(--line);padding:14px 16px 8px}
@@ -1100,6 +1103,7 @@ setScheme(id)})();
 </head>
 <body>
 <div id="gate" class="gate" hidden><div class="gcard" id="gcard"></div></div>
+<script>try{if(localStorage.getItem('recipebox.swap')==='1')document.body.classList.add('swaps')}catch(e){}</script>
 <div id="wx" aria-hidden="true"></div>
 <canvas id="stars" aria-hidden="true"></canvas>
 <header class="top" id="top">
@@ -1294,7 +1298,7 @@ function warn(t){const w=$('#warn');w.textContent=t||'';w.hidden=!t;measure()}
 /* ---------- Google Drive storage: all recipes live in one JSON file in the owner's Drive ----------
    Works like Budget Crisis: Google sign-in (drive.file permission only), changes show instantly,
    wait on the phone when offline, and are written to Drive in the background. */
-const APP_VERSION='1.14';
+const APP_VERSION='1.15';
 const CFG=window.RECIPE_CONFIG||{};
 const SCOPE='https://www.googleapis.com/auth/drive.file';
 const FILE_NAME='Recipes Through Time data.json',OLD_FILE_NAME='Recipe Box data.json';
@@ -1585,6 +1589,7 @@ if(location.hostname==='127.0.0.1')window.__t={GD,put,grefresh,get recipes(){ret
 /* ---------- Settings › Update log + About ---------- */
 /* Newest first: [date, version, [what changed]]. Add one entry per release. */
 const CHANGELOG=[
+ ['12/20/26','1.15',['Recipe editor: options fold down to your pick once you choose (tap ⋯ to change it), except Chef and Tags, which stay open','Fixed: picking N/A for Servings hid the N/A chip too','New setting: Recipe on the left, list on the right (on the unfolded screen)','Removed the leftover code that switched the app to full screen after a tap']],
  ['12/19/26','1.14',['Settings › Backup & sharing › Recipe file: a dropdown of the recipe files you’ve opened before, to switch between them','Show in Drive, Open another file… and Start a new file (starts empty; your current file stays in Drive)']],
  ['12/19/26','1.13',['Chef names are no longer built in: tap “+ Add name” to type one, with names from your other recipes suggested','Names already saved on recipes are kept','Picking N/A folds that option down to just N/A; tap N/A again to bring the choices back']],
  ['12/19/26','1.12',['Recipe editor: every option is shown in full again, so you can pick several without anything closing, with a thin line between options','Fixed: Dreamcaster’s ripples kept moving with Moving backgrounds turned off']],
@@ -2092,6 +2097,7 @@ function tools(){
   <div class="sw"><span>Ingredient text size</span>${stepper('i',pct(IFS/20),ii,IFSZ.length)}</div>
   <div class="sw"><span>Recipe list text size</span>${stepper('l',pct(ZL),zi(ZL),ZOOMS.length)}</div>
   ${sw('Moving backgrounds (battery)',!document.documentElement.classList.contains('noanim'),'noanim')}
+  ${sw('Recipe on the left, list on the right',document.body.classList.contains('swaps'),'swap')}
   ${sw('Fireworks when crossing off',FX,'fx')}
   ${BARX.length?`<div class="sw" style="display:block"><span>Your bar list additions<br><span class="hint" style="font-weight:400">Ingredients you added with “Other…”. Tap ✕ to remove one from the list (recipes keep it).</span></span><ul class="bxl">${BARX.map(x=>`<li>${esc(x.name)}<button data-act="barx" data-n="${esc(x.name)}" aria-label="Remove ${esc(x.name)}">✕</button></li>`).join('')}</ul></div>`:''}${infoHTML()}`,'pop');
 }
@@ -2222,11 +2228,12 @@ $('#tmo').addEventListener('click',e=>{if(e.target.id==='tmo'){tmOpen=false;tmTy
   if(LW)setLW(LW);
   addEventListener('resize',()=>{if(LW)setLW(LW)});
   sp.addEventListener('pointerdown',e=>{e.preventDefault();sp.setPointerCapture(e.pointerId);sp.classList.add('drag')});
-  sp.addEventListener('pointermove',e=>{if(!sp.classList.contains('drag'))return;setLW(e.clientX-wr.getBoundingClientRect().left)});
+  const SW=()=>document.body.classList.contains('swaps');
+  sp.addEventListener('pointermove',e=>{if(!sp.classList.contains('drag'))return;const rc=wr.getBoundingClientRect();setLW(SW()?rc.right-e.clientX:e.clientX-rc.left)});
   const end=()=>{if(sp.classList.contains('drag')){sp.classList.remove('drag');setLW(LW,true)}};
   sp.addEventListener('pointerup',end);sp.addEventListener('pointercancel',end);
   sp.addEventListener('dblclick',()=>setLW(0,true));
-  sp.addEventListener('keydown',e=>{const cur=LW||$('#listp').offsetWidth;if(e.key==='ArrowLeft'){setLW(cur-24,true);e.preventDefault()}if(e.key==='ArrowRight'){setLW(cur+24,true);e.preventDefault()}});
+  sp.addEventListener('keydown',e=>{const cur=LW||$('#listp').offsetWidth;const d=SW()?-24:24;if(e.key==='ArrowLeft'){setLW(cur-d,true);e.preventDefault()}if(e.key==='ArrowRight'){setLW(cur+d,true);e.preventDefault()}});
 }
 
 /* ---------- fireworks ---------- */
@@ -2288,8 +2295,7 @@ document.addEventListener('fullscreenchange',()=>{document.querySelectorAll('.af
 $('#fsx').onclick=()=>setFS(false);
 /* always full screen: browsers only allow it from a tap, so every tap re-enters full screen if it was left */
 let AFS=false;
-function goFS(){if(!AFS||document.fullscreenElement||document.webkitFullscreenElement)return;const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f)return;try{const pr=f.call(el,{navigationUI:'hide'});if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}
-for(const ev of ['pointerup','touchend','click','keydown'])document.addEventListener(ev,goFS,{capture:true,passive:true});
+function goFS(){}
 
 /* ---------- routing (#r-<id>, #new, #import) ---------- */
 function route(){
@@ -2429,6 +2435,7 @@ document.addEventListener('click',async e=>{
     case 'gout':signOutDevice();break;
     case 'gopen2':openOtherFile(b);break;
     case 'gnew2':{const nm=prompt('Name for the new, empty recipe file (your current file stays in Drive, and you can switch back from this list):','Recipes 2');if(nm&&nm.trim())createNewFile(b,true,nm.trim());break}
+    case 'swap':{const on=document.body.classList.toggle('swaps');try{localStorage.setItem('recipebox.swap',on?'1':'0')}catch(err){}b.setAttribute('aria-checked',on);dispatchEvent(new Event('resize'));break}
     case 'backup':backupPanel();break;
     case 'zstep':{const dir=Number(b.dataset.d),k=b.dataset.k;
       if(k==='i'){const i=Math.max(0,IFSZ.findIndex(z=>z[0]===IFS)),n=IFSZ[Math.min(IFSZ.length-1,Math.max(0,i+dir))];IFS=n[0];applyIFS();try{localStorage.setItem('recipebox.ingfs',IFS)}catch(err){}}
@@ -2475,7 +2482,7 @@ measure();route();
 /* ---------- editor: show every option in full, with a line between options ---------- */
 (function(){
   const rowsOf=ef=>[...ef.children].filter(el=>(el.classList.contains('pf')||el.classList.contains('kwrap'))&&!el.querySelector('#ingEd,textarea'));
-  let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;const ef=document.getElementById('ef');if(!ef)return;rowsOf(ef).forEach(r=>{if(!r.classList.contains('optl'))r.classList.add('optl');const na=r.classList.contains('isna')||!!r.querySelector('.chip.na.on');if(na&&!r.classList.contains('collapsed'))r.classList.add('collapsed');else if(!na&&r.classList.contains('collapsed'))r.classList.remove('collapsed')})})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;const ef=document.getElementById('ef');if(!ef)return;rowsOf(ef).forEach(r=>{if(!r.classList.contains('optl'))r.classList.add('optl');const na=r.classList.contains('isna')||!!r.querySelector('.chip.na.on'),keep=!!r.querySelector('.mkset,#tagpg');if(na&&!r.classList.contains('collapsed'))r.classList.add('collapsed');else if(!na&&keep&&r.classList.contains('collapsed'))r.classList.remove('collapsed')})})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 })();
 </script>
 <script>
