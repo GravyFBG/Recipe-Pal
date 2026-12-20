@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="config.js?v=1.18"></script>
+<script src="config.js?v=1.19"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1319,10 +1319,11 @@ function warn(t){const w=$('#warn');w.textContent=t||'';w.hidden=!t;measure()}
 /* ---------- Google Drive storage: all recipes live in one JSON file in the owner's Drive ----------
    Works like Budget Crisis: Google sign-in (drive.file permission only), changes show instantly,
    wait on the phone when offline, and are written to Drive in the background. */
-const APP_VERSION='1.18';
+const APP_VERSION='1.19';
 const CFG=window.RECIPE_CONFIG||{};
 const SCOPE='https://www.googleapis.com/auth/drive.file';
-const FILE_NAME='Recipes Through Time data.json',OLD_FILE_NAME='Recipe Box data.json';
+const FILE_NAME='My recipe book.json',OLD_FILE_NAMES=['Recipes Through Time data.json','Recipe Box data.json'],APP_TAG='recipes-through-time';
+const bookName=n=>String(n||FILE_NAME).replace(/\.json$/i,'');
 const DRIVE='https://www.googleapis.com/drive/v3',UPLOAD='https://www.googleapis.com/upload/drive/v3';
 const GK={token:'rb_token',file:'rb_file',email:'rb_email',cache:'rb_cache',pending:'rb_pending',files:'rb_files'};
 const gs={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1354,17 +1355,17 @@ async function gfetch(url,opts={}){
   catch(e){throw new Error('No connection. Check your signal and try again.')}
   if(res.status===401){gs.del(GK.token);throw needsTap('Your Google sign-in ran out. Tap "Continue with Google".')}
   if(!res.ok){let m=String(res.status);try{m=(await res.json()).error.message||m}catch(e){}
-    if(res.status===404)throw Object.assign(new Error('Couldn’t find the recipe file in Drive. It may have been deleted, or it isn’t shared with this Google account.'),{notFound:true});
+    if(res.status===404)throw Object.assign(new Error('Couldn’t find the recipe book in Google Drive. It may have been deleted, or it isn’t shared with this Google account.'),{notFound:true});
     throw new Error('Google Drive: '+m)}
   return res;
 }
 const gq=x=>encodeURIComponent(x);
 async function aboutMe(){return (await (await gfetch(DRIVE+'/about?fields=user(emailAddress,displayName)')).json()).user}
-async function findFiles(){return (await (await gfetch(`${DRIVE}/files?q=${gq(`(name='${FILE_NAME}' or name='${OLD_FILE_NAME}') and trashed=false`)}&orderBy=modifiedTime desc&fields=files(id,modifiedTime)&supportsAllDrives=true&includeItemsFromAllDrives=true`)).json()).files||[]}
-async function fileMeta(id){return (await gfetch(`${DRIVE}/files/${id}?fields=name,version,trashed,owners(emailAddress,displayName),capabilities(canShare)&supportsAllDrives=true`)).json()}
+async function findFiles(){return (await (await gfetch(`${DRIVE}/files?q=${gq(`(appProperties has { key='app' and value='${APP_TAG}' } or name='${FILE_NAME}' or ${OLD_FILE_NAMES.map(n=>`name='${n}'`).join(' or ')}) and trashed=false`)}&orderBy=modifiedTime desc&fields=files(id,modifiedTime)&supportsAllDrives=true&includeItemsFromAllDrives=true`)).json()).files||[]}
+async function fileMeta(id){return (await gfetch(`${DRIVE}/files/${id}?fields=name,version,trashed,appProperties,owners(emailAddress,displayName),capabilities(canShare,canEdit)&supportsAllDrives=true`)).json()}
 async function readFile(id){
   const [meta,data]=await Promise.all([fileMeta(id),gfetch(`${DRIVE}/files/${id}?alt=media&supportsAllDrives=true`).then(r=>r.json())]);
-  if(meta.trashed)throw Object.assign(new Error('The recipe file is in the Drive trash. Restore it from drive.google.com → Trash.'),{notFound:true});
+  if(meta.trashed)throw Object.assign(new Error('The recipe book is in the Google Drive trash. Restore it from drive.google.com → Trash.'),{notFound:true});
   return {meta,data};
 }
 async function writeFile(id,data){return (await (await gfetch(`${UPLOAD}/files/${id}?uploadType=media&fields=version&supportsAllDrives=true`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})).json()).version}
@@ -1373,7 +1374,7 @@ async function createDriveFile(meta,body){
   const payload=`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`;
   return (await (await gfetch(`${UPLOAD}/files?uploadType=multipart&fields=id`,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:payload})).json()).id;
 }
-async function shareFile(id,email){await gfetch(`${DRIVE}/files/${id}/permissions?sendNotificationEmail=true&supportsAllDrives=true&emailMessage=${gq('Recipes Through Time: open the app, tap "Continue with Google", then "Open a file shared with me".')}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'writer',type:'user',emailAddress:email})})}
+async function shareFile(id,email){await gfetch(`${DRIVE}/files/${id}/permissions?sendNotificationEmail=true&supportsAllDrives=true&emailMessage=${gq('Recipes Through Time: open the app, tap "Continue with Google", then "Open a recipe book shared with me".')}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'writer',type:'user',emailAddress:email})})}
 async function listPerms(id){return (await (await gfetch(`${DRIVE}/files/${id}/permissions?fields=permissions(id,emailAddress,displayName,role,type)&supportsAllDrives=true`)).json()).permissions||[]}
 async function removePerm(id,pid){await gfetch(`${DRIVE}/files/${id}/permissions/${pid}?supportsAllDrives=true`,{method:'DELETE'})}
 function loadScript(src){return new Promise((res,rej)=>{const x=document.createElement('script');x.src=src;x.onload=res;x.onerror=()=>rej(new Error('Couldn’t load '+src));document.head.appendChild(x)})}
@@ -1452,8 +1453,9 @@ function gsyncUI(){
 /* checks Drive for changes made on another phone */
 async function gload(){
   const {meta,data}=await readFile(GD.fileId);
-  if(data&&data.app&&data.app!=='recipe-box')throw new Error('That file isn’t a Recipes Through Time file.');
+  if(data&&data.app&&data.app!=='recipe-box')throw new Error('That file isn’t a Recipes Through Time recipe book.');
   GD.owner=(meta.owners||[])[0]||null;GD.canShare=!!(meta.capabilities&&meta.capabilities.canShare);GD.fileName=meta.name||FILE_NAME;rememberFile(GD.fileId,GD.fileName,GD.owner);
+  if(!(meta.appProperties&&meta.appProperties.app)&&meta.capabilities&&meta.capabilities.canEdit)gfetch(`${DRIVE}/files/${GD.fileId}?supportsAllDrives=true&fields=id`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({appProperties:{app:APP_TAG}})}).catch(()=>{});
   guse(gnorm(data),meta.version);setSync('ok');gemit(false);
 }
 async function grefresh(){
@@ -1470,12 +1472,13 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function gscreen(kind,text){
   const g=$('#gate');if(!kind){g.hidden=true;return}
   const logo='<img src="icon-192.png" alt="" class="glogo">';
-  $('#gcard').innerHTML=kind==='gate'?`${logo}<h1>Recipes Through Time</h1><p class="hint">Your recipes are kept in a file in Google Drive. Sign in with the Google account that has it, or the one you want to keep it in.</p><button class="btn pri" data-act="gsign">Continue with Google</button>`
+  $('#gcard').innerHTML=kind==='gate'?`${logo}<h1>Recipes Through Time</h1><p class="hint">Your recipes live in a recipe book, saved in Google Drive. Sign in with the Google account that has your book, or the one you want to keep it in.</p><button class="btn pri" data-act="gsign">Continue with Google</button>`
    :kind==='onboard'?`<h1>Set up Recipes Through Time</h1><p class="hint">Signed in as <b>${esc(GD.email)}</b></p>
-     <div class="gch"><h2>Starting fresh?</h2><p class="hint">Makes a file named “${FILE_NAME}” in your Google Drive, in My Drive (the main page, not inside a folder).${recipes.size?` The ${recipes.size} recipe${recipes.size===1?'':'s'} on this device go into it.`:' Then use Settings › Restore from backup file to bring your recipes over.'}</p>
+     <div class="gch"><h2>Start a new recipe book</h2><p class="hint">It’s saved in your Google Drive, in My Drive (the main page, not inside a folder), as <b id="gfnp">${esc(FILE_NAME)}</b>.${recipes.size?` The ${recipes.size} recipe${recipes.size===1?'':'s'} on this phone go into it.`:' Then use Settings › Backup & sharing › Restore from a backup file to bring recipes over.'}</p>
+       <label class="hint">Name your book<input id="gbname" type="text" value="${esc(bookName(FILE_NAME))}" maxlength="80" autocomplete="off"></label>
        <label class="hint">Share it with (optional)<input id="gemail" type="email" placeholder="Their Google email" autocomplete="off"></label>
-       <button class="btn pri" data-act="gnew">Start a new recipe file</button></div>
-     <div class="gch"><h2>Someone shared it with you?</h2><p class="hint">Pick “${FILE_NAME}” from your Drive. You only do this once.</p><button class="btn" data-act="gopen">Open a file shared with me</button></div>`
+       <button class="btn pri" data-act="gnew">Start a new recipe book</button></div>
+     <div class="gch"><h2>Someone shared a recipe book with you?</h2><p class="hint">Pick the book from your Google Drive (its name ends in .json). You only do this once.</p><button class="btn" data-act="gopen">Open a recipe book shared with me</button></div>`
    :`${logo}<h1>Recipes Through Time</h1><p>${esc(text||'')}</p><button class="btn" data-act="gretry">Try again</button>`;
   g.hidden=false;
 }
@@ -1513,18 +1516,19 @@ async function continueWithGoogle(btn){
   finally{if(btn){btn.disabled=false;btn.textContent='Continue with Google'}}
 }
 async function createNewFile(btn,empty,fname){
+  if(!fname&&!empty){const bn=($('#gbname')||{}).value;if(bn&&bn.trim())fname=bn.trim()}
   const tok=getToken(true),email=($('#gemail')||{}).value?.trim()||'';
   if(email&&!/^\S+@\S+\.\S+$/.test(email))return toast('That email doesn’t look right.');
   btn.disabled=true;btn.textContent='Creating…';
   try{await tok;
-    if(empty&&GD.pending.length){await gflush();if(GD.pending.length&&!(await uiAsk({title:'Changes not saved yet',body:`<p>${GD.pending.length} change${GD.pending.length===1?'':'s'} haven’t reached Google Drive yet (you may be offline). Starting a new file now loses them.</p>`,ok:'Start anyway',danger:true})))return}
+    if(empty&&GD.pending.length){await gflush();if(GD.pending.length&&!(await uiAsk({title:'Changes not saved yet',body:`<p>${GD.pending.length} change${GD.pending.length===1?'':'s'} haven’t reached Google Drive yet (you may be offline). Starting a new book now loses them.</p>`,ok:'Start anyway',danger:true})))return}
     const d=empty?gnorm({}):gnorm({recipes:Object.fromEntries([...recipes.values()].map(r=>[r.id,r])),meta:BARX.length?{bar:{items:BARX}}:{}});
-    const id=await createDriveFile({name:fname?fileNameFor(fname):FILE_NAME,mimeType:'application/json',description:'Recipes for the Recipes Through Time app. Don’t edit by hand.'},JSON.stringify(d));
+    const id=await createDriveFile({name:fname?fileNameFor(fname):FILE_NAME,mimeType:'application/json',appProperties:{app:APP_TAG},description:'A recipe book for the Recipes Through Time app. Don’t edit by hand.'},JSON.stringify(d));
     GD.fileId=id;gs.set(GK.file,id);GD.pending=[];gs.set(GK.pending,[]);
-    if(email){try{await shareFile(id,email);toast('Shared with '+email)}catch(e){toast('Made the file, but sharing failed: '+e.message)}}
-    GD.version=null;GD.server=null;await gconnect();if(empty){go('');toast('Started a new, empty recipe file');if(!$('#modal').hidden)backupPanel()}
+    if(email){try{await shareFile(id,email);toast('Shared with '+email)}catch(e){toast('Made the book, but sharing failed: '+e.message)}}
+    GD.version=null;GD.server=null;await gconnect();if(empty){go('');toast('Started '+bookName(GD.fileName));if(!$('#modal').hidden)backupPanel()}
   }catch(e){toast(e.message)}
-  finally{if(btn.isConnected){btn.disabled=false;btn.textContent=empty?'Start a new file':'Start a new recipe file'}}
+  finally{if(btn.isConnected){btn.disabled=false;btn.textContent='Start a new recipe book'}}
 }
 async function openShared(btn){
   btn.disabled=true;
@@ -1549,9 +1553,9 @@ function uiAsk({title,body='',input=null,ok='OK',cancel='Cancel',danger=false}){
 const fileNameFor=v=>String(v||'').trim().replace(/[\\/:*?"<>|]+/g,'-').replace(/\.json$/i,'')+'.json';
 async function askNewFile(btn){
   const cur=GD.fileName||FILE_NAME;
-  const name=await uiAsk({title:'Start a new recipe file',ok:'Create file',
-    body:`<p>This makes a new, <b>empty</b> recipe file in <b>your Google Drive</b>, in <b>My Drive</b> (the main page, not inside a folder). It will be named:</p><p class="askfn" id="askfn">…</p><p>Your current file, “${esc(cur)}”, stays where it is. You can switch back to it any time from the Recipe file list. To let others use the new file, share it from this panel afterwards.</p>`,
-    input:{label:'File name',placeholder:'For example: Holiday recipes',value:'',onInput:(v,w)=>{const f=w.querySelector('#askfn');if(f)f.textContent=v.trim()?fileNameFor(v):'(type a name below)'}}});
+  const name=await uiAsk({title:'Start a new recipe book',ok:'Create book',
+    body:`<p>This makes a new, <b>empty</b> recipe book. It’s saved in <b>your Google Drive</b>, in <b>My Drive</b> (the main page, not inside a folder), as:</p><p class="askfn" id="askfn">…</p><p>Your current book, “${esc(bookName(cur))}”, stays where it is. You can switch back to it any time from the list of books. To let others use the new book, share it from this panel afterwards.</p>`,
+    input:{label:'Name your book',placeholder:'For example: Holiday recipes',value:'',onInput:(v,w)=>{const f=w.querySelector('#askfn');if(f)f.textContent=v.trim()?fileNameFor(v):'(type a name below)'}}});
   if(name)createNewFile(btn,true,name);
 }
 /* recipe files this device has opened, newest first, to switch between */
@@ -1560,14 +1564,15 @@ function forgetFile(id){gs.set(GK.files,(gs.get(GK.files)||[]).filter(f=>f.id!==
 async function switchFile(id){
   if(!id||id===GD.fileId)return;
   const prev={id:GD.fileId,server:GD.server,version:GD.version};
-  if(GD.pending.length){await gflush();if(GD.pending.length&&!(await uiAsk({title:'Changes not saved yet',body:`<p>${GD.pending.length} change${GD.pending.length===1?'':'s'} haven’t reached Google Drive yet (you may be offline). Switching files now loses them.</p>`,ok:'Switch anyway',danger:true}))){if(!$('#modal').hidden)backupPanel();return}}
+  if(GD.pending.length){await gflush();if(GD.pending.length&&!(await uiAsk({title:'Changes not saved yet',body:`<p>${GD.pending.length} change${GD.pending.length===1?'':'s'} haven’t reached Google Drive yet (you may be offline). Switching books now loses them.</p>`,ok:'Switch anyway',danger:true}))){if(!$('#modal').hidden)backupPanel();return}}
   GD.fileId=id;GD.server=null;GD.version=null;GD.pending=[];gs.set(GK.pending,[]);
-  try{await getToken(true);await gload();gs.set(GK.file,id);go('');toast('Switched to '+(GD.fileName||'that file'))}
-  catch(e){if(e.notFound)forgetFile(id);GD.fileId=prev.id;GD.server=prev.server;GD.version=prev.version;toast(e.notFound?'That file isn’t available any more, so it was taken off the list.':e.message)}
+  try{await getToken(true);await gload();gs.set(GK.file,id);go('');toast('Switched to '+bookName(GD.fileName))}
+  catch(e){if(e.notFound)forgetFile(id);GD.fileId=prev.id;GD.server=prev.server;GD.version=prev.version;toast(e.notFound?'That recipe book isn’t available any more, so it was taken off the list.':e.message)}
   if(!$('#modal').hidden)backupPanel();
 }
 async function openOtherFile(btn){btn.disabled=true;try{const id=await pickSharedFile();if(id)await switchFile(id)}catch(e){toast(e.message)}finally{if(btn.isConnected)btn.disabled=false}}
 document.addEventListener('change',e=>{if(e.target.id==='gfiles')switchFile(e.target.value)});
+document.addEventListener('input',e=>{if(e.target.id==='gbname'){const f=$('#gfnp');if(f)f.textContent=fileNameFor(e.target.value.trim()||bookName(FILE_NAME))}});
 function filesHTML(){
   const L=(gs.get(GK.files)||[]);if(!L.some(f=>f.id===GD.fileId))L.unshift({id:GD.fileId,name:GD.fileName||FILE_NAME,owner:''});
   const lbl=f=>esc(String(f.name||FILE_NAME).replace(/\.json$/i,''))+(f.owner?' · '+esc(f.owner):'');
@@ -1577,7 +1582,7 @@ function filesHTML(){
   <div class="btns"><a class="btn" href="https://drive.google.com/file/d/${encodeURIComponent(GD.fileId)}/view" target="_blank" rel="noopener">Show in Drive</a><button class="btn" data-act="gopen2">Open another file…</button><button class="btn" data-act="gnew2">Start a new file</button></div></div>`;
 }
 async function signOutDevice(){
-  if(!(await uiAsk({title:'Sign out of this phone?',body:`<p>This removes your recipes and settings from this phone and signs it out of Google. Your recipe file stays in your Google Drive, and you can sign back in any time.</p>${GD.pending.length?`<p><b>${GD.pending.length} change${GD.pending.length===1?'':'s'} haven’t reached Drive yet and will be lost.</b></p>`:''}`,ok:'Sign out',danger:true})))return;
+  if(!(await uiAsk({title:'Sign out of this phone?',body:`<p>This removes your recipes and settings from this phone and signs it out of Google. Your recipe books stay in Google Drive, and you can sign back in any time.</p>${GD.pending.length?`<p><b>${GD.pending.length} change${GD.pending.length===1?'':'s'} haven’t reached Drive yet and will be lost.</b></p>`:''}`,ok:'Sign out',danger:true})))return;
   const t=gs.get(GK.token);try{if(t&&t.access)google.accounts.oauth2.revoke(t.access,()=>{})}catch(e){}
   for(const k of Object.values(GK))gs.del(k);try{localStorage.removeItem(LS)}catch(e){}
   location.reload();
@@ -1607,7 +1612,7 @@ async function sharePerson(btn){
   catch(e){toast(e.message)}finally{btn.disabled=false}
 }
 async function unsharePerson(pid,em){
-  if(!(await uiAsk({title:'Stop sharing?',body:`<p>${esc(em||'This person')} will no longer be able to open or change the recipe file “${esc(GD.fileName||FILE_NAME)}”. Recipes they already have on their phone stay there until their app next checks Google Drive.</p>`,ok:'Stop sharing',danger:true})))return;
+  if(!(await uiAsk({title:'Stop sharing?',body:`<p>${esc(em||'This person')} will no longer be able to open or change the recipe book “${esc(bookName(GD.fileName))}”. Recipes they already have on their phone stay there until their app next checks Google Drive.</p>`,ok:'Stop sharing',danger:true})))return;
   const tok=getToken(true);
   try{await tok;await removePerm(GD.fileId,pid);toast('Removed '+(em||'them'));loadPeople()}catch(e){toast(e.message)}
 }
@@ -1633,6 +1638,7 @@ if(location.hostname==='127.0.0.1')window.__t={GD,put,grefresh,get recipes(){ret
 /* ---------- Settings › Update log + About ---------- */
 /* Newest first: [date, version, [what changed]]. Add one entry per release. */
 const CHANGELOG=[
+ ['12/20/26','1.19',['Recipe files are now called recipe books everywhere: Start a new recipe book, Open another recipe book…, Switch to another recipe book','You name your first book when you set up the app (it starts as “My recipe book”)','New books are tagged so the app finds them on a new phone whatever they’re named']],
  ['12/20/26','1.18',['Backup & sharing is tidier: separate, spaced-out cards for Recipe file, Sharing, Backups, Import and This phone','Questions now open in the app’s own window instead of the browser pop-up titled with the web address','Start a new file says exactly where the file goes (My Drive in your Google Drive) and shows its full name as you type','Clearer wording when signing out, switching files or stopping sharing']],
  ['12/20/26','1.17',['A new recipe file starts with no chef names; names belong to the file they were added in','Switching recipe files also switches the chef names and bar list additions to that file’s own']],
  ['12/20/26','1.16',['Chef names you add show up right away on every recipe, and on everyone’s phone that shares the file','Chef lists every name used on any recipe, so you just tap it']],
@@ -1659,8 +1665,8 @@ function infoHTML(){
   <div class="ulog">${CHANGELOG.map(([dt,ver,lines],i)=>`<div class="uday${i?'':' latest'}"><div class="uhead"><b>${esc(dt)}</b><span class="hint">v${esc(ver)}</span></div><ul>${lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`).join('')}</div></details>
   <details class="spd"><summary><span>About</span><span class="hint">v${esc(APP_VERSION)}</span></summary>
   <div class="about"><p><b>Recipes Through Time</b> keeps your recipes and drinks in one place, with timers, a made log and scaling for any size.</p>
-  <ul><li><b>Your recipes</b> live in one file in your Google Drive, “${FILE_NAME}”. There’s no Recipes Through Time server and no account besides Google.</li>
-  <li><b>Google access</b> is limited to files this app made or that you picked, nothing else in your Drive.</li>
+  <ul><li><b>Your recipes</b> live in recipe books. Each book is one file in the Google Drive of the person who started it, like “${esc(GD.fileName||FILE_NAME)}”. There’s no Recipes Through Time server and no account besides Google.</li>
+  <li><b>Google access</b> is limited to recipe books this app made or that you picked, nothing else in your Drive.</li>
   <li><b>No AI, no ads, no tracking.</b> Pasting a recipe into the editor uses simple rules that run on your phone.</li>
   <li><b>On this phone only:</b> your theme, text sizes and switches, cooking progress, plus a copy of the recipes so the app opens fast and works offline.</li></ul>
   <p><a href="privacy.html" target="_blank" rel="noopener">Privacy details</a></p>
@@ -1671,23 +1677,23 @@ function infoHTML(){
 function bpHTML(){
   const n=recipes.size,head=`<div class="mh"><button class="ib" data-act="settings" aria-label="Back to Settings">‹</button><h2 style="flex:1;margin-left:6px">Backup &amp; sharing</h2><button class="ib" data-act="close" aria-label="Close">✕</button></div>`;
   const backups=`<section class="bsec"><h3>Backups</h3>
-    <p class="hint">Save a copy of all ${n} recipe${n===1?'':'s'} to your phone’s Downloads folder. The .json file can be restored here later; the .csv opens in Google Sheets.</p>
+    <p class="hint">Save a copy of all ${n} recipe${n===1?'':'s'} in this book to your phone’s Downloads folder. The .json file can be restored here later; the .csv opens in Google Sheets.</p>
     <div class="bcol"><button class="btn" data-act="dljson">Download backup (.json)</button><button class="btn" data-act="dlcsv">Download spreadsheet (.csv)</button><label class="btn">Restore from a backup file<input id="rf" type="file" accept=".json,application/json" hidden></label></div>
-    <p class="hint">Restoring adds recipes and updates ones that are already here. It never deletes anything.</p></section>
+    <p class="hint">Restoring adds the backup’s recipes to this book and updates ones that are already here. It never deletes anything.</p></section>
   <section class="bsec"><h3>Import</h3><p class="hint">Bring in recipes from a Google Sheets export (.csv).</p><div class="bcol"><button class="btn" data-act="import">Import from Google Sheets (CSV)</button></div></section>`;
   if(!GD.fileId)return head+`<section class="bsec"><h3>Google account</h3><p class="hint">Not signed in. Your ${n} recipe${n===1?' is':'s are'} only on this phone.</p><div class="bcol"><button class="btn pri" data-act="gsign">Continue with Google</button></div></section>`+backups;
   const L=(gs.get(GK.files)||[]);if(!L.some(f=>f.id===GD.fileId))L.unshift({id:GD.fileId,name:GD.fileName||FILE_NAME,owner:''});
-  const lbl=f=>esc(String(f.name||FILE_NAME).replace(/\.json$/i,''))+(f.owner?' · '+esc(f.owner):'');
+  const lbl=f=>esc(bookName(f.name))+(f.owner?' · '+esc(f.owner):'');
   const own=GD.owner&&GD.owner.emailAddress&&GD.owner.emailAddress.toLowerCase()===GD.email;
-  return head+`<section class="bsec"><h3>Recipe file</h3>
-    <p class="hint">Your recipes are saved in <b>“${esc(GD.fileName||FILE_NAME)}”</b>, ${own?'in your Google Drive':GD.owner?`in ${esc(GD.owner.displayName||GD.owner.emailAddress)}’s Google Drive (shared with you)`:'in Google Drive'}.</p>
-    <label class="bl" for="gfiles">Switch to another file you’ve opened</label>
+  return head+`<section class="bsec"><h3>Recipe book</h3>
+    <p class="hint">You’re using <b>“${esc(bookName(GD.fileName))}”</b>. It’s saved ${own?'in your Google Drive':GD.owner?`in ${esc(GD.owner.displayName||GD.owner.emailAddress)}’s Google Drive and shared with you`:'in Google Drive'} as “${esc(GD.fileName||FILE_NAME)}”.</p>
+    <label class="bl" for="gfiles">Switch to another recipe book</label>
     <select id="gfiles">${L.map(f=>`<option value="${esc(f.id)}"${f.id===GD.fileId?' selected':''}>${lbl(f)}</option>`).join('')}</select>
-    <div class="bcol"><a class="btn" href="https://drive.google.com/file/d/${encodeURIComponent(GD.fileId)}/view" target="_blank" rel="noopener">Show in Google Drive</a><button class="btn" data-act="gopen2">Open another file…</button><button class="btn" data-act="gnew2">Start a new file</button></div></section>
+    <div class="bcol"><a class="btn" href="https://drive.google.com/file/d/${encodeURIComponent(GD.fileId)}/view" target="_blank" rel="noopener">Show in Google Drive</a><button class="btn" data-act="gopen2">Open another recipe book…</button><button class="btn" data-act="gnew2">Start a new recipe book</button></div></section>
   <section class="bsec"><h3>Sharing</h3>
-    <p class="hint">Everyone here can open and edit the recipes in this file.</p>
+    <p class="hint">Everyone here can open and edit the recipes in this book.</p>
     <ul id="gpeople" class="bpeople"><li><span class="hint">Loading…</span></li></ul>
-    ${GD.canShare?`<label class="bl" for="gaddem">Add someone</label><div class="row2"><input id="gaddem" type="email" placeholder="Their Google email" autocomplete="off"><button class="btn pri" data-act="gshare">Add</button></div><p class="hint">Google emails them a link. Then they open this app, tap Continue with Google, and choose “Open a file shared with me”.</p>`:''}
+    ${GD.canShare?`<label class="bl" for="gaddem">Add someone</label><div class="row2"><input id="gaddem" type="email" placeholder="Their Google email" autocomplete="off"><button class="btn pri" data-act="gshare">Add</button></div><p class="hint">Google emails them a link. Then they open this app, tap Continue with Google, and choose “Open a recipe book shared with me”.</p>`:''}
     <div class="bcol"><button class="btn" data-act="glink">Share app link</button></div></section>
   ${backups}
   <section class="bsec"><h3>This phone</h3><p class="hint">Signed in as <b>${esc(GD.email||'…')}</b>.</p><div class="bcol"><button class="btn danger" data-act="gout">Sign out of this phone</button></div></section>`;

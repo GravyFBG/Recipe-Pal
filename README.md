@@ -3,7 +3,7 @@
 A personal recipe and drink app. Recipes, bar drinks, timers, cooking log and 40 themes.
 
 - Runs entirely in the browser (installable as a home-screen app). Hosted on GitHub Pages.
-- All recipes live in one file, **Recipes Through Time data.json**, in the owner's Google Drive, shared with anyone else who uses it.
+- Recipes live in **recipe books**. Each book is one small .json file in the Google Drive of the person who started it (in My Drive), shared with anyone else who uses it. You can keep several books and switch between them.
 - Google access uses the `drive.file` permission only: the app can open files it created or that you picked, nothing else in your Drive.
 - Works offline: the app, your recipes, fonts and themes are kept on the phone. Changes made offline wait on the phone and save when you're back online.
 - No server, no AI, no ads, no tracking.
@@ -29,12 +29,12 @@ What keeps the API key from being misused is its restrictions in Google Cloud Co
 GitHub or Google may email a "secret exposed" warning about it. With those two restrictions set, it's safe to ignore. Never put the OAuth **client secret** in the repo. This app doesn't use one.
 
 ## First run
-1. **First person:** open the site → **Continue with Google** → **Start a new recipe file**. Then Settings › **Restore from backup file** and pick the backup made from the Claude version.
-2. **Everyone else:** share the file from Settings › Backup & sharing. They open the site → **Continue with Google** → **Open a file shared with me** → pick **Recipes Through Time data.json**.
+1. **First person:** open the site → **Continue with Google** → name the book → **Start a new recipe book**. Then Settings › **Restore from backup file** and pick the backup made from the Claude version.
+2. **Everyone else:** share the file from Settings › Backup & sharing. They open the site → **Continue with Google** → **Open a recipe book shared with me** → pick the book.
 3. Add to home screen: Chrome ⋮ → **Add to home screen** (or **Install app**). On iPhone: Safari → Share → **Add to Home Screen**.
 
 ## Your data
-- Don't edit the JSON by hand, rename it, or move it to the trash.
+- Don't edit a book's .json by hand or move it to the trash. Renaming it in Drive is fine.
 - Drive keeps earlier versions of the file (Drive → the file → **Manage versions**).
 - Settings › Backup & sharing downloads a .json backup or a spreadsheet (.csv).
 - Display settings (theme, text sizes, fireworks) and cooking progress are saved per device.
