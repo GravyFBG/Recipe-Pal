@@ -1,4 +1,4 @@
-# Recipes Through Time
+# Recipe Pal
 
 A personal recipe and drink app. Recipes, bar drinks, timers, cooking log and 40 themes.
 
@@ -15,7 +15,7 @@ Everything sits at the top level of the repo:
 Never upload personal files (recipe backups, the client-secret JSON from Google Cloud). The repo is public.
 
 ## Google Cloud setup
-Recipes Through Time uses the same Google Cloud project as Budget Crisis. Both apps live at `https://yummygravy.github.io`, so the same OAuth client, API key and project number work for both, and nothing needs changing in Google Cloud.
+Recipe Pal uses the same Google Cloud project as Budget Crisis. Both apps live at `https://yummygravy.github.io`, so the same OAuth client, API key and project number work for both, and nothing needs changing in Google Cloud.
 
 The Google sign-in screen shows the consent screen's app name, currently "Budget Crisis". To make it fit both apps, rename it in Google Cloud Console → Google Auth Platform → Branding.
 

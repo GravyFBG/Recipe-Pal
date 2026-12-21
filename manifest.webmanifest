@@ -1,6 +1,6 @@
 {
-  "name": "Recipes Through Time",
-  "short_name": "Recipes",
+  "name": "Recipe Pal",
+  "short_name": "Recipe Pal",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
