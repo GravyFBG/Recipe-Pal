@@ -15,7 +15,7 @@ Everything sits at the top level of the repo:
 Never upload personal files (recipe backups, the client-secret JSON from Google Cloud). The repo is public.
 
 ## Google Cloud setup
-Recipe Pal uses the same Google Cloud project as Budget Crisis. Both apps live at `https://yummygravy.github.io`, so the same OAuth client, API key and project number work for both, and nothing needs changing in Google Cloud.
+Recipe Pal lives at **https://gravyfbg.github.io/Recipe-Pal/** (privacy policy: https://gravyfbg.github.io/Recipe-Pal/privacy.html). Google only looks at the address without the `/Recipe-Pal/` part, `https://gravyfbg.github.io`, so that's what goes in Google Cloud. It uses the same Google Cloud project as Budget Pal (Budget Crisis). The OAuth client and API key list every address the apps run from, so the same client, key and project number work for both. When an app moves to a new address, add that address in Google Cloud (see below); nothing needs changing in Google Cloud.
 
 The Google sign-in screen shows the consent screen's app name, currently "Budget Crisis". To make it fit both apps, rename it in Google Cloud Console → Google Auth Platform → Branding.
 
@@ -23,7 +23,7 @@ The Google sign-in screen shows the consent screen's app name, currently "Budget
 `config.js` holds the Google OAuth client ID, an API key and the project number. All three are meant to be public in a browser app: the browser has to send them to Google, so anyone can see them in any site's code. None of them gives access to anyone's Drive. That always takes the person's own Google sign-in, and then only to the recipe file (`drive.file`).
 
 What keeps the API key from being misused is its restrictions in Google Cloud Console → APIs & Services → Credentials → the key:
-- **Application restrictions:** Websites, with `https://yummygravy.github.io/*` only.
+- **Application restrictions:** Websites, with `https://gravyfbg.github.io/*` (the `*` covers `/Recipe-Pal/`) (and `https://yummygravy.github.io/*` while Budget Pal still lives there).
 - **API restrictions:** Restrict key, with only **Google Picker API** ticked. That's the one thing the key is used for.
 
 GitHub or Google may email a "secret exposed" warning about it. With those two restrictions set, it's safe to ignore. Never put the OAuth **client secret** in the repo. This app doesn't use one.
@@ -44,5 +44,5 @@ Upload the changed files to the repo. Each release bumps the `?v=` number on `co
 
 ## Troubleshooting
 - **"Chrome blocked the sign-in window":** tap the button again; sign-in has to start from a tap.
-- **"Access blocked" / "redirect_uri_mismatch":** the Authorized JavaScript origin in Google Cloud doesn't match `https://yummygravy.github.io` exactly.
+- **"Access blocked" / "redirect_uri_mismatch":** the Authorized JavaScript origin in Google Cloud doesn't match `https://gravyfbg.github.io` exactly (no slash at the end, and no `/Recipe-Pal/`).
 - **"Sign in to sync" after an hour:** Google sign-ins last an hour. Tapping Continue with Google (or saving a change) renews it.
