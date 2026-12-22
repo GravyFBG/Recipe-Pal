@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="config.js?v=1.23"></script>
+<script src="config.js?v=1.24"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -354,7 +354,9 @@ button.big.go{background:var(--food);color:#fff}button.big.stop{background:var(-
 .obig{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border:0;border-radius:16px;background:var(--acc);color:var(--on);font:800 17px "Schibsted Grotesk",system-ui,sans-serif}
 .obig svg{width:24px;height:24px}
 .obig:active{filter:brightness(.92)}.obig[hidden]{display:none}
-.orow{display:grid;grid-template-columns:repeat(3,1fr);border:1.5px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg)}
+.orow button.busy{opacity:.5}
+.pdfask h2{margin:0 0 6px}.pdfn{margin:0 0 16px;word-break:break-word}.pdfb{display:grid;gap:10px}.pdfb .btn{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px}.pdfb .btn small{font-weight:500;font-size:12px;opacity:.75}
+.orow{display:grid;grid-template-columns:repeat(4,1fr);border:1.5px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg)}
 .orow button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;border:0;background:transparent;color:var(--ink);font:700 13px "Schibsted Grotesk",system-ui,sans-serif;padding:8px 4px}
 .orow button+button{border-left:1.5px solid var(--line)}
 .orow button svg{width:22px;height:22px}
@@ -1324,7 +1326,7 @@ function warn(t){const w=$('#warn');w.textContent=t||'';w.hidden=!t;measure()}
 /* ---------- Google Drive storage: all recipes live in one JSON file in the owner's Drive ----------
    Works like Budget Crisis: Google sign-in (drive.file permission only), changes show instantly,
    wait on the phone when offline, and are written to Drive in the background. */
-const APP_VERSION='1.23';
+const APP_VERSION='1.24';
 const CFG=window.RECIPE_CONFIG||{};
 const SCOPE='https://www.googleapis.com/auth/drive.file';
 const BOOK_PREFIX='Recipe Pal - ',FILE_NAME=BOOK_PREFIX+'My recipe book.json',OLD_FILE_NAMES=['My recipe book.json','Recipes Through Time data.json','Recipe Box data.json'],APP_TAG='recipes-through-time';
@@ -1645,6 +1647,7 @@ if(location.hostname==='127.0.0.1')window.__t={GD,put,grefresh,get recipes(){ret
 /* ---------- Settings › Update log + About ---------- */
 /* Newest first: [date, version, [what changed]]. Add one entry per release. */
 const CHANGELOG=[
+ ['12/22/26','1.24',['New PDF button on every recipe: it makes a printable page of the recipe as shown (same servings and size), then lets you share it (Drive, email, messages, print) or save it to the phone','PDFs work offline after the first one']],
  ['12/21/26','1.23',['Renamed the app to Recipe Pal','New recipe books are saved as “Recipe Pal - (name).json”. Books made before keep their file names and still open as usual','Backups now download as recipe-pal-(date).json and .csv']],
  ['12/21/26','1.22',['Animated themes use less battery and look the same: Forest Rain, Nord, Sakura and Ocean now slide their backgrounds instead of redrawing them','Moving backgrounds freeze in place after 45 seconds without a touch, while the app is in the background, or when the battery is at 20% or less and not charging. The next touch starts them again']],
  ['12/20/26','1.21',['Rim choices are now just six, in A–Z order, each with what to wet the glass with: Black Salt (Lime Juice), Cinnamon/Sugar (Maple Syrup), Salt (Lime Juice), Sugar (Simple Syrup), Tajin (Lime Juice), Toasted Coconut (Simple Syrup), plus Other','Cocktails that already had a rim were switched to the matching new name']],
@@ -1872,6 +1875,7 @@ function renderCard(passive){
       <div class="mpick" hidden><span>Made it on an earlier day</span><div class="pg"><button class="chip" data-ago="1">Yesterday</button><button class="chip" data-ago="2">2 days ago</button><button class="chip" data-ago="3">3 days ago</button></div><div class="mpd"><input type="date" id="mdate" max="${today()}" aria-label="Date made"><button class="btn pri" data-act="madeon">Log it</button></div></div>
       <div class="orow">
         <button data-act="dup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Duplicate</span></button>
+        <button data-act="pdf" aria-label="Make a PDF of this recipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6m-3-3 3 3 3-3"/></svg><span>PDF</span></button>
         <button data-act="edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>Edit</span></button>
         <button class="odel" data-act="del"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg><span>Delete</span></button>
       </div>
@@ -2197,6 +2201,84 @@ function tools(){
   ${sw('Fireworks when crossing off',FX,'fx')}
   ${BARX.length?`<div class="sw" style="display:block"><span>Your bar list additions<br><span class="hint" style="font-weight:400">Ingredients you added with “Other…”. Tap ✕ to remove one from the list (recipes keep it).</span></span><ul class="bxl">${BARX.map(x=>`<li>${esc(x.name)}<button data-act="barx" data-n="${esc(x.name)}" aria-label="Remove ${esc(x.name)}">✕</button></li>`).join('')}</ul></div>`:''}${infoHTML()}`,'pop');
 }
+/* ---------- Recipe to PDF (Gravy, 12/22/26) ----------
+   One tap on “PDF” builds a printable page from the recipe as it’s shown (same amounts, size and servings),
+   then asks what to do with it: share it (Drive, email, messages, print…) or save it to the device.
+   jsPDF loads from cdnjs the first time and is kept for offline use. */
+const JSPDF_URL='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+let jspdfP=null;
+function loadPdfLib(){if(window.jspdf)return Promise.resolve(window.jspdf);return jspdfP||(jspdfP=new Promise((ok,no)=>{const s=document.createElement('script');s.src=JSPDF_URL;s.onload=()=>window.jspdf?ok(window.jspdf):no(new Error('lib'));s.onerror=()=>{jspdfP=null;no(new Error('offline'))};document.head.append(s)}))}
+/* fetch it once in the background so it's saved for offline use */
+setTimeout(()=>{if(navigator.onLine!==false)fetch(JSPDF_URL,{mode:'no-cors'}).catch(()=>{})},8000);
+const PDFFR={'⅓':'1/3','⅔':'2/3','⅕':'1/5','⅖':'2/5','⅗':'3/5','⅘':'4/5','⅙':'1/6','⅚':'5/6','⅛':'1/8','⅜':'3/8','⅝':'5/8','⅞':'7/8','⅐':'1/7','⅑':'1/9','⅒':'1/10'};
+const PDFW=new Set([...'€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ']);
+/* the built-in PDF fonts only have Western letters: spell out other fractions, drop emoji and symbols */
+const pdfTxt=s=>String(s||'').replace(/(\d)([⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞⅐⅑⅒])/g,'$1 $2').replace(/[⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞⅐⅑⅒]/g,c=>PDFFR[c]).replace(/[\u2009\u202f\u00a0\u2007]/g,' ').replace(/[−‒]/g,'-').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/./gu,c=>{const n=c.codePointAt(0);return n<256||PDFW.has(c)?c:''}).replace(/\s+/g,' ').trim();
+function pdfData(){
+  const card=document.querySelector('article.card[class*="k-"]');if(!card)return null;
+  const T=el=>el?pdfTxt(el.textContent):'';
+  const dials=[...card.querySelectorAll('.dials .dial')].map(d=>{const c=d.cloneNode(true);c.querySelectorAll('.dgo,.svb,.dflt,button').forEach(x=>x.remove());return [T(c.querySelector('small')),T(c.querySelector('strong'))]}).filter(([l,v])=>l&&v&&!(l==='Recipe size'&&/^1\s*×$/.test(v)));
+  const secs=[];let cur=null;
+  card.querySelectorAll('.ingw > .ish, .ingw > .ing > li').forEach(el=>{if(el.classList.contains('ish')){cur={name:T(el.querySelector('span')),items:[]};secs.push(cur);return}if(!cur){cur={name:'',items:[]};secs.push(cur)}const it=el.querySelector('.it'),note=it&&it.querySelector('small'),name=it?pdfTxt([...it.childNodes].filter(n=>n!==note).map(n=>n.textContent).join('')):'';cur.items.push({am:pdfTxt([...(el.querySelector('.am')||{children:[]}).children].map(x=>x.textContent).join(' ')),it:name,note:T(note)})});
+  return {kicker:[...new Set(T(card.querySelector('.kicker')).split(' · '))].join(' · '),title:T(card.querySelector('h1')),chef:T(card.querySelector('.mkby')),
+    links:[...card.querySelectorAll('.links .lkg')].map(g=>{const s=g.querySelector('small');return [T(s),[...g.querySelectorAll('button')].map(b=>pdfTxt(b.textContent.replace('›',''))).join(', ')]}),
+    dials,hint:T(card.querySelector('.mhint')),secs,steps:[...card.querySelectorAll('.steps > li')].map(T),notes:T(card.querySelector('.notes')),tags:[...card.querySelectorAll('.tags .tag')].map(T)}
+}
+async function recipePdf(r){
+  const d=pdfData();if(!d)throw new Error('none');
+  const {jsPDF}=await loadPdfLib();
+  /* try to fit on one page by shrinking a little; if it still doesn't fit, use full size over several pages */
+  let out;for(const F of [1,.93,.87]){out=pdfBuild(jsPDF,d,r,F);if(out.pages===1)return out}
+  return pdfBuild(jsPDF,d,r,1);
+}
+function pdfBuild(jsPDF,d,r,F){
+  const doc=new jsPDF({unit:'pt',format:'letter'}),W=612,H=792,M=54,CW=W-2*M,ACC=[200,56,31],INK=[34,30,27],MUT=[120,112,104],LINE=[226,220,212];
+  let y=M;
+  const col=c=>doc.setTextColor(...c),font=(st,sz)=>{doc.setFont('helvetica',st);doc.setFontSize(sz*F)};
+  const need=h=>{if(y+h>H-M-18){doc.addPage();y=M}};
+  const para=(t,x,w,sz,st,lh,c)=>{font(st,sz);col(c||INK);const ls=doc.splitTextToSize(t,w);ls.forEach(l=>{need(sz*F*lh);doc.text(l,x,y+sz*F*.8);y+=sz*F*lh});return ls.length};
+  const head=t=>{need(40);y+=14*F;font('bold',13);col(ACC);doc.text(t.toUpperCase(),M,y+11*F,{charSpace:1.2});y+=18*F;doc.setDrawColor(...LINE);doc.setLineWidth(1);doc.line(M,y,M+CW,y);y+=10*F};
+  const star=(cx,cy,R,fill)=>{const p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?R*.45:R;p.push([cx+rr*Math.cos(a),cy+rr*Math.sin(a)])}const seg=p.slice(1).map((q,i)=>[q[0]-p[i][0],q[1]-p[i][1]]);doc.setLineWidth(.8);doc.setDrawColor(...ACC);doc.setFillColor(...ACC);doc.lines(seg,p[0][0],p[0][1],[1,1],fill?'FD':'S',true)};
+  // header
+  if(d.kicker){font('bold',9);col(MUT);doc.text(d.kicker.toUpperCase(),M,y+8*F,{charSpace:1});y+=16*F}
+  para(d.title||'Recipe',M,CW,24,'bold',1.15);y+=4*F;
+  const rating=Math.round(+r.rating||0);
+  if(d.chef||rating){need(18);let x=M;if(d.chef){font('normal',11);col(MUT);doc.text(d.chef,x,y+10*F);x+=doc.getTextWidth(d.chef)+14}if(rating)for(let i=0;i<5;i++)star(x+6+i*15,y+6*F,6,i<rating);y+=20*F}
+  d.links.forEach(([l,v])=>{if(v)para(l+': '+v,M,CW,10,'normal',1.4,MUT)});
+  if(d.tags.length)para(d.tags.join('   '),M,CW,9.5,'normal',1.4,MUT);
+  // info boxes
+  if(d.dials.length){y+=8*F;const gap=8;let x=M,rowH=0;d.dials.forEach(([l,v])=>{font('bold',11);const vw=doc.getTextWidth(v);font('bold',7.5);const lw=doc.getTextWidth(l.toUpperCase())+l.length*.8;const bw=Math.min(CW,Math.max(70,Math.max(vw,lw)+20));if(x+bw>M+CW+.5){x=M;y+=rowH+gap*F;rowH=0}need(40);doc.setDrawColor(...LINE);doc.setFillColor(250,248,245);doc.roundedRect(x,y,bw,36*F,6,6,'FD');font('bold',7.5);col(MUT);doc.text(l.toUpperCase(),x+10,y+13*F,{charSpace:.8});font('bold',11);col(INK);doc.text(doc.splitTextToSize(v,bw-20)[0],x+10,y+28*F);x+=bw+gap;rowH=36*F});y+=rowH+6}
+  if(d.hint){y+=4*F;para(d.hint,M,CW,9.5,'italic',1.4,MUT)}
+  // ingredients
+  if(d.secs.some(s=>s.items.length)){head('Ingredients');
+    font('bold',11);const amw=Math.min(130,Math.max(36,...d.secs.flatMap(s=>s.items.map(i=>doc.getTextWidth(i.am))))+14);
+    d.secs.forEach(s=>{if(s.name){need(30);y+=6*F;font('bold',11);col(INK);doc.text(s.name,M,y+10*F);y+=18*F}
+      s.items.forEach(i=>{font('normal',11);const txt=i.it+(i.note?', '+i.note:'');const ls=doc.splitTextToSize(txt,CW-amw);need(ls.length*15+4);font('bold',11);col(INK);if(i.am)doc.text(i.am,M,y+10*F);font('normal',11);ls.forEach((l,k)=>{if(k===0&&i.note){const w0=doc.getTextWidth(i.it);if(w0<CW-amw&&l.startsWith(i.it)){doc.text(i.it,M+amw,y+10*F);col(MUT);doc.text(l.slice(i.it.length),M+amw+w0,y+10*F);col(INK)}else doc.text(l,M+amw,y+10*F)}else{if(i.note&&k>0)col(MUT);doc.text(l,M+amw,y+10*F)}y+=15*F});col(INK);y+=3*F})})}
+  // steps
+  if(d.steps.length){head('Steps');d.steps.forEach((s,k)=>{font('normal',11);const ls=doc.splitTextToSize(s,CW-30);need(Math.min(ls.length,3)*15+6);doc.setFillColor(...ACC);doc.circle(M+9,y+6.5*F,9,'F');font('bold',9.5);doc.setTextColor(255,255,255);doc.text(String(k+1),M+9,y+10*F,{align:'center'});font('normal',11);col(INK);ls.forEach(l=>{need(15*F);doc.text(l,M+30,y+10*F);y+=15*F});y+=7*F})}
+  if(d.notes){head('Notes');para(d.notes,M,CW,11,'normal',1.4)}
+  // footer
+  const n=doc.getNumberOfPages(),when=new Date().toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
+  for(let i=1;i<=n;i++){doc.setPage(i);doc.setDrawColor(...LINE);doc.line(M,H-M+4,M+CW,H-M+4);doc.setFont('helvetica','normal');doc.setFontSize(8);col(MUT);doc.text('Recipe Pal · '+when,M,H-M+16);if(n>1)doc.text(`Page ${i} of ${n}`,M+CW,H-M+16,{align:'right'})}
+  const safe=(pdfTxt(r.title)||'Recipe').replace(/[\\/:*?"<>|#%&{}$!'@`=+]+/g,' ').replace(/\s+/g,' ').trim().slice(0,80)||'Recipe';
+  return {blob:doc.output('blob'),name:safe+'.pdf',pages:n};
+}
+async function pdfSave(p){
+  if(downloads&&downloads.save){try{await downloads.save({filename:p.name,data:p.blob});toast('PDF saved')}catch(e){if(e&&e.code==='declined')return;toast(e&&e.code==='host_unavailable'?'This app can’t save files. Open it in a browser to save the PDF':'Couldn’t save the PDF')}return}
+  const u=URL.createObjectURL(p.blob),a=document.createElement('a');a.href=u;a.download=p.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);toast('PDF saved to Downloads');
+}
+async function pdfShare(p){try{const f=new File([p.blob],p.name,{type:'application/pdf'});await navigator.share({files:[f],title:p.name.replace(/\.pdf$/,'')});}catch(e){if(e&&e.name==='AbortError')return;pdfSave(p)}}
+let PDFNOW=null;
+async function exportPdf(r,btn){
+  if(btn){btn.disabled=true;btn.classList.add('busy')}
+  try{PDFNOW=await recipePdf(r)}catch(e){toast(e&&e.message==='offline'?'Connect to the internet once to make PDFs':'Couldn’t make the PDF');return}finally{if(btn){btn.disabled=false;btn.classList.remove('busy')}}
+  let canShare=false;try{canShare=!!(navigator.canShare&&navigator.canShare({files:[new File([PDFNOW.blob],PDFNOW.name,{type:'application/pdf'})]}))}catch(e){}
+  const kb=Math.max(1,Math.round(PDFNOW.blob.size/1024));
+  modal(`<div class="pdfask"><h2>PDF ready</h2><p class="pdfn"><b>${esc(PDFNOW.name)}</b><br><span class="hint">${PDFNOW.pages} page${PDFNOW.pages>1?'s':''} · ${kb} KB</span></p>
+    <div class="pdfb">${canShare?`<button class="btn pri" data-act="pdfshare">Share…<small>Drive, email, messages, print</small></button>`:''}<button class="btn${canShare?'':' pri'}" data-act="pdfsave">Save to this device<small>${downloads&&downloads.save?'Asks where to save it':'Goes to your Downloads folder'}</small></button><button class="btn ghost" data-act="close">Cancel</button></div></div>`);
+}
+
+
 function backupPanel(){modal(bpHTML());if(G.fileId)loadPeople()}
 function dl(name,data){const u=URL.createObjectURL(new Blob([data],{type:name.endsWith('.csv')?'text/csv':'application/json'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 
@@ -2532,7 +2614,10 @@ document.addEventListener('click',async e=>{
     case 'clear':S.q='';$('#q').value='';S.f={};S.kind='all';render();break;
     case 'clearf':S.f={};closeModal();render();break;
     case 'edit':go('edit-'+r.id);break;
-    case 'dup':{const c=clean({...structuredClone(r),id:uid(),title:r.title+' (copy)',cookLog:[],createdAt:null});await L('duplicate',put)(c);go('edit-'+c.id);break}
+    case 'pdf':exportPdf(r,b);break;
+      case 'pdfshare':closeModal();if(PDFNOW)pdfShare(PDFNOW);break;
+      case 'pdfsave':closeModal();if(PDFNOW)pdfSave(PDFNOW);break;
+      case 'dup':{const c=clean({...structuredClone(r),id:uid(),title:r.title+' (copy)',cookLog:[],createdAt:null});await L('duplicate',put)(c);go('edit-'+c.id);break}
     case 'resume':resume();break;
     case 'madepick':{const pk=b.closest('.opts').querySelector('.mpick');pk.hidden=!pk.hidden;b.setAttribute('aria-expanded',!pk.hidden);break}
     case 'madeon':{const v=$('#mdate').value;if(!v){toast('Pick a date first');break}if(v>today()){toast('That date hasn’t happened yet');break}logPast(r,v);break}
