@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="config.js?v=1.24"></script>
+<script src="config.js?v=1.25"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1326,7 +1326,7 @@ function warn(t){const w=$('#warn');w.textContent=t||'';w.hidden=!t;measure()}
 /* ---------- Google Drive storage: all recipes live in one JSON file in the owner's Drive ----------
    Works like Budget Crisis: Google sign-in (drive.file permission only), changes show instantly,
    wait on the phone when offline, and are written to Drive in the background. */
-const APP_VERSION='1.24';
+const APP_VERSION='1.25';
 const CFG=window.RECIPE_CONFIG||{};
 const SCOPE='https://www.googleapis.com/auth/drive.file';
 const BOOK_PREFIX='Recipe Pal - ',FILE_NAME=BOOK_PREFIX+'My recipe book.json',OLD_FILE_NAMES=['My recipe book.json','Recipes Through Time data.json','Recipe Box data.json'],APP_TAG='recipes-through-time';
@@ -1647,6 +1647,7 @@ if(location.hostname==='127.0.0.1')window.__t={GD,put,grefresh,get recipes(){ret
 /* ---------- Settings › Update log + About ---------- */
 /* Newest first: [date, version, [what changed]]. Add one entry per release. */
 const CHANGELOG=[
+ ['12/22/26','1.25',['Add your own tags: tap “+ Add tag” when editing a recipe. Type one, or several with commas between','Tags you add show up as choices on every recipe of the same kind, and as suggestions on the rest','A recipe’s own tags always show in the editor, so you can turn them off']],
  ['12/22/26','1.24',['New PDF button on every recipe: it makes a printable page of the recipe as shown (same servings and size), then lets you share it (Drive, email, messages, print) or save it to the phone','PDFs work offline after the first one']],
  ['12/21/26','1.23',['Renamed the app to Recipe Pal','New recipe books are saved as “Recipe Pal - (name).json”. Books made before keep their file names and still open as usual','Backups now download as recipe-pal-(date).json and .csv']],
  ['12/21/26','1.22',['Animated themes use less battery and look the same: Forest Rain, Nord, Sakura and Ocean now slide their backgrounds instead of redrawing them','Moving backgrounds freeze in place after 45 seconds without a touch, while the app is in the background, or when the battery is at 20% or less and not charging. The next touch starts them again']],
@@ -1976,6 +1977,25 @@ function addNameDone(inp){
 }
 document.addEventListener('keydown',e=>{if(e.target.classList&&e.target.classList.contains('addnm-in')){if(e.key==='Enter'){e.preventDefault();addNameDone(e.target)}else if(e.key==='Escape'){e.target.value='';addNameDone(e.target)}}});
 document.addEventListener('focusout',e=>{if(e.target.classList&&e.target.classList.contains('addnm-in')){const inp=e.target;setTimeout(()=>{if(inp.isConnected&&!inp.closest('.addnmw').contains(document.activeElement))addNameDone(inp)},150)}});
+/* your own tags (Gravy, 12/22/26): "+ Add tag" types one or several (commas between), suggesting tags from any recipe */
+const tagNorm=v=>String(v||'').trim().toLowerCase().replace(/^#+/,'').replace(/\s+/g,' ').slice(0,30).trim();
+function addTagBox(btn){
+  if(btn.previousElementSibling&&btn.previousElementSibling.classList.contains('addnmw')){btn.previousElementSibling.querySelector('input').focus();return}
+  const have=new Set([...btn.parentElement.querySelectorAll('[data-tagp]')].map(c=>c.dataset.tagp));
+  const all=[...new Set([...recipes.values()].flatMap(x=>x.tags||[]))].filter(t=>!have.has(t)).sort((a,b)=>a.localeCompare(b));
+  const w=document.createElement('span');w.className='addnmw';
+  w.innerHTML=`<input type="text" class="addtg-in" list="tglist" placeholder="New tag" autocomplete="off" autocapitalize="none" enterkeyhint="done" aria-label="New tag"><datalist id="tglist">${all.map(t=>`<option value="${esc(t)}"></option>`).join('')}</datalist><button type="button" class="btn sm" data-tagok="1">Add</button>`;
+  btn.before(w);btn.hidden=true;w.querySelector('input').focus();
+}
+function addTagDone(inp){
+  if(!inp)return;const w=inp.closest('.addnmw');if(!w)return;const pg=w.parentElement,btn=pg.querySelector('[data-addtag]'),vals=[...new Set(inp.value.split(',').map(tagNorm).filter(Boolean))];
+  w.remove();if(btn)btn.hidden=false;
+  for(const v of vals){let chip=[...pg.querySelectorAll('[data-tagp]')].find(c=>c.dataset.tagp===v);
+    if(!chip){chip=document.createElement('button');chip.type='button';chip.className='chip';chip.dataset.tagp=v;chip.textContent='#'+v;btn.before(chip)}
+    if(!chip.classList.contains('on'))chip.click()}
+}
+document.addEventListener('keydown',e=>{if(e.target.classList&&e.target.classList.contains('addtg-in')){if(e.key==='Enter'){e.preventDefault();addTagDone(e.target)}else if(e.key==='Escape'){e.target.value='';addTagDone(e.target)}}});
+document.addEventListener('focusout',e=>{if(e.target.classList&&e.target.classList.contains('addtg-in')){const inp=e.target;setTimeout(()=>{if(inp.isConnected&&!inp.closest('.addnmw').contains(document.activeElement))addTagDone(inp)},150)}});
 const MORE='<button type="button" class="more" data-more="1" aria-label="Show all options">⋯</button>';
 function pick(r,k,label,list,o={}){
   const isNA=(r.na||[]).includes(k)||NONE.test(String(r[k]??'').trim()),cur=isNA?'':String(r[k]??''),lc=cur.toLowerCase();
@@ -2027,7 +2047,7 @@ function renderEdit(p){
   if(isC&&!isS&&!r.servings&&!(r.na||[]).includes('servings'))r.servings=1;
   const inp=(k,l,t='text',x='')=>`<label class="f">${l}<input name="${k}" type="${t}" value="${esc(r[k]??'')}" ${x}></label>`;
   const tagCount=new Map();for(const x of recipes.values())if(x.kind===r.kind)for(const t of x.tags||[])tagCount.set(t,(tagCount.get(t)||0)+1);
-  const tagSug=[...new Set([...[...tagCount.entries()].sort((a,b)=>b[1]-a[1]).map(e=>e[0]).slice(0,24),...PRE.tags[K]])];
+  const tagSug=[...new Set([...tagCount.keys(),...PRE.tags[K],...(r.tags||[])])]; /* every tag used on this kind of recipe, the starter tags, and this recipe's own */
   const rt=Number(r.rating)||0;
   p.innerHTML=`<div class="cbar"><button class="back" data-act="cancel">‹ Cancel</button></div>
   <form class="card form k-${r.kind}" id="ef" data-eid="${esc(r.id)}" autocomplete="off">
@@ -2053,7 +2073,7 @@ function renderEdit(p){
       <datalist id="dl-unit">${UNIT_LIST.map(u=>`<option value="${u}">`).join('')}</datalist>
       <p class="hint">Type a whole line in the add box, like “2 lb chuck roast, cubed”, and it fills amount, unit, ingredient and note for you.</p></div>
     <label class="f">Steps, one per line<textarea name="steps">${esc(r.steps.join('\n'))}</textarea></label>
-    <div class="f pf"><span>Tags</span><div class="pg" id="tagpg">${[...tagSug].sort((a,b)=>a.localeCompare(b)).map(t=>`<button type="button" class="chip${r.tags.includes(t)?' on':''}" data-tagp="${esc(t)}">#${esc(t)}</button>`).join('')}</div><input type="hidden" name="tags" value="${esc(r.tags.join(', '))}"></div>
+    <div class="f pf"><span>Tags</span><div class="pg" id="tagpg">${[...tagSug].sort((a,b)=>a.localeCompare(b)).map(t=>`<button type="button" class="chip${r.tags.includes(t)?' on':''}" data-tagp="${esc(t)}">#${esc(t)}</button>`).join('')}<button type="button" class="chip addnm" data-addtag="1">+ Add tag</button></div><input type="hidden" name="tags" value="${esc(r.tags.join(', '))}"></div>
     ${(()=>{const ln=(r.links||[]).filter(id=>recipes.has(id));return `<div class="f pf"><span>Sub-recipes <small style="font-weight:500">(a sauce, side or anything that goes with it)</small></span>${ln.length?`<div class="pg">${ln.map(id=>`<button type="button" class="chip on" data-lkdel="${esc(id)}" aria-label="Remove ${esc(recipes.get(id).title)}">${esc(recipes.get(id).title)} ✕</button>`).join('')}</div>`:''}<select id="lksel" aria-label="Add a sub-recipe"><option value="">+ Add a sub-recipe…</option>${[...recipes.values()].filter(x=>x.id!==r.id&&!ln.includes(x.id)).sort((a,b)=>a.title.localeCompare(b.title)).map(x=>`<option value="${esc(x.id)}">${esc(x.title)} · ${KLABEL[x.kind]||''}</option>`).join('')}</select><input type="hidden" name="links" value="${esc(ln.join(','))}"></div>`})()}
     <label class="f">Notes<textarea name="notes" style="min-height:90px">${esc(r.notes||'')}</textarea></label>
     
@@ -2508,6 +2528,8 @@ document.addEventListener('click',async e=>{
   else if(d.est!==undefined&&b.closest('#ef')){$('#ef [name=status]').value=d.est;b.parentElement.querySelectorAll('.chip').forEach(c=>{const on=c===b;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on)});const g=b.closest('.pf');setTimeout(()=>g.classList.add('collapsed'),350)}
   else if(d.addnm&&b.closest('#ef')){addNameBox(b)}
   else if(d.addok){addNameDone(b.parentElement.querySelector('input'))}
+  else if(d.addtag&&b.closest('#ef')){addTagBox(b)}
+  else if(d.tagok){addTagDone(b.parentElement.querySelector('input'))}
   else if(d.mk!==undefined&&b.closest('#ef')){{const g0=b.closest('.pf'),nv=g0.querySelector('input[name="na:makers"]');if(nv)nv.value='';g0.classList.remove('isna');g0.querySelectorAll('.chip.na').forEach(c=>{c.classList.remove('on');c.setAttribute('aria-pressed','false')})}const on=!b.classList.contains('on');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);$('#ef [name=makers]').value=[...b.parentElement.querySelectorAll('.chip.on')].map(c=>c.dataset.mk).join(',');const g=b.closest('.pf');if(on)setTimeout(()=>g.classList.add('collapsed'),350);else if(!g.querySelector('.chip.on'))g.classList.remove('collapsed')}
   else if(d.open)go('r-'+d.open);
   else if(d.tag){S.f.tags=new Set([d.tag]);go('')}
