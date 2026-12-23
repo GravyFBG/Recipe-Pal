@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="config.js?v=1.29"></script>
+<script src="config.js?v=1.31"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -130,7 +130,7 @@ body:has(#ef) #tfab{display:none}
 .tpill.alarm{background:var(--danger);border-color:var(--danger);animation:ring2 1s steps(2) infinite}
 .tline{display:flex;align-items:flex-start;gap:6px}.tline .fsb{margin-left:auto;flex:none;margin-top:4px}.fsb .fs-out{display:none}body.fs .fsb .fs-out{display:block}body.fs .fsb .fs-in{display:none}body.fs .tact .fsb{color:var(--ink);background:var(--line)}body.fs .ctm{width:calc(100% - 52px)}.tline h1{min-width:0}
 /* recipe name in flag colors; a thin outline in the text color keeps white and dark stripes readable on any theme */
-html body .card .tline h1.flagt{width:fit-content;max-width:100%;background:var(--flag)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent;text-shadow:none!important;-webkit-text-stroke:2px color-mix(in srgb,var(--ink) 70%,transparent);paint-order:stroke fill}
+html body:not(.noflag) .card .tline h1.flagt{width:fit-content;max-width:100%;background:var(--flag)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent;text-shadow:none!important;-webkit-text-stroke:2px color-mix(in srgb,var(--ink) 70%,transparent);paint-order:stroke fill}
 .tact{display:flex;flex:none;align-items:stretch;margin:-6px -6px 0 auto;border:1.5px solid var(--line);border-radius:16px;background:var(--bg);overflow:hidden}
 .tact button{width:56px;height:52px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0;color:var(--mute)}
 .tact button+button{border-left:1.5px solid var(--line)}
@@ -1147,7 +1147,7 @@ setScheme(id)})();
 </head>
 <body>
 <div id="gate" class="gate" hidden><div class="gcard" id="gcard"></div></div>
-<script>try{if(localStorage.getItem('recipebox.swap')==='1')document.body.classList.add('swaps');if(localStorage.getItem('recipebox.subs')==='0')document.body.classList.add('nosubs');if(localStorage.getItem('recipebox.sublist')==='0')document.body.classList.add('nosublist')}catch(e){}</script>
+<script>try{if(localStorage.getItem('recipebox.swap')==='1')document.body.classList.add('swaps');if(localStorage.getItem('recipebox.subs')==='0')document.body.classList.add('nosubs');if(localStorage.getItem('recipebox.sublist')==='0')document.body.classList.add('nosublist');if(localStorage.getItem('recipebox.flag')==='0')document.body.classList.add('noflag')}catch(e){}</script>
 <div id="wx" aria-hidden="true"></div>
 <canvas id="stars" aria-hidden="true"></canvas>
 <header class="top" id="top">
@@ -1347,7 +1347,7 @@ function warn(t){const w=$('#warn');w.textContent=t||'';w.hidden=!t;measure()}
 /* ---------- Google Drive storage: all recipes live in one JSON file in the owner's Drive ----------
    Works like Budget Crisis: Google sign-in (drive.file permission only), changes show instantly,
    wait on the phone when offline, and are written to Drive in the background. */
-const APP_VERSION='1.29';
+const APP_VERSION='1.31';
 const CFG=window.RECIPE_CONFIG||{};
 const SCOPE='https://www.googleapis.com/auth/drive.file';
 const BOOK_PREFIX='Recipe Pal - ',FILE_NAME=BOOK_PREFIX+'My recipe book.json',OLD_FILE_NAMES=['My recipe book.json','Recipes Through Time data.json','Recipe Box data.json'],APP_TAG='recipes-through-time';
@@ -1668,6 +1668,8 @@ if(location.hostname==='127.0.0.1')window.__t={GD,put,grefresh,get recipes(){ret
 /* ---------- Settings › Update log + About ---------- */
 /* Newest first: [date, version, [what changed]]. Add one entry per release. */
 const CHANGELOG=[
+ ['12/23/26','1.31',['Opening a recipe now always starts at the top of it, on the unfolded screen too. The recipe list keeps its place']],
+ ['12/23/26','1.30',['When editing, tap ⋯ or the option you already picked to see all the choices again. Your pick stays selected, so there’s nothing to retype','⋯ now also opens options set to N/A','Course, Cuisine and other pick-any options stay open after you open them, so you can choose several in a row','New setting: Flag colors on recipe names. Turn it off for plain recipe names']],
  ['12/23/26','1.29',['Leaving a recipe you’re editing with unsaved changes now asks first: save, discard, or keep editing. This covers Cancel, the back button, tapping another recipe and closing the app','Recipes with a cuisine from one country show their name in that country’s flag colors, like green, white and red for Italian or black, red and gold for German. Regions without one flag, like Mediterranean, keep the normal color']],
  ['12/23/26','1.28',['New setting: Show sub-recipes in the recipe list. Turned off, sub-recipes only show in the list when you search','Sub-recipes in the list are much smaller: one short line tucked under their main recipe','Cocktails and shots get drink units in the Unit list (dash, splash, barspoon, drop, rinse, top, float and more)','The timer button hides while you edit a recipe, so it no longer covers the ingredient boxes']],
  ['12/23/26','1.27',['New setting: Show sub-recipes. Turn it off to hide the “Goes with” and “Part of” links on recipes, the Sub-recipes field when editing, and the links in PDFs','Typing ingredients is easier: units, ingredients, tags and chef names now show a proper list right under the box. Tap the Unit box to see every unit, or start typing an ingredient to see matches. Tap one to fill it in']],
@@ -2324,6 +2326,7 @@ function tools(){
   ${sw('Moving backgrounds (battery)',!document.documentElement.classList.contains('noanim'),'noanim')}
   ${sw('Recipe on the left, list on the right',document.body.classList.contains('swaps'),'swap')}
   ${sw('Fireworks when crossing off',FX,'fx')}
+  ${sw('Flag colors on recipe names',!document.body.classList.contains('noflag'),'flagc')}
   ${sw('Show sub-recipes on recipes',!document.body.classList.contains('nosubs'),'subs')}
   ${sw('Show sub-recipes in the recipe list',!document.body.classList.contains('nosublist'),'sublist')}
   ${BARX.length?`<div class="sw" style="display:block"><span>Your bar list additions<br><span class="hint" style="font-weight:400">Ingredients you added with “Other…”. Tap ✕ to remove one from the list (recipes keep it).</span></span><ul class="bxl">${BARX.map(x=>`<li>${esc(x.name)}<button data-act="barx" data-n="${esc(x.name)}" aria-label="Remove ${esc(x.name)}">✕</button></li>`).join('')}</ul></div>`:''}${infoHTML()}`,'pop');
@@ -2610,7 +2613,9 @@ function route(){
   else if(h==='import'){S.view='import'}
   else{S.view=matchMedia('(min-width:680px)').matches&&S.sel?'card':'list';if(S.view==='list'&&document.body.classList.contains('fs'))setFS(false)}
   if(S.view==='edit'){if(S.editHash!==h){S.editHash=h;S.editSnap=null}}else{S.editHash=null;S.editSnap=null}
-  render();if(!matchMedia('(min-width:680px)').matches)scrollTo(0,0);
+  /* opening a different recipe (or the editor) starts at its top, on every screen size (Gravy, 12/23/26) */
+  const at=S.view+'|'+(S.view==='card'?S.sel:h),moved=at!==S.lastAt;S.lastAt=at;
+  render();if(!matchMedia('(min-width:680px)').matches||moved){scrollTo({top:0,behavior:'instant'});const c=$('#cardp');if(c)c.scrollTop=0}
   if(S.view==='edit'&&S.editSnap==null)S.editSnap=editSnap();
 }
 const go=h=>{if(location.hash.slice(1)===h)route();else location.hash=h};
@@ -2640,6 +2645,8 @@ document.addEventListener('submit',async e=>{e.preventDefault();const r=clean(re
 document.addEventListener('click',async e=>{
   if(S.kOpen&&!e.target.closest('#seg')){S.kOpen=false;render()}
   const b=e.target.closest('button,[data-step],[data-ing],[data-act]');if(!b)return;const d=b.dataset;const r=S.sel&&recipes.get(S.sel);
+  /* editor rows (Gravy, 12/23/26): tapping the chosen option in a closed row opens it, the same as ⋯, instead of clearing your choice */
+  {const g=b.closest('#ef .pf');if(g&&!d.more){if(b.classList.contains('chip')&&b.classList.contains('on')&&g.classList.contains('collapsed')){g.dataset.open='1';g.classList.remove('collapsed');return}if(!g.dataset.multi||d.nav)delete g.dataset.open}}
   if(d.kind){S.kind=d.kind;S.kOpen=false;render()}
   else if(d.unf){S.f[d.unf]?.delete(d.v);render()}
   else if(d.fk){(S.f[d.fk]??=new Set());S.f[d.fk].has(d.v)?S.f[d.fk].delete(d.v):S.f[d.fk].add(d.v);b.classList.toggle('on');render()}
@@ -2677,13 +2684,13 @@ document.addEventListener('click',async e=>{
     const on=!b.classList.contains('on');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
     const chipVals=[...g.querySelectorAll('.chip[data-v]')].map(c=>c.dataset.v.toLowerCase());const custom=splitM(inp.value).filter(x=>!chipVals.includes(x.toLowerCase()));
     inp.value=[...g.querySelectorAll('.chip.on[data-v]')].map(c=>c.dataset.v).concat(custom).join(', ');
-    if(inp.value)setTimeout(()=>{if(!g.contains(document.activeElement)||document.activeElement===b)g.classList.add('collapsed')},350);else g.classList.remove('collapsed')}
+    if(inp.value&&!g.dataset.open)setTimeout(()=>{if(inp.value&&!g.dataset.open&&(!g.contains(document.activeElement)||document.activeElement===b))g.classList.add('collapsed')},350);else if(!inp.value)g.classList.remove('collapsed')}
   else if(d.pick&&d.other&&b.closest('.pf')?.dataset.multi){const g=b.closest('.pf'),inp=g.querySelector(`input[name="${d.pick}"]`);b.classList.add('on');g.classList.remove('collapsed','isna');inp.hidden=false;inp.focus()}
   else if(d.pick){const g=b.closest('.pf'),inp=g.querySelector(`input[name="${d.pick}"]`),nav=g.querySelector(`input[name="na:${d.pick}"]`),on=b.classList.contains('on');g.querySelectorAll('.chip').forEach(c=>{c.classList.remove('on');c.setAttribute('aria-pressed','false')});if(nav)nav.value='';g.classList.remove('isna');
     if(d.nav){if(on){g.classList.remove('collapsed')}else{b.classList.add('on');b.setAttribute('aria-pressed','true');nav.value='1';inp.value='';if(d.pick!=='servings')inp.hidden=true;g.classList.add('collapsed','isna')}}else
     if(d.other){b.classList.add('on');g.classList.remove('collapsed');inp.hidden=false;if(!on)inp.value='';inp.focus()}
     else{if(on){inp.value='';g.classList.remove('collapsed')}else{b.classList.add('on');b.setAttribute('aria-pressed','true');inp.value=d.v;g.classList.add('collapsed')}if(d.pick!=='servings')inp.hidden=true}}
-  else if(d.more){const g=b.closest('.pf');g.classList.remove('collapsed');g.querySelector('.chip.on,.chip')?.focus()}
+  else if(d.more){const g=b.closest('.pf');g.dataset.open='1';g.classList.remove('collapsed');g.querySelector('.chip.on,.chip')?.focus()}
   else if(d.sv){const inp=$('#ef [name=servings]');const n=Math.max(0,(Number(inp.value)||0)+Number(d.sv));inp.value=n||'';b.closest('.pg').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',Number(c.dataset.v)===n))}
   else if(d.tagp){const inp=$('#ef [name=tags]');let t=inp.value.split(',').map(x=>x.trim()).filter(Boolean);t=t.includes(d.tagp)?t.filter(x=>x!==d.tagp):[...t,d.tagp];inp.value=t.join(', ');b.classList.toggle('on')}
   else if(d.star){const inp=$('#ef [name=rating]');const n=Number(inp.value)===Number(d.star)?0:Number(d.star);inp.value=n||'';b.parentNode.querySelectorAll('[data-star]').forEach(x=>{const on=Number(x.dataset.star)<=n;x.textContent=on?'★':'☆';x.setAttribute('aria-pressed',on)})}
@@ -2744,6 +2751,7 @@ document.addEventListener('click',async e=>{
     case 'gout':signOutDevice();break;
     case 'gopen2':openOtherFile(b);break;
     case 'gnew2':askNewFile(b);break;
+    case 'flagc':{const off=document.body.classList.toggle('noflag');try{localStorage.setItem('recipebox.flag',off?'0':'1')}catch(err){}b.setAttribute('aria-checked',!off);break}
     case 'sublist':{const off=document.body.classList.toggle('nosublist');try{localStorage.setItem('recipebox.sublist',off?'0':'1')}catch(err){}b.setAttribute('aria-checked',!off);break}
     case 'subs':{const off=document.body.classList.toggle('nosubs');try{localStorage.setItem('recipebox.subs',off?'0':'1')}catch(err){}b.setAttribute('aria-checked',!off);break}
     case 'swap':{const on=document.body.classList.toggle('swaps');try{localStorage.setItem('recipebox.swap',on?'1':'0')}catch(err){}b.setAttribute('aria-checked',on);dispatchEvent(new Event('resize'));break}
@@ -2796,7 +2804,7 @@ measure();route();
 /* ---------- editor: show every option in full, with a line between options ---------- */
 (function(){
   const rowsOf=ef=>[...ef.children].filter(el=>(el.classList.contains('pf')||el.classList.contains('kwrap'))&&!el.querySelector('#ingEd,textarea'));
-  let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;const ef=document.getElementById('ef');if(!ef)return;rowsOf(ef).forEach(r=>{if(!r.classList.contains('optl'))r.classList.add('optl');const na=r.classList.contains('isna')||!!r.querySelector('.chip.na.on'),keep=!!r.querySelector('.mkset,#tagpg');if(na&&!r.classList.contains('collapsed'))r.classList.add('collapsed');else if(!na&&keep&&r.classList.contains('collapsed'))r.classList.remove('collapsed')})})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;const ef=document.getElementById('ef');if(!ef)return;rowsOf(ef).forEach(r=>{if(!r.classList.contains('optl'))r.classList.add('optl');const na=r.classList.contains('isna')||!!r.querySelector('.chip.na.on'),keep=!!r.querySelector('.mkset,#tagpg');if(na&&!r.classList.contains('collapsed')&&!r.dataset.open)r.classList.add('collapsed');else if(!na&&keep&&r.classList.contains('collapsed'))r.classList.remove('collapsed')})})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 })();
 </script>
 <script>
