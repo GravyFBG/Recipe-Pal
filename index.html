@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="config.js?v=1.32"></script>
+<script src="config.js?v=1.33"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -640,7 +640,8 @@ body.fs .ib.sm[data-act=fs]{visibility:hidden}
 /* chef + rating share one line */
 .mkrow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:6px 0 0}.mkrow .mkby{margin:0;min-width:0}.mkrow .rstars{margin:0;flex:none;white-space:nowrap;color:var(--acc);font-size:18px;letter-spacing:1px}
 .diff{display:inline-flex;align-items:center;gap:6px;flex:none;white-space:nowrap;color:var(--acc);font-size:14px;font-weight:700;margin-left:auto}
-.diff .hats{display:inline-flex;gap:1px}.diff i{display:inline-flex;width:20px;height:20px}
+.diff .hats{display:inline-flex;gap:1px}
+#ef .dauto{font-weight:500;font-size:12px;opacity:.85}.diff i{display:inline-flex;width:20px;height:20px}
 .diff svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;opacity:.35}
 .diff i.on svg{fill:currentColor;opacity:1}.diff i.on svg path+path{stroke:currentColor}
 /* recipe type: one dropdown */
@@ -1285,8 +1286,14 @@ function mergeSections(into,add){
 
 /* difficulty (Gravy, 12/23/26): Easy, Medium or Hard, shown as chef's hats. Replaces the star rating, which is no longer shown or asked for (old ratings stay in the data). */
 const DIFFS=['Easy','Medium','Hard'],diffOf=r=>{const v=String(r&&r.difficulty||'').trim().toLowerCase();const i=DIFFS.findIndex(d=>d.toLowerCase()===v||(v==='intermediate'&&d==='Medium')||(v==='beginner'&&d==='Easy')||((v==='advanced'||v==='difficult')&&d==='Hard'));return i<0?'':DIFFS[i]};
+/* automatic difficulty when none is picked (Gravy, 12/23/26): up to 4 ingredients Easy, 5 to 6 Medium, 7 or more Hard. N/A turns it off. */
+const ingCount=r=>sectionsOf(r).reduce((a,s)=>a+(s.items||[]).filter(i=>String(i.item||'').trim()).length,0);
+const autoDiff=r=>{const n=ingCount(r);return n?(n<=4?'Easy':n<=6?'Medium':'Hard'):''};
+const effDiff=r=>diffOf(r)||((r.na||[]).includes('difficulty')?'':autoDiff(r));
 const HAT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14.5a4.5 4.5 0 0 1-.9-8.9A5 5 0 0 1 12 2.6a5 5 0 0 1 5.9 3A4.5 4.5 0 0 1 17 14.5V19H7z"/><path d="M7 21h10"/></svg>';
-const hatsHTML=(d,cls='')=>{const n=DIFFS.indexOf(d)+1;return n?`<span class="diff ${cls}" aria-label="Difficulty: ${d}" title="Difficulty: ${d}"><span class="hats">${DIFFS.map((x,i)=>`<i class="${i<n?'on':''}">${HAT}</i>`).join('')}</span><span class="dl">${d}</span></span>`:''};
+const hatsHTML=(d,cls='')=>{const n=DIFFS.indexOf(d)+1;const t=`Difficulty: ${d}${cls.includes('auto')?' (automatic, from the number of ingredients)':''}`;return n?`<span class="diff ${cls}" aria-label="${t}" title="${t}"><span class="hats">${DIFFS.map((x,i)=>`<i class="${i<n?'on':''}">${HAT}</i>`).join('')}</span><span class="dl">${d}</span></span>`:''};
+/* favorites first in the list (Gravy, 12/23/26): on unless turned off in Settings */
+let FAVTOP=true;try{FAVTOP=localStorage.getItem('recipebox.favtop')!=='0'}catch(e){}
 function clean(r){
   const o={id:r.id||uid(),kind:KINDS.includes(r.kind)?r.kind:'food',title:String(r.title||'').trim()||'Untitled',
     tags:[...new Set((r.tags||[]).map(t=>String(t).trim().toLowerCase().replace(/^#/,'')).filter(Boolean))].sort(),
@@ -1356,7 +1363,7 @@ function warn(t){const w=$('#warn');w.textContent=t||'';w.hidden=!t;measure()}
 /* ---------- Google Drive storage: all recipes live in one JSON file in the owner's Drive ----------
    Works like Budget Crisis: Google sign-in (drive.file permission only), changes show instantly,
    wait on the phone when offline, and are written to Drive in the background. */
-const APP_VERSION='1.32';
+const APP_VERSION='1.33';
 const CFG=window.RECIPE_CONFIG||{};
 const SCOPE='https://www.googleapis.com/auth/drive.file';
 const BOOK_PREFIX='Recipe Pal - ',FILE_NAME=BOOK_PREFIX+'My recipe book.json',OLD_FILE_NAMES=['My recipe book.json','Recipes Through Time data.json','Recipe Box data.json'],APP_TAG='recipes-through-time';
@@ -1677,6 +1684,7 @@ if(location.hostname==='127.0.0.1')window.__t={GD,put,grefresh,get recipes(){ret
 /* ---------- Settings › Update log + About ---------- */
 /* Newest first: [date, version, [what changed]]. Add one entry per release. */
 const CHANGELOG=[
+ ['12/23/26','1.33',['New setting: Favorites at the top of the list. It’s on by default; turn it off to sort favorites with everything else','Every recipe now has a difficulty automatically, from its number of ingredients: up to 4 is Easy, 5 or 6 is Medium, 7 or more is Hard','Pick a difficulty in the editor to set your own. It replaces the automatic one. N/A turns it off','The editor shows the automatic level until you pick one, and Filters use it too']],
  ['12/23/26','1.32',['New: Difficulty (Easy, Medium or Hard) for every kind of recipe, shown as chef’s hats next to the chef’s name. It’s in the editor where Rating was, in Filters, in PDFs and in CSV backups','Removed the star rating: no more stars on recipes, in the editor, in Filters or in “Top rated” sorting. Old ratings are kept in your data, just not shown']],
  ['12/23/26','1.31',['Opening a recipe now always starts at the top of it, on the unfolded screen too. The recipe list keeps its place']],
  ['12/23/26','1.30',['When editing, tap ⋯ or the option you already picked to see all the choices again. Your pick stays selected, so there’s nothing to retype','⋯ now also opens options set to N/A','Course, Cuisine and other pick-any options stay open after you open them, so you can choose several in a row','New setting: Flag colors on recipe names. Turn it off for plain recipe names']],
@@ -1776,7 +1784,7 @@ function facetVals(r,k){
   if(k==='oven'){if(!r.ovenTemp)return[];if(!isNum(r.ovenTemp))return[String(r.ovenTemp)];const f=r.tempUnit==='C'?toF(r.ovenTemp):r.ovenTemp;return[f<300?'Low (under 300°F)':f<375?'Medium (300 to 370°F)':f<425?'Hot (375 to 420°F)':'Very hot (425°F+)']}
   if(k==='fan')return r.grillFan?[r.grillFan]:[];
   if(k==='serves'){const n=r.servings;return n?[n<=2?'1 to 2':n<=4?'3 to 4':n<=8?'5 to 8':'9 or more']:[]}
-  if(k==='difficulty'){const d=diffOf(r);return d?[d]:[]}
+  if(k==='difficulty'){const d=effDiff(r);return d?[d]:[]}
   if(k==='makers')return r.makers||[];
   if(k==='status')return[STATUS[r.status]||'Ready'];
   if(k==='made')return[(r.cookLog||[]).length?'Made at least once':'Never made yet'];
@@ -1797,7 +1805,7 @@ function filtered(){
   }
   const last=r=>(r.cookLog||[]).reduce((a,e)=>e.date>a?e.date:a,'');
   const sorts={updated:(a,b)=>b.updatedAt.localeCompare(a.updatedAt),az:(a,b)=>a.title.localeCompare(b.title),made:(a,b)=>(b.cookLog||[]).length-(a.cookLog||[]).length,recent:(a,b)=>last(b).localeCompare(last(a)),rating:(a,b)=>(b.rating||0)-(a.rating||0)};
-  out.sort((a,b)=>(toks.length?b[0]-a[0]:0)||(!!b[1].favorite-!!a[1].favorite)||(sorts[S.sort]||sorts.az)(a[1],b[1]));
+  out.sort((a,b)=>(toks.length?b[0]-a[0]:0)||(FAVTOP?(!!b[1].favorite-!!a[1].favorite):0)||(sorts[S.sort]||sorts.az)(a[1],b[1]));
   return out.map(x=>x[1]);
 }
 function facetCounts(){
@@ -1893,7 +1901,7 @@ function renderCard(passive){
   <article class="card k-${r.kind}${k!==1?' scaled':''}">
     <div class="khead"><p class="kicker">${KLABEL[r.kind]||'Cooking'}${[r.category,DRINK(r.kind)?'':r.cuisine,r.method].filter(Boolean).map(s=>' · '+esc(s)).join('')}</p><div class="tact"><button class="favs${r.favorite?' on':''}" data-act="fav" aria-pressed="${!!r.favorite}" aria-label="${r.favorite?'Remove from favorites':'Add to favorites'}" title="${r.favorite?'Favorite':'Mark as favorite'}">${r.favorite?'★':'☆'}</button><button class="fsb" data-act="fs" aria-label="Full screen on or off" title="Full screen"><svg class="fs-in" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="fs-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button></div></div>
     <div class="tline">${(()=>{const f=flagOf(r);return f?`<h1 class="flagt" style="--flag:${f}">${esc(r.title)}</h1>`:`<h1>${esc(r.title)}</h1>`})()}</div>
-    ${(r.makers&&r.makers.length)||diffOf(r)?`<div class="mkrow">${r.makers&&r.makers.length?`<p class="mkby">Chef: <b>${r.makers.map(esc).join(', ')}</b></p>`:''}${hatsHTML(diffOf(r))}</div>`:''}${r.status?`<p class="stline">${stPill(r)}</p>`:''}
+    ${(r.makers&&r.makers.length)||effDiff(r)?`<div class="mkrow">${r.makers&&r.makers.length?`<p class="mkby">Chef: <b>${r.makers.map(esc).join(', ')}</b></p>`:''}${hatsHTML(effDiff(r),diffOf(r)?'':'auto')}</div>`:''}${r.status?`<p class="stline">${stPill(r)}</p>`:''}
     ${(()=>{const subs=(r.links||[]).map(id=>recipes.get(id)).filter(Boolean).sort((a,b)=>a.title.localeCompare(b.title)),par=[...recipes.values()].filter(x=>(x.links||[]).includes(r.id)).sort((a,b)=>a.title.localeCompare(b.title));if(!subs.length&&!par.length)return'';const g=(t,l)=>l.length?`<div class="lkg"><small>${t}</small>${l.map(x=>`<button class="lkc k-${x.kind}" data-open="${esc(x.id)}">${esc(x.title)} ›</button>`).join('')}</div>`:'';return `<div class="links">${g('Goes with',subs)}${g('Part of',par)}</div>`})()}
     ${dials?`<div class="dials">${dials}</div>`:''}
     ${k!==1?`<p class="hint mhint">Amounts are <b>×${fq(k)}</b>${base?` (serves ${fq(target)} instead of ${base})`:''}. Check steps and anything without a number.</p>`:''}
@@ -2171,7 +2179,7 @@ function renderEdit(p){
     <div class="khead"><h1 style="font-size:30px">${recipes.has(r.id)?'Edit recipe':'New recipe'}</h1><button type="button" class="ib sm" data-act="fs" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
     ${inp('title','Name','text','required')}
     ${(()=>{const mna=(r.na||[]).includes('makers');return `<div class="f pf${(r.makers||[]).length||mna?' collapsed':''}${mna?' isna':''}" data-k="makers"><span>Chef</span><div class="pg mkset">`})()}${allChefs(r.makers||[]).map(n=>{const on=(r.makers||[]).some(m=>m.toLowerCase()===n.toLowerCase());return `<button type="button" class="chip${on?' on':''}" data-mk="${esc(n)}" aria-pressed="${on}">${esc(n)}</button>`}).join('')}<button type="button" class="chip addnm" data-addnm="1">+ Add name</button>${naChip('makers',(r.na||[]).includes('makers'))}${MORE}</div><input type="hidden" name="makers" value="${esc((r.makers||[]).join(','))}"></div>
-    ${pick({...r,difficulty:diffOf(r)},'difficulty','Difficulty',DIFFS.map(d=>[d,d]),{used:false,keep:true,noOther:true})}
+    ${pick({...r,difficulty:diffOf(r)},'difficulty',diffOf(r)||(r.na||[]).includes('difficulty')||!autoDiff(r)?'Difficulty':`Difficulty <small class="dauto">automatic: ${autoDiff(r)}, from ${ingCount(r)} ingredient${ingCount(r)===1?'':'s'}. Pick one to set it yourself</small>`,DIFFS.map(d=>[d,d]),{used:false,keep:true,noOther:true})}
     <div class="f pf collapsed" data-k="status"><span>Status</span><div class="pg stset">${[['incomplete','Incomplete'],['needswork','Needs work'],['needstesting','Needs testing'],['','Ready']].map(([k,l])=>`<button type="button" class="chip st-${k||'ok'}${(r.status||'')===k?' on':''}" data-est="${k}" aria-pressed="${(r.status||'')===k}">${l}</button>`).join('')}${MORE}</div><input type="hidden" name="status" value="${esc(r.status||'')}"></div>
     <div class="kwrap"><span>Recipe type</span><div class="kinds" role="group" aria-label="Recipe type"><button type="button" class="f" data-k="food" aria-pressed="${r.kind==='food'}">Cooking</button><button type="button" class="f" data-k="baking" aria-pressed="${r.kind==='baking'}">Baking</button><button type="button" class="c" data-k="cocktail" aria-pressed="${isC&&!isS}">Cocktail</button><button type="button" class="c" data-k="shot" aria-pressed="${isS}">Shot</button></div></div>
     ${isS?'':pick(r,'category',isC?'Style':'Course',isC?PRE.category[K].filter(x=>x!=='Shot'):PRE.category[KC])}
@@ -2336,6 +2344,7 @@ function tools(){
   ${sw('Moving backgrounds (battery)',!document.documentElement.classList.contains('noanim'),'noanim')}
   ${sw('Recipe on the left, list on the right',document.body.classList.contains('swaps'),'swap')}
   ${sw('Fireworks when crossing off',FX,'fx')}
+  ${sw('Favorites at the top of the list',FAVTOP,'favtop')}
   ${sw('Flag colors on recipe names',!document.body.classList.contains('noflag'),'flagc')}
   ${sw('Show sub-recipes on recipes',!document.body.classList.contains('nosubs'),'subs')}
   ${sw('Show sub-recipes in the recipe list',!document.body.classList.contains('nosublist'),'sublist')}
@@ -2386,7 +2395,7 @@ function pdfBuild(jsPDF,d,r,F){
   // header
   if(d.kicker){font('bold',9);col(MUT);doc.text(d.kicker.toUpperCase(),M,y+8*F,{charSpace:1});y+=16*F}
   para(d.title||'Recipe',M,CW,24,'bold',1.15);y+=4*F;
-  const dl=diffOf(r);
+  const dl=effDiff(r);
   if(d.chef||dl){need(18);let x=M;if(d.chef){font('normal',11);col(MUT);doc.text(d.chef,x,y+10*F);x+=doc.getTextWidth(d.chef)+16}if(dl){const n=DIFFS.indexOf(dl)+1;for(let i=0;i<3;i++)pdfHat(doc,x+i*16,y+1*F,12*F,i<n,ACC);x+=3*16+4;font('bold',10.5);doc.setTextColor(...ACC);doc.text(dl,x,y+10*F)}y+=20*F}
   d.links.forEach(([l,v])=>{if(v)para(l+': '+v,M,CW,10,'normal',1.4,MUT)});
   if(d.tags.length)para(d.tags.join('   '),M,CW,9.5,'normal',1.4,MUT);
@@ -2765,6 +2774,7 @@ document.addEventListener('click',async e=>{
     case 'gout':signOutDevice();break;
     case 'gopen2':openOtherFile(b);break;
     case 'gnew2':askNewFile(b);break;
+    case 'favtop':{FAVTOP=!FAVTOP;try{localStorage.setItem('recipebox.favtop',FAVTOP?'1':'0')}catch(err){}b.setAttribute('aria-checked',FAVTOP);renderList();break}
     case 'flagc':{const off=document.body.classList.toggle('noflag');try{localStorage.setItem('recipebox.flag',off?'0':'1')}catch(err){}b.setAttribute('aria-checked',!off);break}
     case 'sublist':{const off=document.body.classList.toggle('nosublist');try{localStorage.setItem('recipebox.sublist',off?'0':'1')}catch(err){}b.setAttribute('aria-checked',!off);break}
     case 'subs':{const off=document.body.classList.toggle('nosubs');try{localStorage.setItem('recipebox.subs',off?'0':'1')}catch(err){}b.setAttribute('aria-checked',!off);break}
