@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="config.js?v=1.25"></script>
+<script src="config.js?v=1.29"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -29,7 +29,7 @@ button{cursor:pointer}
 [hidden]{display:none!important}
 h1,h2,h3{font-family:"Schibsted Grotesk",system-ui,sans-serif;font-weight:700;letter-spacing:-.015em;margin:0;text-wrap:balance}
 .k-cocktail,.k-shot{--acc:var(--bar)}.k-food,.k-baking{--acc:var(--food)}
-.links{display:grid;gap:8px;margin:14px 0 0}
+.links{display:grid;gap:8px;margin:14px 0 0} body.nosubs .links,body.nosubs #ef .subf{display:none!important}
 .lkg{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .lkg small{font:800 11px/1.2 "Schibsted Grotesk",system-ui,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;margin-right:4px}
 .lkc{min-height:40px;padding:4px 14px;border-radius:999px;border:1.5px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--surface));font:700 15px/1.2 "Schibsted Grotesk",system-ui,sans-serif;color:var(--ink)}
@@ -91,6 +91,18 @@ h1,h2,h3{font-family:"Schibsted Grotesk",system-ui,sans-serif;font-weight:700;le
 .rows li.subr{position:relative;margin-top:-2px}
 .rows li.subr::before{content:"";position:absolute;left:-13px;top:-8px;bottom:50%;width:9px;border-left:2px solid var(--line);border-bottom:2px solid var(--line);border-bottom-left-radius:8px}
 .rows li.subr .row h3{font-size:16px}
+/* sub-recipes in the list: small rows under their main recipe (Gravy, 12/23/26); hidden by the setting, except while searching */
+.rows li.subr{margin-top:-4px}
+.rows li.subr .row{padding-top:5px!important;padding-bottom:5px!important;border-radius:10px;gap:8px;min-height:0;background-image:none!important}
+.rows li.subr .row h3{font-size:13.5px!important;line-height:1.25;font-weight:600}
+.rows li.subr .row p{font-size:11.5px;margin-top:0}
+.rows li.subr.kid .row p{display:none} /* right under its main recipe: the name says enough */
+.rows li.subr .row{padding-top:4px!important;padding-bottom:4px!important}
+.rows li.subr .rst{min-height:30px;font-size:13px}
+.rows li.subr::before{top:-6px}
+body.nosublist .rows:not(.srch) li.subr{display:none}
+/* while editing, the timer button would cover the ingredient boxes */
+body:has(#ef) #tfab{display:none}
 .row{display:grid;grid-template-columns:6px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:10px 12px 10px 0;overflow:hidden}
 .row::before{content:"";align-self:stretch;background:var(--acc);margin:-10px 0}
 .row[aria-current=true]{outline:2.5px solid var(--acc);outline-offset:-1px}
@@ -117,6 +129,8 @@ h1,h2,h3{font-family:"Schibsted Grotesk",system-ui,sans-serif;font-weight:700;le
 .tpill .tps{font:800 15px/1 "Schibsted Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tpill.alarm{background:var(--danger);border-color:var(--danger);animation:ring2 1s steps(2) infinite}
 .tline{display:flex;align-items:flex-start;gap:6px}.tline .fsb{margin-left:auto;flex:none;margin-top:4px}.fsb .fs-out{display:none}body.fs .fsb .fs-out{display:block}body.fs .fsb .fs-in{display:none}body.fs .tact .fsb{color:var(--ink);background:var(--line)}body.fs .ctm{width:calc(100% - 52px)}.tline h1{min-width:0}
+/* recipe name in flag colors; a thin outline in the text color keeps white and dark stripes readable on any theme */
+html body .card .tline h1.flagt{width:fit-content;max-width:100%;background:var(--flag)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent;text-shadow:none!important;-webkit-text-stroke:2px color-mix(in srgb,var(--ink) 70%,transparent);paint-order:stroke fill}
 .tact{display:flex;flex:none;align-items:stretch;margin:-6px -6px 0 auto;border:1.5px solid var(--line);border-radius:16px;background:var(--bg);overflow:hidden}
 .tact button{width:56px;height:52px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0;color:var(--mute)}
 .tact button+button{border-left:1.5px solid var(--line)}
@@ -184,6 +198,11 @@ h1,h2,h3{font-family:"Schibsted Grotesk",system-ui,sans-serif;font-weight:700;le
 @media (max-width:519.98px){.irow{grid-template-areas:"i i i x" "q u n n"}.irow .ii{font-weight:600}.irow .in{min-height:40px!important}}
 .ix{border:0;background:transparent;color:var(--mute);font-size:16px;min-height:40px;border-radius:10px}
 .qadd{border-style:dashed!important}
+#sugbox{position:fixed;z-index:9000;max-height:min(264px,40vh);overflow:auto;overscroll-behavior:contain;background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:4px;margin:0;list-style:none}
+#sugbox[hidden]{display:none}
+#sugbox li{display:block;padding:10px 12px;min-height:44px;line-height:24px;border-radius:8px;cursor:pointer;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-user-select:none;user-select:none}
+#sugbox li b{font-weight:800}
+#sugbox li.on,#sugbox li:hover{background:color-mix(in srgb,var(--acc,var(--food)) 14%,var(--surface))}
 .baro{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.baro .baroi{flex:1;min-width:150px}.baro select{min-height:40px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);padding:4px 8px;font-size:15px;color:var(--ink)}
 .bxl{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.bxl li{display:inline-flex;align-items:center;gap:2px;border:1.5px solid var(--line);border-radius:999px;padding:2px 2px 2px 12px;font-weight:600;font-size:14px}.bxl button{border:0;background:transparent;width:32px;height:32px;color:var(--mute)}
 .barb{min-height:38px;padding:4px 14px;font-size:14px;justify-self:start}
@@ -1128,7 +1147,7 @@ setScheme(id)})();
 </head>
 <body>
 <div id="gate" class="gate" hidden><div class="gcard" id="gcard"></div></div>
-<script>try{if(localStorage.getItem('recipebox.swap')==='1')document.body.classList.add('swaps')}catch(e){}</script>
+<script>try{if(localStorage.getItem('recipebox.swap')==='1')document.body.classList.add('swaps');if(localStorage.getItem('recipebox.subs')==='0')document.body.classList.add('nosubs');if(localStorage.getItem('recipebox.sublist')==='0')document.body.classList.add('nosublist')}catch(e){}</script>
 <div id="wx" aria-hidden="true"></div>
 <canvas id="stars" aria-hidden="true"></canvas>
 <header class="top" id="top">
@@ -1178,7 +1197,7 @@ function stripX(x){if(!x)return null;const o={};for(const [k,v] of Object.entrie
 const MULTI=new Set(['category','cuisine']);const splitM=v=>String(v??'').split(/\s*,\s*/).map(x=>x.trim()).filter(Boolean);
 const cap=(s,k)=>{s=String(s??'').trim().replace(/\s+/g,' ');if(!s)return'';const lo=s.toLowerCase();if(k&&typeof recipes!=='undefined')for(const r of recipes.values())if(r[k]&&r[k].toLowerCase()===lo)return r[k];return s===lo?s[0].toUpperCase()+s.slice(1):s};
 /* ---------- ingredient rows and sections ---------- */
-const UNIT_LIST=['cup','tbsp','tsp','oz','fl oz','lb','g','kg','ml','cl','l','pinch','dash','splash','clove','can','jar','slice','sprig','stick','bunch','package','piece','quart','pint','barspoon','part','handful','drop','wedge','wheel','leaf','inch'];
+const DRINK_UNITS=['dash','splash','barspoon','drop','rinse','top','float','pinch','tsp','tbsp','can','bottle','scoop','slice','wedge','wheel','sprig','leaf'],UNIT_LIST=['cup','tbsp','tsp','oz','fl oz','lb','g','kg','ml','cl','l','pinch','dash','splash','clove','can','jar','slice','sprig','stick','bunch','package','piece','quart','pint','barspoon','part','handful','drop','wedge','wheel','leaf','inch'];
 const UNITSET=new Set(['cup','cups','c','tbsp','tbsps','tablespoon','tablespoons','tbs','tsp','tsps','teaspoon','teaspoons','oz','ounce','ounces','floz','fl oz','lb','lbs','pound','pounds','g','gram','grams','kg','kilogram','kilograms','ml','cl','l','liter','liters','litre','litres','pinch','pinches','dash','dashes','splash','splashes','clove','cloves','can','cans','jar','jars','slice','slices','sprig','sprigs','stick','sticks','bunch','bunches','package','packages','pkg','piece','pieces','quart','quarts','qt','pint','pints','pt','gallon','gallons','barspoon','barspoons','part','parts','handful','handfuls','drop','drops','wedge','wedges','wheel','wheels','leaf','leaves','inch','inches','head','heads','bottle','bottles','box','boxes','bag','bags','scoop','scoops','shot','shots','sheet','sheets','strip','strips']);
 const NOQTY_UNITS=new Set(['pinch','dash','splash','handful']);
 function parseIng(line){
@@ -1285,6 +1304,8 @@ function clean(r){
 }
 /* Shots are their own kind (Gravy): no glass, garnish or rim. Old cocktails styled "Shot" move over. */
 const KINDS=['food','baking','cocktail','shot'],KLABEL={food:'Cooking',baking:'Baking',cocktail:'Cocktail',shot:'Shot'},DRINK=k=>k==='cocktail'||k==='shot';
+/* which recipes can be sub-recipes (Gravy, 12/23/26): a cocktail takes only cocktails and a shot only shots; cooking and baking take anything */
+const SUBKINDS=k=>k==='cocktail'?['cocktail']:k==='shot'?['shot']:[k==='baking'?'baking':'food',k==='baking'?'food':'baking','cocktail','shot'],subOK=(main,sub)=>SUBKINDS(main).includes(sub);
 const SHOTX=['glass','garnish','rim','category','servings'];
 const isOldShot=r=>r.kind==='cocktail'&&splitM(r.category).some(x=>/^shots?$/i.test(x));
 function shotFix(o){if(isOldShot(o)){o.kind='shot';const c=splitM(o.category).filter(x=>!/^shots?$/i.test(x)).join(', ');if(c)o.category=c;else delete o.category}if(o.kind==='shot'){for(const k of SHOTX)delete o[k];if(o.na){o.na=o.na.filter(k=>!SHOTX.includes(k));if(!o.na.length)delete o.na}}return o}
@@ -1326,7 +1347,7 @@ function warn(t){const w=$('#warn');w.textContent=t||'';w.hidden=!t;measure()}
 /* ---------- Google Drive storage: all recipes live in one JSON file in the owner's Drive ----------
    Works like Budget Crisis: Google sign-in (drive.file permission only), changes show instantly,
    wait on the phone when offline, and are written to Drive in the background. */
-const APP_VERSION='1.25';
+const APP_VERSION='1.29';
 const CFG=window.RECIPE_CONFIG||{};
 const SCOPE='https://www.googleapis.com/auth/drive.file';
 const BOOK_PREFIX='Recipe Pal - ',FILE_NAME=BOOK_PREFIX+'My recipe book.json',OLD_FILE_NAMES=['My recipe book.json','Recipes Through Time data.json','Recipe Box data.json'],APP_TAG='recipes-through-time';
@@ -1647,6 +1668,10 @@ if(location.hostname==='127.0.0.1')window.__t={GD,put,grefresh,get recipes(){ret
 /* ---------- Settings › Update log + About ---------- */
 /* Newest first: [date, version, [what changed]]. Add one entry per release. */
 const CHANGELOG=[
+ ['12/23/26','1.29',['Leaving a recipe you’re editing with unsaved changes now asks first: save, discard, or keep editing. This covers Cancel, the back button, tapping another recipe and closing the app','Recipes with a cuisine from one country show their name in that country’s flag colors, like green, white and red for Italian or black, red and gold for German. Regions without one flag, like Mediterranean, keep the normal color']],
+ ['12/23/26','1.28',['New setting: Show sub-recipes in the recipe list. Turned off, sub-recipes only show in the list when you search','Sub-recipes in the list are much smaller: one short line tucked under their main recipe','Cocktails and shots get drink units in the Unit list (dash, splash, barspoon, drop, rinse, top, float and more)','The timer button hides while you edit a recipe, so it no longer covers the ingredient boxes']],
+ ['12/23/26','1.27',['New setting: Show sub-recipes. Turn it off to hide the “Goes with” and “Part of” links on recipes, the Sub-recipes field when editing, and the links in PDFs','Typing ingredients is easier: units, ingredients, tags and chef names now show a proper list right under the box. Tap the Unit box to see every unit, or start typing an ingredient to see matches. Tap one to fill it in']],
+ ['12/23/26','1.26',['Sub-recipes now match the recipe type: cocktails can only use cocktails, and shots only shots. Cooking and baking can use any recipe','The sub-recipe list is grouped by type (Cooking, Baking, Cocktail, Shot)']],
  ['12/22/26','1.25',['Add your own tags: tap “+ Add tag” when editing a recipe. Type one, or several with commas between','Tags you add show up as choices on every recipe of the same kind, and as suggestions on the rest','A recipe’s own tags always show in the editor, so you can turn them off']],
  ['12/22/26','1.24',['New PDF button on every recipe: it makes a printable page of the recipe as shown (same servings and size), then lets you share it (Drive, email, messages, print) or save it to the phone','PDFs work offline after the first one']],
  ['12/21/26','1.23',['Renamed the app to Recipe Pal','New recipe books are saved as “Recipe Pal - (name).json”. Books made before keep their file names and still open as usual','Backups now download as recipe-pal-(date).json and .csv']],
@@ -1822,9 +1847,9 @@ function renderList(){
   if(S.pick)for(const id of S.pick)if(!recipes.has(id))S.pick.delete(id);
   const allOn=S.pick&&list.length&&list.every(r=>S.pick.has(r.id));
   $('#lbody').innerHTML=(S.pick?`<div class="selbar"><button class="sbx" data-act="selcancel" aria-label="Stop selecting">✕</button><strong>${S.pick.size} selected</strong><button class="sba" data-act="selall">${allOn?'Clear all':list.length<recipes.size?'Select shown ('+list.length+')':'Select all'}</button><button class="sbd" data-act="seldel"${S.pick.size?'':' disabled'}>Delete${S.pick.size?' '+S.pick.size:''}</button></div>`:`<div class="meta"><span>${list.length} of ${recipes.size}</span><span class="mr"><button class="selb" data-act="selstart">Select</button><select id="sort" aria-label="Sort">${[['az','A to Z'],['updated','Recently edited'],['recent','Recently made'],['made','Most made'],['rating','Top rated']].map(([v,l])=>`<option value="${v}"${S.sort===v?' selected':''}>${l}</option>`).join('')}</select></span></div>`)
-   +(list.length?`<ul class="rows">${ord.slice(0,400).map(([r,dep])=>{if(!dep&&PAR.has(r.id))dep=1;
+   +(list.length?`<ul class="rows${(S.q||'').trim()?' srch':''}">${ord.slice(0,400).map(([r,dep])=>{if(!dep&&PAR.has(r.id))dep=1;
       const pn=PAR.get(r.id),sub=[r.makers&&r.makers.length?'by '+r.makers.join(', '):'',pn?'↳ for '+pn.join(', '):''].filter(Boolean).join(' · ');const pgn=progOf(r.id);
-      const lc=[pgn&&!S.pick?'ipl':'',dep?'subr':''].filter(Boolean).join(' ');return `<li${lc?` class="${lc}"`:''}${dep?` style="margin-left:${dep*22}px"`:''}>${S.pick?`<button class="row pk k-${r.kind}${S.pick.has(r.id)?' on':''}" data-lpick="${esc(r.id)}" aria-pressed="${S.pick.has(r.id)}"><i class="pkc" aria-hidden="true">${S.pick.has(r.id)?'✓':''}</i>`:`<button class="row k-${r.kind}" data-open="${esc(r.id)}" aria-current="${S.sel===r.id}">`}<span><h3>${r.favorite?'★ ':''}${esc(r.title)}</h3>${sub?`<p>${esc(sub)}</p>`:''}</span><span class="st"></span></button>${pgn&&!S.pick?`<button class="rst" data-act="resetprog" data-rid="${esc(r.id)}" aria-label="Reset progress on ${esc(r.title)}" title="Reset check-offs">↺</button>`:''}</li>`}).join('')}</ul>${list.length>400?`<p class="hint">Showing the first 400. Search or filter to narrow it.</p>`:''}`
+      const lc=[pgn&&!S.pick?'ipl':'',dep?'subr':'',dep&&isKid.has(r.id)?'kid':''].filter(Boolean).join(' ');return `<li${lc?` class="${lc}"`:''}${dep?` style="margin-left:${dep*22}px"`:''}>${S.pick?`<button class="row pk k-${r.kind}${S.pick.has(r.id)?' on':''}" data-lpick="${esc(r.id)}" aria-pressed="${S.pick.has(r.id)}"><i class="pkc" aria-hidden="true">${S.pick.has(r.id)?'✓':''}</i>`:`<button class="row k-${r.kind}" data-open="${esc(r.id)}" aria-current="${S.sel===r.id}">`}<span><h3>${r.favorite?'★ ':''}${esc(r.title)}</h3>${sub?`<p>${esc(sub)}</p>`:''}</span><span class="st"></span></button>${pgn&&!S.pick?`<button class="rst" data-act="resetprog" data-rid="${esc(r.id)}" aria-label="Reset progress on ${esc(r.title)}" title="Reset check-offs">↺</button>`:''}</li>`}).join('')}</ul>${list.length>400?`<p class="hint">Showing the first 400. Search or filter to narrow it.</p>`:''}`
    :`<div class="empty"><h2>Nothing matches</h2><p>Try fewer words, or clear the filters.</p><div class="btns"><button class="btn dk" data-act="clear">Clear search and filters</button></div></div>`);
 }
 function tdial(l,v){v=String(v);return `<div class="dial${v.length>16?' wide':''}"><small>${l}</small><strong>${esc(v)}</strong></div>`}
@@ -1855,7 +1880,7 @@ function renderCard(passive){
   const html=`<div class="cbar"><button class="back" data-act="back">‹ All recipes</button><span class="urs"><button class="ib ur" data-act="undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="ib ur" data-act="redo" aria-label="Redo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><button class="ib ur afs" data-act="appfs" aria-label="App full screen" title="App full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>${DRINK(r.kind)?'':`<button class="ib ur tpill" data-act="tmopen" aria-label="Timers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10M10 2.5h4M18.5 6.5l1.5-1.5"/></svg><span class="tps"></span></button>`}</span></div>
   <article class="card k-${r.kind}${k!==1?' scaled':''}">
     <div class="khead"><p class="kicker">${KLABEL[r.kind]||'Cooking'}${[r.category,DRINK(r.kind)?'':r.cuisine,r.method].filter(Boolean).map(s=>' · '+esc(s)).join('')}</p><div class="tact"><button class="favs${r.favorite?' on':''}" data-act="fav" aria-pressed="${!!r.favorite}" aria-label="${r.favorite?'Remove from favorites':'Add to favorites'}" title="${r.favorite?'Favorite':'Mark as favorite'}">${r.favorite?'★':'☆'}</button><button class="fsb" data-act="fs" aria-label="Full screen on or off" title="Full screen"><svg class="fs-in" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="fs-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button></div></div>
-    <div class="tline"><h1>${esc(r.title)}</h1></div>
+    <div class="tline">${(()=>{const f=flagOf(r);return f?`<h1 class="flagt" style="--flag:${f}">${esc(r.title)}</h1>`:`<h1>${esc(r.title)}</h1>`})()}</div>
     ${(r.makers&&r.makers.length)||r.rating?`<div class="mkrow">${r.makers&&r.makers.length?`<p class="mkby">Chef: <b>${r.makers.map(esc).join(', ')}</b></p>`:'<span></span>'}${r.rating?`<p class="sub rstars" aria-label="${r.rating} of 5">${'★'.repeat(Math.round(r.rating))}${'☆'.repeat(5-Math.round(r.rating))}</p>`:''}</div>`:''}${r.status?`<p class="stline">${stPill(r)}</p>`:''}
     ${(()=>{const subs=(r.links||[]).map(id=>recipes.get(id)).filter(Boolean).sort((a,b)=>a.title.localeCompare(b.title)),par=[...recipes.values()].filter(x=>(x.links||[]).includes(r.id)).sort((a,b)=>a.title.localeCompare(b.title));if(!subs.length&&!par.length)return'';const g=(t,l)=>l.length?`<div class="lkg"><small>${t}</small>${l.map(x=>`<button class="lkc k-${x.kind}" data-open="${esc(x.id)}">${esc(x.title)} ›</button>`).join('')}</div>`:'';return `<div class="links">${g('Goes with',subs)}${g('Part of',par)}</div>`})()}
     ${dials?`<div class="dials">${dials}</div>`:''}
@@ -1964,7 +1989,7 @@ function addNameBox(btn){
   const have=new Set([...btn.parentElement.querySelectorAll('[data-mk]')].map(c=>c.dataset.mk.toLowerCase()));
   const names=[...new Set([...recipes.values()].flatMap(x=>x.makers||[]))].filter(n=>!have.has(n.toLowerCase())).sort((a,b)=>a.localeCompare(b));
   const w=document.createElement('span');w.className='addnmw';
-  w.innerHTML=`<input type="text" class="addnm-in" list="nmlist" placeholder="Name" autocomplete="off" enterkeyhint="done" aria-label="Chef name"><datalist id="nmlist">${names.map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist><button type="button" class="btn sm" data-addok="1">Add</button>`;
+  w.innerHTML=`<input type="text" class="addnm-in" data-sug="nmlist" placeholder="Name" autocomplete="off" enterkeyhint="done" aria-label="Chef name"><datalist id="nmlist">${names.map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist><button type="button" class="btn sm" data-addok="1">Add</button>`;
   btn.before(w);btn.hidden=true;w.querySelector('input').focus();
 }
 function addNameDone(inp){
@@ -1984,7 +2009,7 @@ function addTagBox(btn){
   const have=new Set([...btn.parentElement.querySelectorAll('[data-tagp]')].map(c=>c.dataset.tagp));
   const all=[...new Set([...recipes.values()].flatMap(x=>x.tags||[]))].filter(t=>!have.has(t)).sort((a,b)=>a.localeCompare(b));
   const w=document.createElement('span');w.className='addnmw';
-  w.innerHTML=`<input type="text" class="addtg-in" list="tglist" placeholder="New tag" autocomplete="off" autocapitalize="none" enterkeyhint="done" aria-label="New tag"><datalist id="tglist">${all.map(t=>`<option value="${esc(t)}"></option>`).join('')}</datalist><button type="button" class="btn sm" data-tagok="1">Add</button>`;
+  w.innerHTML=`<input type="text" class="addtg-in" data-sug="tglist" placeholder="New tag" autocomplete="off" autocapitalize="none" enterkeyhint="done" aria-label="New tag"><datalist id="tglist">${all.map(t=>`<option value="${esc(t)}"></option>`).join('')}</datalist><button type="button" class="btn sm" data-tagok="1">Add</button>`;
   btn.before(w);btn.hidden=true;w.querySelector('input').focus();
 }
 function addTagDone(inp){
@@ -1996,6 +2021,86 @@ function addTagDone(inp){
 }
 document.addEventListener('keydown',e=>{if(e.target.classList&&e.target.classList.contains('addtg-in')){if(e.key==='Enter'){e.preventDefault();addTagDone(e.target)}else if(e.key==='Escape'){e.target.value='';addTagDone(e.target)}}});
 document.addEventListener('focusout',e=>{if(e.target.classList&&e.target.classList.contains('addtg-in')){const inp=e.target;setTimeout(()=>{if(inp.isConnected&&!inp.closest('.addnmw').contains(document.activeElement))addTagDone(inp)},150)}});
+
+/* ---------- suggestions under a text box (Gravy, 12/23/26) ----------
+   Replaces the phone's built-in suggestion list, which on Android is a hard-to-tap strip that often doesn't show.
+   Any input with data-sug="<datalist id>" gets a list right under it (or above it when the keyboard is in the way).
+   Units show the whole list as soon as you tap the box; the others show matches as you type. Tap one to fill it in. */
+(function(){
+  const box=document.createElement('ul');box.id='sugbox';box.hidden=true;box.setAttribute('role','listbox');document.body.append(box);
+  let cur=null,items=[],hi=-1;
+  const SHOWALL=new Set(['dl-unit','tglist','nmlist']);
+  const opts=inp=>{const dl=document.getElementById(inp.dataset.sug);return dl?[...dl.options].map(o=>o.value).filter(Boolean):[]};
+  function place(){if(!cur||box.hidden)return;if(!cur.isConnected){hide();return}const r=cur.getBoundingClientRect(),vv=window.visualViewport,top0=vv?vv.offsetTop:0,vh=vv?vv.height:innerHeight;
+    box.style.left=Math.max(4,Math.min(r.left,innerWidth-Math.max(r.width,180)-4))+'px';box.style.width=Math.max(r.width,180)+'px';
+    const below=top0+vh-r.bottom-8,above=r.top-top0-8,h=Math.min(box.scrollHeight,264);
+    if(below>=Math.min(h,140)||below>=above){box.style.top=(r.bottom+4)+'px';box.style.bottom='';box.style.maxHeight=Math.max(120,Math.min(264,below))+'px'}
+    else{box.style.top='';box.style.bottom=(innerHeight-r.top+4)+'px';box.style.maxHeight=Math.max(120,Math.min(264,above))+'px'}}
+  function hide(){box.hidden=true;box.innerHTML='';items=[];hi=-1;if(cur)cur.setAttribute('aria-expanded','false')}
+  function show(inp){cur=inp;const all=opts(inp),q=inp.value.trim().toLowerCase();
+    let list;if(!q)list=SHOWALL.has(inp.dataset.sug)?all:[];
+    else{const st=[],wd=[],inc=[];for(const v of all){const l=v.toLowerCase();if(l===q)continue;if(l.startsWith(q))st.push(v);else if(l.split(/[\s\-(/]+/).some(w=>w.startsWith(q)))wd.push(v);else if(l.includes(q))inc.push(v)}list=[...st,...wd,...inc]}
+    items=list.slice(0,60);hi=-1;
+    if(!items.length){hide();return}
+    const e=v=>v.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    box.innerHTML=items.map((v,i)=>{const l=v.toLowerCase(),k=q?l.indexOf(q):-1;return `<li role="option" data-i="${i}">${k<0?e(v):e(v.slice(0,k))+'<b>'+e(v.slice(k,k+q.length))+'</b>'+e(v.slice(k+q.length))}</li>`}).join('');
+    box.hidden=false;box.scrollTop=0;inp.setAttribute('aria-expanded','true');place()}
+  function choose(i){if(!cur||i<0||i>=items.length)return;cur.value=items[i];cur.dispatchEvent(new Event('input',{bubbles:true}));cur.dispatchEvent(new Event('change',{bubbles:true}));hide()}
+  /* keep the focus in the text box while a suggestion is tapped, and don't treat a scroll of the list as a tap */
+  let down=null;
+  box.addEventListener('pointerdown',e=>{e.preventDefault();const li=e.target.closest('li');down=li?{i:+li.dataset.i,y:e.clientY,t:box.scrollTop}:null});
+  box.addEventListener('pointerup',e=>{if(down&&Math.abs(e.clientY-down.y)<10&&Math.abs(box.scrollTop-down.t)<6)choose(down.i);down=null});
+  box.addEventListener('mousedown',e=>e.preventDefault());
+  document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.sug){t.setAttribute('autocomplete','off');show(t)}else if(!box.contains(t))hide()});
+  document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.sug&&t===document.activeElement)show(t)});
+  document.addEventListener('focusout',e=>{if(e.target===cur)setTimeout(()=>{if(document.activeElement!==cur)hide()},120)});
+  document.addEventListener('keydown',e=>{if(box.hidden||e.target!==cur)return;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();hi=(hi+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;box.querySelectorAll('li').forEach((li,i)=>li.classList.toggle('on',i===hi));const li=box.children[hi];if(li)li.scrollIntoView({block:'nearest'})}
+    else if(e.key==='Enter'&&hi>=0){e.preventDefault();e.stopImmediatePropagation();choose(hi)}
+    else if(e.key==='Escape'){hide()}},true);
+  addEventListener('scroll',e=>{if(!box.contains(e.target))place()},true);addEventListener('resize',place);if(window.visualViewport){visualViewport.addEventListener('resize',place);visualViewport.addEventListener('scroll',place)}
+})();
+
+/* ---------- flag colors on the recipe name (Gravy, 12/23/26) ----------
+   When a recipe's cuisine names one country, its name is painted in that country's flag colors.
+   Stripes run the same way as on the flag. Regions with no single flag (Mediterranean, Caribbean…) keep the normal color. */
+const FLAGS=(()=>{
+  const g=(deg,parts)=>{const tot=parts.reduce((a,p)=>a+(p[1]||1),0);let at=0;return `linear-gradient(${deg}deg,${parts.map(([c,w=1])=>{const a=at/tot*100,b=(at+=w)/tot*100;return `${c} ${a.toFixed(2)}% ${b.toFixed(2)}%`}).join(',')})`};
+  const V=(...p)=>g(90,p.map(x=>Array.isArray(x)?x:[x])),H=(...p)=>g(180,p.map(x=>Array.isArray(x)?x:[x]));
+  const us='linear-gradient(90deg,#0A3161 0 34%,transparent 34%),repeating-linear-gradient(180deg,#B31942 0 .16em,#fff .16em .32em)';
+  const texas='linear-gradient(90deg,#002868 0 33%,transparent 33%),linear-gradient(180deg,#fff 0 50%,#BF0A30 50% 100%)';
+  const cross=(bg,c,w)=>`linear-gradient(90deg,transparent 0 ${w[0]}%,${c} ${w[0]}% ${w[1]}%,transparent ${w[1]}%),linear-gradient(180deg,transparent 0 38%,${c} 38% 62%,transparent 62%),${bg}`;
+  const m={
+    american:us,usa:us,'united states':us,bbq:us,barbecue:us,southern:us,cajun:us,creole:us,'soul food':us,'new england':us,
+    'tex-mex':texas,texmex:texas,texan:texas,texas:texas,
+    mexican:V('#006847','#fff','#CE1126'),italian:V('#009246','#fff','#CE2B37'),french:V('#0055A4','#fff','#EF4135'),irish:V('#169B62','#fff','#FF883E'),
+    belgian:V('#000','#FDDA24','#EF3340'),peruvian:V('#D91023','#fff','#D91023'),nigerian:V('#008751','#fff','#008751'),canadian:V(['#D80621'],['#fff',2],['#D80621']),
+    portuguese:V(['#046A38',2],['#DA291C',3]),pakistani:V(['#fff'],['#01411C',3]),
+    german:H('#000','#DD0000','#FFCE00'),spanish:H(['#AA151B'],['#F1BF00',2],['#AA151B']),indian:H('#FF9933','#fff','#138808'),
+    thai:H('#A51931','#F4F5F8',['#2D2A4A',2],'#F4F5F8','#A51931'),russian:H('#fff','#0039A6','#D52B1E'),polish:H('#fff','#DC143C'),ukrainian:H('#0057B7','#FFD700'),
+    dutch:H('#AE1C28','#fff','#21468B'),austrian:H('#ED2939','#fff','#ED2939'),hungarian:H('#CD2A3E','#fff','#436F4D'),colombian:H(['#FCD116',2],'#003893','#CE1126'),
+    argentinian:H('#74ACDF','#fff','#74ACDF'),argentine:H('#74ACDF','#fff','#74ACDF'),ethiopian:H('#078930','#FCDD09','#DA121A'),egyptian:H('#CE1126','#fff','#000'),
+    lebanese:H(['#ED1C24'],['#fff',2],['#ED1C24']),iranian:H('#239F40','#fff','#DA0000'),persian:H('#239F40','#fff','#DA0000'),
+    israeli:H(['#fff',3],'#0038B8',['#fff',10],'#0038B8',['#fff',3]),korean:H('#CD2E3A','#0047A0'),
+    greek:'linear-gradient(90deg,#0D5EAF 0 30%,transparent 30%),repeating-linear-gradient(180deg,#0D5EAF 0 .12em,#fff .12em .24em)',
+    cuban:'linear-gradient(90deg,#CF142B 0 22%,transparent 22%),repeating-linear-gradient(180deg,#002A8F 0 .2em,#fff .2em .4em)',
+    'puerto rican':'linear-gradient(90deg,#0050F0 0 22%,transparent 22%),repeating-linear-gradient(180deg,#ED0000 0 .2em,#fff .2em .4em)',
+    filipino:'linear-gradient(90deg,#fff 0 22%,transparent 22%),linear-gradient(180deg,#0038A8 0 50%,#CE1126 50% 100%)',
+    chinese:'radial-gradient(circle at 14% 30%,#FFDE00 0 .32em,transparent .34em),#EE1C25',vietnamese:'radial-gradient(circle at 50% 50%,#FFFF00 0 .4em,transparent .42em),#DA251D',
+    moroccan:'radial-gradient(circle at 50% 50%,#006233 0 .38em,transparent .4em),#C1272D',turkish:'radial-gradient(circle at 32% 50%,#fff 0 .3em,transparent .32em),#E30A17',
+    japanese:'radial-gradient(circle at 50% 50%,#BC002D 0 .9em,#fff .92em)',swiss:cross('#DA291C','#fff',[44,56]),
+    brazilian:'radial-gradient(ellipse at 50% 50%,#002776 0 16%,#FEDF00 16% 40%,#009C3B 40%)',
+    swedish:cross('#006AA7','#FECC02',[30,40]),danish:cross('#C8102E','#fff',[30,40]),norwegian:cross('#BA0C2F','#00205B',[30,40]),finnish:cross('#fff','#002F6C',[30,40]),
+    english:cross('#fff','#CE1124',[44,56])
+  };
+  const al={america:'american','united states of america':'american',us:'american',mexico:'mexican',italy:'italian',france:'french',ireland:'irish',belgium:'belgian',peru:'peruvian',nigeria:'nigerian',canada:'canadian',portugal:'portuguese',pakistan:'pakistani',germany:'german',spain:'spanish',india:'indian',thailand:'thai',russia:'russian',poland:'polish',ukraine:'ukrainian',netherlands:'dutch',holland:'dutch',austria:'austrian',hungary:'hungarian',colombia:'colombian',argentina:'argentinian',ethiopia:'ethiopian',egypt:'egyptian',lebanon:'lebanese',iran:'iranian',israel:'israeli',korea:'korean','south korean':'korean',greece:'greek',cuba:'cuban','puerto rico':'puerto rican',philippines:'filipino',china:'chinese',vietnam:'vietnamese',morocco:'moroccan',turkey:'turkish','türkiye':'turkish',japan:'japanese',switzerland:'swiss',brazil:'brazilian',sweden:'swedish',denmark:'danish',norway:'norwegian',finland:'finnish',england:'english','italian-american':'italian'};
+  return {m,al};
+})();
+function flagOf(r){
+  for(const v of splitM(r.cuisine)){const k=v.toLowerCase().replace(/\s+/g,' ').trim();const key=FLAGS.m[k]?k:FLAGS.al[k];if(key&&FLAGS.m[key])return FLAGS.m[key];
+    for(const w of k.split(/[\s/&]+/)){const kk=FLAGS.m[w]?w:FLAGS.al[w];if(kk&&FLAGS.m[kk])return FLAGS.m[kk]}}
+  return '';
+}
 const MORE='<button type="button" class="more" data-more="1" aria-label="Show all options">⋯</button>';
 function pick(r,k,label,list,o={}){
   const isNA=(r.na||[]).includes(k)||NONE.test(String(r[k]??'').trim()),cur=isNA?'':String(r[k]??''),lc=cur.toLowerCase();
@@ -2027,7 +2132,7 @@ function barGroups(){const g=BAR.map(([n,u,l])=>[n,u,[...l]]);for(const x of BAR
 /* drinks are measured in parts: picking from the bar list adds no unit */
 const barUnit=()=>'';
 async function saveBarX(){try{localStorage.setItem('recipebox.bar',JSON.stringify(BARX))}catch(e){}if(dbRef)try{await dbRef.doc('meta/bar').set({items:BARX})}catch(e){toast('Saved on this device only')}}
-const rowHTML=i=>`<div class="irow"><input class="iq" value="${esc(i.qty)}" placeholder="Amt" inputmode="decimal" aria-label="Amount"><input class="iu" value="${esc(i.unit)}" list="dl-unit" placeholder="Unit" aria-label="Unit"><input class="ii" value="${esc(i.item)}" placeholder="Ingredient" aria-label="Ingredient" list="dl-items"><button type="button" class="ix" data-act="delrow" aria-label="Remove">✕</button><input class="in" value="${esc(i.note)}" placeholder="Note, e.g. diced" aria-label="Note"></div>`;
+const rowHTML=i=>`<div class="irow"><input class="iq" value="${esc(i.qty)}" placeholder="Amt" inputmode="decimal" aria-label="Amount"><input class="iu" value="${esc(i.unit)}" data-sug="dl-unit" placeholder="Unit" aria-label="Unit"><input class="ii" value="${esc(i.item)}" placeholder="Ingredient" aria-label="Ingredient" data-sug="dl-items"><button type="button" class="ix" data-act="delrow" aria-label="Remove">✕</button><input class="in" value="${esc(i.note)}" placeholder="Note, e.g. diced" aria-label="Note"></div>`;
 const secHTML=sec=>`<div class="isec"><div class="sech"><input class="secn" value="${esc(sec.name)}" placeholder="Section name (optional), e.g. Sauce" aria-label="Section name"><button type="button" class="ix" data-act="delsec" aria-label="Remove section">✕</button></div><div class="irows">${sec.items.map(rowHTML).join('')}</div><input class="qadd" placeholder="${S.editing&&DRINK(S.editing.kind)?'+ Add: 2 tequila':'+ Add: 2 lb chuck roast, cubed'}" enterkeyhint="enter" aria-label="Add ingredient">${S.editing&&DRINK(S.editing.kind)?'<button type="button" class="btn barb" data-act="barlist">Pick from bar list</button><div class="barl" hidden></div>':''}</div>`;
 function readSections(){return [...document.querySelectorAll('#ingEd .isec')].map(x=>({name:x.querySelector('.secn').value,items:[...x.querySelectorAll('.irow')].map(rw=>({qty:rw.querySelector('.iq').value,unit:rw.querySelector('.iu').value,item:rw.querySelector('.ii').value,note:rw.querySelector('.in').value}))}))}
 function quickAdd(inp){
@@ -2070,11 +2175,11 @@ function renderEdit(p){
       <div class="btns" style="margin-top:2px"><button type="button" class="btn" data-act="addsec">+ Add section</button><button type="button" class="btn" data-act="pasteing">Paste a list</button></div>
       <div id="pastebox" hidden><textarea id="pastei" class="pastei" placeholder="${isC?'2 rye\n3/4 sweet vermouth':'Sauce:\n2 tbsp soy sauce\n1 tsp honey'}"></textarea><p class="hint">One per line. A line ending in a colon, like “Sauce:”, starts a section.</p><button type="button" class="btn" data-act="pasteadd">Add these</button></div>
       <datalist id="dl-items">${itemSuggestions(isC).map(v=>`<option value="${esc(v)}">`).join('')}</datalist>
-      <datalist id="dl-unit">${UNIT_LIST.map(u=>`<option value="${u}">`).join('')}</datalist>
+      <datalist id="dl-unit">${(isC?DRINK_UNITS:UNIT_LIST).map(u=>`<option value="${u}">`).join('')}</datalist>
       <p class="hint">Type a whole line in the add box, like “2 lb chuck roast, cubed”, and it fills amount, unit, ingredient and note for you.</p></div>
     <label class="f">Steps, one per line<textarea name="steps">${esc(r.steps.join('\n'))}</textarea></label>
     <div class="f pf"><span>Tags</span><div class="pg" id="tagpg">${[...tagSug].sort((a,b)=>a.localeCompare(b)).map(t=>`<button type="button" class="chip${r.tags.includes(t)?' on':''}" data-tagp="${esc(t)}">#${esc(t)}</button>`).join('')}<button type="button" class="chip addnm" data-addtag="1">+ Add tag</button></div><input type="hidden" name="tags" value="${esc(r.tags.join(', '))}"></div>
-    ${(()=>{const ln=(r.links||[]).filter(id=>recipes.has(id));return `<div class="f pf"><span>Sub-recipes <small style="font-weight:500">(a sauce, side or anything that goes with it)</small></span>${ln.length?`<div class="pg">${ln.map(id=>`<button type="button" class="chip on" data-lkdel="${esc(id)}" aria-label="Remove ${esc(recipes.get(id).title)}">${esc(recipes.get(id).title)} ✕</button>`).join('')}</div>`:''}<select id="lksel" aria-label="Add a sub-recipe"><option value="">+ Add a sub-recipe…</option>${[...recipes.values()].filter(x=>x.id!==r.id&&!ln.includes(x.id)).sort((a,b)=>a.title.localeCompare(b.title)).map(x=>`<option value="${esc(x.id)}">${esc(x.title)} · ${KLABEL[x.kind]||''}</option>`).join('')}</select><input type="hidden" name="links" value="${esc(ln.join(','))}"></div>`})()}
+    ${(()=>{const ln=(r.links||[]).filter(id=>recipes.has(id));return `<div class="f pf subf"><span>Sub-recipes <small style="font-weight:500">(a sauce, side or anything that goes with it)</small></span>${ln.length?`<div class="pg">${ln.map(id=>`<button type="button" class="chip on" data-lkdel="${esc(id)}" aria-label="Remove ${esc(recipes.get(id).title)}">${esc(recipes.get(id).title)} ✕</button>`).join('')}</div>`:''}<select id="lksel" aria-label="Add a sub-recipe"><option value="">+ Add a sub-recipe…</option>${(()=>{const ok=[...recipes.values()].filter(x=>x.id!==r.id&&!ln.includes(x.id)&&subOK(r.kind,x.kind));const ks=SUBKINDS(r.kind);return ks.map(k=>{const l=ok.filter(x=>x.kind===k).sort((a,b)=>a.title.localeCompare(b.title));return l.length?`${ks.length>1?`<optgroup label="${KLABEL[k]}">`:''}${l.map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join('')}${ks.length>1?'</optgroup>':''}`:''}).join('')})()}</select><input type="hidden" name="links" value="${esc(ln.join(','))}"></div>`})()}
     <label class="f">Notes<textarea name="notes" style="min-height:90px">${esc(r.notes||'')}</textarea></label>
     
     <div class="btns"><button class="btn pri" type="submit">Save</button><button class="btn" type="button" data-act="cancel">Cancel</button></div>
@@ -2219,6 +2324,8 @@ function tools(){
   ${sw('Moving backgrounds (battery)',!document.documentElement.classList.contains('noanim'),'noanim')}
   ${sw('Recipe on the left, list on the right',document.body.classList.contains('swaps'),'swap')}
   ${sw('Fireworks when crossing off',FX,'fx')}
+  ${sw('Show sub-recipes on recipes',!document.body.classList.contains('nosubs'),'subs')}
+  ${sw('Show sub-recipes in the recipe list',!document.body.classList.contains('nosublist'),'sublist')}
   ${BARX.length?`<div class="sw" style="display:block"><span>Your bar list additions<br><span class="hint" style="font-weight:400">Ingredients you added with “Other…”. Tap ✕ to remove one from the list (recipes keep it).</span></span><ul class="bxl">${BARX.map(x=>`<li>${esc(x.name)}<button data-act="barx" data-n="${esc(x.name)}" aria-label="Remove ${esc(x.name)}">✕</button></li>`).join('')}</ul></div>`:''}${infoHTML()}`,'pop');
 }
 /* ---------- Recipe to PDF (Gravy, 12/22/26) ----------
@@ -2241,7 +2348,7 @@ function pdfData(){
   const secs=[];let cur=null;
   card.querySelectorAll('.ingw > .ish, .ingw > .ing > li').forEach(el=>{if(el.classList.contains('ish')){cur={name:T(el.querySelector('span')),items:[]};secs.push(cur);return}if(!cur){cur={name:'',items:[]};secs.push(cur)}const it=el.querySelector('.it'),note=it&&it.querySelector('small'),name=it?pdfTxt([...it.childNodes].filter(n=>n!==note).map(n=>n.textContent).join('')):'';cur.items.push({am:pdfTxt([...(el.querySelector('.am')||{children:[]}).children].map(x=>x.textContent).join(' ')),it:name,note:T(note)})});
   return {kicker:[...new Set(T(card.querySelector('.kicker')).split(' · '))].join(' · '),title:T(card.querySelector('h1')),chef:T(card.querySelector('.mkby')),
-    links:[...card.querySelectorAll('.links .lkg')].map(g=>{const s=g.querySelector('small');return [T(s),[...g.querySelectorAll('button')].map(b=>pdfTxt(b.textContent.replace('›',''))).join(', ')]}),
+    links:document.body.classList.contains('nosubs')?[]:[...card.querySelectorAll('.links .lkg')].map(g=>{const s=g.querySelector('small');return [T(s),[...g.querySelectorAll('button')].map(b=>pdfTxt(b.textContent.replace('›',''))).join(', ')]}),
     dials,hint:T(card.querySelector('.mhint')),secs,steps:[...card.querySelectorAll('.steps > li')].map(T),notes:T(card.querySelector('.notes')),tags:[...card.querySelectorAll('.tags .tag')].map(T)}
 }
 async function recipePdf(r){
@@ -2484,15 +2591,27 @@ let AFS=false;
 function goFS(){}
 
 /* ---------- routing (#r-<id>, #new, #import) ---------- */
+/* ---------- unsaved changes (Gravy, 12/23/26) ----------
+   Leaving the editor with changes (Cancel, back, another recipe, any link) asks first. Closing the app asks too. */
+const editSnap=()=>{try{return JSON.stringify(readForm())}catch(e){return null}};
+function editDirty(){if(S.view!=='edit'||!$('#ef')||S.editSnap==null)return false;if([...document.querySelectorAll('#ef .qadd,#ef .addtg-in,#ef .addnm-in')].some(i=>i.value.trim()))return true;return editSnap()!==S.editSnap}
+function askLeave(to){
+  modal(`<div class="pdfask"><h2>Leave without saving?</h2><p class="hint" style="margin:0 0 16px">You have changes to this recipe that aren’t saved yet.</p><div class="pdfb"><button class="btn pri" data-act="leavesave">Save changes</button><button class="btn danger" data-act="leavego" data-to="${esc(to)}">Discard changes</button><button class="btn" data-act="close">Keep editing</button></div></div>`);
+}
+addEventListener('beforeunload',e=>{if(editDirty()){e.preventDefault();e.returnValue=''}});
 function route(){
   const h=location.hash.slice(1);
+  if(S.view==='edit'&&!S.leaveOK&&h!==S.editHash&&editDirty()){history.pushState(null,'','#'+S.editHash);askLeave(h);return}
+  S.leaveOK=false;
   if(h.startsWith('r-')&&recipes.has(h.slice(2))){if(S.sel!==h.slice(2)){S.sel=h.slice(2);S.mult=1;S.mkOpen=false;const pg=PROG[S.sel]||{};S.done=new Set(pg.s||[]);S.ing=new Set(pg.i||[])}S.view='card'}
   else if(h==='new'){if(S.view!=='edit')S.editing={...clean({kind:KINDS.includes(S.kind)?S.kind:'food'}),title:''};S.view='edit'}
   else if(h.startsWith('edit-')&&recipes.has(h.slice(5))){if(S.view!=='edit')S.editing=structuredClone(recipes.get(h.slice(5)));S.view='edit'}
   else if(h==='log'){S.view='log'}
   else if(h==='import'){S.view='import'}
   else{S.view=matchMedia('(min-width:680px)').matches&&S.sel?'card':'list';if(S.view==='list'&&document.body.classList.contains('fs'))setFS(false)}
+  if(S.view==='edit'){if(S.editHash!==h){S.editHash=h;S.editSnap=null}}else{S.editHash=null;S.editSnap=null}
   render();if(!matchMedia('(min-width:680px)').matches)scrollTo(0,0);
+  if(S.view==='edit'&&S.editSnap==null)S.editSnap=editSnap();
 }
 const go=h=>{if(location.hash.slice(1)===h)route();else location.hash=h};
 addEventListener('hashchange',route);
@@ -2584,6 +2703,8 @@ document.addEventListener('click',async e=>{
     case 'back':go('');break;
     case 'cancel':history.length>1&&location.hash?history.back():go('');break;
     case 'close':closeModal();break;
+    case 'leavego':closeModal();S.leaveOK=true;go(b.dataset.to||'');break;
+    case 'leavesave':{closeModal();const f=$('#ef');if(!f)break;if(f.reportValidity&&!f.reportValidity())break;f.requestSubmit();break}
     case 'fs':setFS(!document.body.classList.contains('fs'));break;
     case 'tmtoggle':tmMin=!tmMin;try{localStorage.setItem('recipebox.tmmin',tmMin?'1':'0')}catch(err){}renderTimers();break;
     case 'appfs':{try{if(document.fullscreenElement){document.exitFullscreen().catch(()=>{})}else{const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;const pr=f&&f.call(el);if(!f)toast('Full screen isn’t available here');else if(pr&&pr.catch)pr.catch(()=>toast('Your browser blocked full screen here. Try adding the app to your home screen.'))}}catch(e){toast('Full screen isn’t available here')}break}
@@ -2623,6 +2744,8 @@ document.addEventListener('click',async e=>{
     case 'gout':signOutDevice();break;
     case 'gopen2':openOtherFile(b);break;
     case 'gnew2':askNewFile(b);break;
+    case 'sublist':{const off=document.body.classList.toggle('nosublist');try{localStorage.setItem('recipebox.sublist',off?'0':'1')}catch(err){}b.setAttribute('aria-checked',!off);break}
+    case 'subs':{const off=document.body.classList.toggle('nosubs');try{localStorage.setItem('recipebox.subs',off?'0':'1')}catch(err){}b.setAttribute('aria-checked',!off);break}
     case 'swap':{const on=document.body.classList.toggle('swaps');try{localStorage.setItem('recipebox.swap',on?'1':'0')}catch(err){}b.setAttribute('aria-checked',on);dispatchEvent(new Event('resize'));break}
     case 'backup':backupPanel();break;
     case 'zstep':{const dir=Number(b.dataset.d),k=b.dataset.k;
