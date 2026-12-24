@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="config.js?v=1.37"></script>
+<script src="config.js?v=1.38"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1380,7 +1380,7 @@ function warn(t){const w=$('#warn');w.textContent=t||'';w.hidden=!t;measure()}
 /* ---------- Google Drive storage: all recipes live in one JSON file in the owner's Drive ----------
    Works like Budget Crisis: Google sign-in (drive.file permission only), changes show instantly,
    wait on the phone when offline, and are written to Drive in the background. */
-const APP_VERSION='1.37';
+const APP_VERSION='1.38';
 const CFG=window.RECIPE_CONFIG||{};
 const SCOPE='https://www.googleapis.com/auth/drive.file';
 const BOOK_PREFIX='Recipe Pal - ',FILE_NAME=BOOK_PREFIX+'My recipe book.json',OLD_FILE_NAMES=['My recipe book.json','Recipes Through Time data.json','Recipe Box data.json'],APP_TAG='recipes-through-time';
@@ -1705,6 +1705,7 @@ if(location.hostname==='127.0.0.1')window.__t={GD,put,grefresh,get recipes(){ret
 /* ---------- Settings › Update log + About ---------- */
 /* Newest first: [date, version, [what changed]]. Add one entry per release. */
 const CHANGELOG=[
+ ['12/24/26','1.38',['A recipe’s sub-recipes now always show under it in the list, even when the type or filters would hide them, like a cocktail paired with a cooking recipe in the Cooking view']],
  ['12/24/26','1.37',['Ingredient amounts are easier to read: fractions are drawn as neat stacked fractions with a space before them, like 1 ½ cups, and there’s always a space before the unit','The Continue with Google button pulses when the app needs you to sign in','A Test button next to Timer sound in Settings plays the sound']],
  ['12/24/26','1.36',['New setting: App size, which makes everything bigger or smaller (80% to 160%). It’s at the top of Settings, followed by Recipe list, Recipe and Ingredient text size','New setting: Timer sound, with 8 sounds to choose from (Classic beeps, Soft chime, Kitchen bell, Oven ding, Marimba, Rising tones, Gentle pulse, Buzzer). Picking one plays it','Removed Temperature and Grill fan from Filters','On Winter, FrostyWheat, Jammy, Gravy, TheCount and Zombie, the New recipe button now sits at the very top of the list, tucked under the snow or drips']],
  ['12/24/26','1.35',['Numbers in an ingredient’s note now change with Serves and Recipe size too, like “0.25 Rich Simple Syrup” or “about 1lb”','Sizes, times and temperatures in notes stay the same (“1-inch pieces”, “10 min at 350°”), and so does the size of each can, jar or package (“2 cans, 21oz” stays 21oz per can)']],
@@ -1903,10 +1904,13 @@ function renderList(){
   const list=filtered();
   const PAR=new Map();for(const x of recipes.values())for(const id of x.links||[]){if(!PAR.has(id))PAR.set(id,[]);PAR.get(id).push(x.title)}
   /* place each sub-recipe right under its main recipe (when both are showing), indented */
-  const inL=new Map(list.map((x,i)=>[x.id,i])),kids=new Map();
-  for(const x of list)for(const id of x.links||[])if(inL.has(id)&&id!==x.id){if(!kids.has(x.id))kids.set(x.id,[]);kids.get(x.id).push(id)}
+  /* a main recipe's sub-recipes always show under it, even when the type or filters would hide them (Gravy, 12/24/26) */
+  const inL=new Map(list.map((x,i)=>[x.id,i])),kids=new Map(),ordOf=id=>inL.has(id)?inL.get(id):1e6;
+  const addKids=x=>{for(const id of x.links||[])if(id!==x.id&&recipes.has(id)){if(!kids.has(x.id))kids.set(x.id,[]);if(!kids.get(x.id).includes(id))kids.get(x.id).push(id)}};
+  for(const x of list)addKids(x);
+  {const seen=new Set(list.map(x=>x.id)),q=[...kids.values()].flat().filter(id=>!inL.has(id));while(q.length){const id=q.shift();if(seen.has(id))continue;seen.add(id);const x=recipes.get(id);if(x){addKids(x);for(const k of kids.get(id)||[])if(!seen.has(k))q.push(k)}}}
   const isKid=new Set([...kids.values()].flat()),placed=new Set(),ord=[];
-  const place=(x,dep)=>{if(placed.has(x.id))return;placed.add(x.id);ord.push([x,dep]);for(const id of (kids.get(x.id)||[]).slice().sort((a,b)=>inL.get(a)-inL.get(b)))place(list[inL.get(id)],Math.min(dep+1,3))};
+  const place=(x,dep)=>{if(!x||placed.has(x.id))return;placed.add(x.id);ord.push([x,dep]);for(const id of (kids.get(x.id)||[]).slice().sort((a,b)=>ordOf(a)-ordOf(b)||String(recipes.get(a).title).localeCompare(recipes.get(b).title)))place(recipes.get(id),Math.min(dep+1,3))};
   for(const x of list)if(!isKid.has(x.id))place(x,0);
   for(const x of list)place(x,1);
   if(!recipes.size){
