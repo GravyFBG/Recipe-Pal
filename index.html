@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="config.js?v=1.33"></script>
+<script src="config.js?v=1.34"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1363,12 +1363,12 @@ function warn(t){const w=$('#warn');w.textContent=t||'';w.hidden=!t;measure()}
 /* ---------- Google Drive storage: all recipes live in one JSON file in the owner's Drive ----------
    Works like Budget Crisis: Google sign-in (drive.file permission only), changes show instantly,
    wait on the phone when offline, and are written to Drive in the background. */
-const APP_VERSION='1.33';
+const APP_VERSION='1.34';
 const CFG=window.RECIPE_CONFIG||{};
 const SCOPE='https://www.googleapis.com/auth/drive.file';
 const BOOK_PREFIX='Recipe Pal - ',FILE_NAME=BOOK_PREFIX+'My recipe book.json',OLD_FILE_NAMES=['My recipe book.json','Recipes Through Time data.json','Recipe Box data.json'],APP_TAG='recipes-through-time';
 /* a book's name as shown in the app: the file name without the app prefix or .json */
-const bookName=n=>String(n||FILE_NAME).replace(/\.json$/i,'').replace(/^(Recipe Pal|Recipe Pal)\s*[-–:·]\s*/i,'')||'Recipe Pal';
+const bookName=n=>String(n||FILE_NAME).replace(/\.json$/i,'').replace(/^(Recipe Pal|Recipes Through Time|Recipe Box)\s*[-–:·]\s*/i,'')||'Recipe Pal';
 const DRIVE='https://www.googleapis.com/drive/v3',UPLOAD='https://www.googleapis.com/upload/drive/v3';
 const GK={token:'rb_token',file:'rb_file',email:'rb_email',cache:'rb_cache',pending:'rb_pending',files:'rb_files'};
 const gs={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1500,6 +1500,10 @@ async function gload(){
   const {meta,data}=await readFile(GD.fileId);
   if(data&&data.app&&data.app!=='recipe-box')throw new Error('That file isn’t a Recipe Pal recipe book.');
   GD.owner=(meta.owners||[])[0]||null;GD.canShare=!!(meta.capabilities&&meta.capabilities.canShare);GD.fileName=meta.name||FILE_NAME;rememberFile(GD.fileId,GD.fileName,GD.owner);
+  /* books made before the rename get the new name in Drive: "Recipes Through Time - X.json" or an old default name becomes "Recipe Pal - X.json" (Gravy, 12/24/26) */
+  {const nm=String(meta.name||''),old=OLD_FILE_NAMES.includes(nm)||/^Recipes Through Time\s*[-–:·]/i.test(nm)||/^Recipe Box\s*[-–:·]/i.test(nm);
+   if(old&&meta.capabilities&&meta.capabilities.canEdit){const nn=OLD_FILE_NAMES.includes(nm)?FILE_NAME:fileNameFor(nm.replace(/^Recipe Box\s*[-–:·]\s*/i,''));
+     gfetch(`${DRIVE}/files/${GD.fileId}?supportsAllDrives=true&fields=id,name`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:nn})}).then(r=>r.json()).then(j=>{GD.fileName=(j&&j.name)||nn;rememberFile(GD.fileId,GD.fileName,GD.owner)}).catch(()=>{})}}
   if(!(meta.appProperties&&meta.appProperties.app)&&meta.capabilities&&meta.capabilities.canEdit)gfetch(`${DRIVE}/files/${GD.fileId}?supportsAllDrives=true&fields=id`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({appProperties:{app:APP_TAG}})}).catch(()=>{});
   guse(gnorm(data),meta.version);setSync('ok');gemit(false);
 }
@@ -1596,7 +1600,7 @@ function uiAsk({title,body='',input=null,ok='OK',cancel='Cancel',danger=false}){
   });
 }
 /* the file name in Google Drive: always starts with “Recipe Pal - ” (books made before the rename keep “Recipe Pal - ”) */
-const fileNameFor=v=>{const n=String(v||'').trim().replace(/[\\/:*?"<>|]+/g,'-').replace(/\.json$/i,'').replace(/^(Recipe Pal|Recipe Pal)\s*[-–:·]?\s*/i,'').trim();return BOOK_PREFIX+(n||'My recipe book')+'.json'};
+const fileNameFor=v=>{const n=String(v||'').trim().replace(/[\\/:*?"<>|]+/g,'-').replace(/\.json$/i,'').replace(/^(Recipe Pal|Recipes Through Time|Recipe Box)\s*[-–:·]?\s*/i,'').trim();return BOOK_PREFIX+(n||'My recipe book')+'.json'};
 async function askNewFile(btn){
   const cur=GD.fileName||FILE_NAME;
   const name=await uiAsk({title:'Start a new recipe book',ok:'Create book',
@@ -1684,6 +1688,7 @@ if(location.hostname==='127.0.0.1')window.__t={GD,put,grefresh,get recipes(){ret
 /* ---------- Settings › Update log + About ---------- */
 /* Newest first: [date, version, [what changed]]. Add one entry per release. */
 const CHANGELOG=[
+ ['12/24/26','1.34',['Recipe books made before the rename are renamed in Google Drive to “Recipe Pal - (name).json” the next time you open them','Fixed: books with the old “Recipes Through Time - ” name showed the old name in the app']],
  ['12/23/26','1.33',['New setting: Favorites at the top of the list. It’s on by default; turn it off to sort favorites with everything else','Every recipe now has a difficulty automatically, from its number of ingredients: up to 4 is Easy, 5 or 6 is Medium, 7 or more is Hard','Pick a difficulty in the editor to set your own. It replaces the automatic one. N/A turns it off','The editor shows the automatic level until you pick one, and Filters use it too']],
  ['12/23/26','1.32',['New: Difficulty (Easy, Medium or Hard) for every kind of recipe, shown as chef’s hats next to the chef’s name. It’s in the editor where Rating was, in Filters, in PDFs and in CSV backups','Removed the star rating: no more stars on recipes, in the editor, in Filters or in “Top rated” sorting. Old ratings are kept in your data, just not shown']],
  ['12/23/26','1.31',['Opening a recipe now always starts at the top of it, on the unfolded screen too. The recipe list keeps its place']],
