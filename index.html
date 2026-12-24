@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="config.js?v=1.34"></script>
+<script src="config.js?v=1.36"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -356,6 +356,15 @@ button.big.go{background:var(--food);color:#fff}button.big.stop{background:var(-
 .tcus .big{flex:1.4;align-self:end;min-height:54px;padding:0 10px}
 @media (max-height:640px){.tpre button,.tcus input,.tcus .big{min-height:46px}.tlabs button{min-height:36px}}
 #fxc{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
+#fxc,#stars,#wx{zoom:calc(1 / var(--az,1))}
+/* themes with snow, frosting or drips along the top of the recipe list (Gravy, 12/24/26):
+   the New recipe button sits at the very top, tucked under the edge, which is drawn again on top of it */
+html[data-scheme="winter"] #listp,html[data-scheme="frostywheat"] #listp,html[data-scheme="gravy"] #listp,html[data-scheme="jammy"] #listp,html[data-scheme="thecount"] #listp,html[data-scheme="dracula"] #listp{padding-top:0!important}
+html[data-scheme="winter"] #listp .lhead,html[data-scheme="frostywheat"] #listp .lhead,html[data-scheme="gravy"] #listp .lhead,html[data-scheme="jammy"] #listp .lhead,html[data-scheme="thecount"] #listp .lhead,html[data-scheme="dracula"] #listp .lhead{padding-top:8px}
+html[data-scheme="winter"] #listp::before,html[data-scheme="frostywheat"] #listp::before,html[data-scheme="gravy"] #listp::before,html[data-scheme="jammy"] #listp::before,html[data-scheme="thecount"] #listp::before,html[data-scheme="dracula"] #listp::before{content:"";display:block;position:relative;height:40px;margin:0 -12px -40px;z-index:7;pointer-events:none;background-image:inherit;background-size:inherit;background-position:inherit;background-repeat:inherit;background-color:transparent!important}
+@media (min-width:680px){html[data-scheme="winter"] #listp::before,html[data-scheme="frostywheat"] #listp::before,html[data-scheme="gravy"] #listp::before,html[data-scheme="jammy"] #listp::before,html[data-scheme="thecount"] #listp::before,html[data-scheme="dracula"] #listp::before{position:sticky;top:0}}
+
+.sw select#tsnd{min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;padding:0 10px;max-width:58%}
 .steps{list-style:none;margin:0;padding:0;counter-reset:s}
 .steps li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);gap:8px;padding:10px 6px;border-radius:12px;font-size:17px;line-height:1.45;cursor:pointer}
 .steps li::before{content:counter(s);font:700 17px/1.45 "Schibsted Grotesk",system-ui,sans-serif;color:var(--mute);font-variant-numeric:tabular-nums}
@@ -1152,7 +1161,7 @@ setScheme(id)})();
 </head>
 <body>
 <div id="gate" class="gate" hidden><div class="gcard" id="gcard"></div></div>
-<script>try{if(localStorage.getItem('recipebox.swap')==='1')document.body.classList.add('swaps');if(localStorage.getItem('recipebox.subs')==='0')document.body.classList.add('nosubs');if(localStorage.getItem('recipebox.sublist')==='0')document.body.classList.add('nosublist');if(localStorage.getItem('recipebox.flag')==='0')document.body.classList.add('noflag')}catch(e){}</script>
+<script>try{if(localStorage.getItem('recipebox.swap')==='1')document.body.classList.add('swaps');if(localStorage.getItem('recipebox.subs')==='0')document.body.classList.add('nosubs');if(localStorage.getItem('recipebox.sublist')==='0')document.body.classList.add('nosublist');if(localStorage.getItem('recipebox.flag')==='0')document.body.classList.add('noflag');{const z=Number(localStorage.getItem('recipebox.appzoom'))||1;if(z!==1){document.documentElement.style.zoom=z;document.documentElement.style.setProperty('--az',z)}}}catch(e){}</script>
 <div id="wx" aria-hidden="true"></div>
 <canvas id="stars" aria-hidden="true"></canvas>
 <header class="top" id="top">
@@ -1363,7 +1372,7 @@ function warn(t){const w=$('#warn');w.textContent=t||'';w.hidden=!t;measure()}
 /* ---------- Google Drive storage: all recipes live in one JSON file in the owner's Drive ----------
    Works like Budget Crisis: Google sign-in (drive.file permission only), changes show instantly,
    wait on the phone when offline, and are written to Drive in the background. */
-const APP_VERSION='1.34';
+const APP_VERSION='1.36';
 const CFG=window.RECIPE_CONFIG||{};
 const SCOPE='https://www.googleapis.com/auth/drive.file';
 const BOOK_PREFIX='Recipe Pal - ',FILE_NAME=BOOK_PREFIX+'My recipe book.json',OLD_FILE_NAMES=['My recipe book.json','Recipes Through Time data.json','Recipe Box data.json'],APP_TAG='recipes-through-time';
@@ -1688,6 +1697,8 @@ if(location.hostname==='127.0.0.1')window.__t={GD,put,grefresh,get recipes(){ret
 /* ---------- Settings › Update log + About ---------- */
 /* Newest first: [date, version, [what changed]]. Add one entry per release. */
 const CHANGELOG=[
+ ['12/24/26','1.36',['New setting: App size, which makes everything bigger or smaller (80% to 160%). It’s at the top of Settings, followed by Recipe list, Recipe and Ingredient text size','New setting: Timer sound, with 8 sounds to choose from (Classic beeps, Soft chime, Kitchen bell, Oven ding, Marimba, Rising tones, Gentle pulse, Buzzer). Picking one plays it','Removed Temperature and Grill fan from Filters','On Winter, FrostyWheat, Jammy, Gravy, TheCount and Zombie, the New recipe button now sits at the very top of the list, tucked under the snow or drips']],
+ ['12/24/26','1.35',['Numbers in an ingredient’s note now change with Serves and Recipe size too, like “0.25 Rich Simple Syrup” or “about 1lb”','Sizes, times and temperatures in notes stay the same (“1-inch pieces”, “10 min at 350°”), and so does the size of each can, jar or package (“2 cans, 21oz” stays 21oz per can)']],
  ['12/24/26','1.34',['Recipe books made before the rename are renamed in Google Drive to “Recipe Pal - (name).json” the next time you open them','Fixed: books with the old “Recipes Through Time - ” name showed the old name in the app']],
  ['12/23/26','1.33',['New setting: Favorites at the top of the list. It’s on by default; turn it off to sort favorites with everything else','Every recipe now has a difficulty automatically, from its number of ingredients: up to 4 is Easy, 5 or 6 is Medium, 7 or more is Hard','Pick a difficulty in the editor to set your own. It replaces the automatic one. N/A turns it off','The editor shows the automatic level until you pick one, and Filters use it too']],
  ['12/23/26','1.32',['New: Difficulty (Easy, Medium or Hard) for every kind of recipe, shown as chef’s hats next to the chef’s name. It’s in the editor where Rating was, in Filters, in PDFs and in CSV backups','Removed the star rating: no more stars on recipes, in the editor, in Filters or in “Top rated” sorting. Old ratings are kept in your data, just not shown']],
@@ -1782,7 +1793,7 @@ function resume(){const el=document.querySelector('#cardp .ing li:not(.done),#ca
 const S={pick:null,ing:new Set(),q:'',kind:'all',f:{},sort:'az',sel:null,view:'list',editing:null,scale:null,unitC:false,done:new Set()};
 const STATUS={incomplete:'Incomplete',needswork:'Needs work',needstesting:'Needs testing'};
 const stPill=r=>r.status?`<span class="stp-${r.status}">${STATUS[r.status]}</span>`:'';
-const FACETS=[['status','Status'],['makers','Chef'],['category','Category / style'],['cuisine','Cuisine'],['glass','Glass'],['method','Method'],['time','Total time'],['oven','Temperature'],['fan','Grill fan'],['serves','Serves'],['difficulty','Difficulty'],['made','Made it'],['tags','Tags']];
+const FACETS=[['status','Status'],['makers','Chef'],['category','Category / style'],['cuisine','Cuisine'],['glass','Glass'],['method','Method'],['time','Total time'],['serves','Serves'],['difficulty','Difficulty'],['made','Made it'],['tags','Tags']];
 function facetVals(r,k){
   if(k==='tags')return r.tags||[];
   if(k==='time'){const t=(r.prepMinutes||0)+(r.cookMinutes||0);return t?[t<=15?'15 min or less':t<=30?'30 min or less':t<=60?'Under an hour':t<=180?'1 to 3 hours':'Over 3 hours']:[]}
@@ -1837,6 +1848,19 @@ const FRG=[[1/8,'⅛'],[1/4,'¼'],[1/3,'⅓'],[3/8,'⅜'],[1/2,'½'],[5/8,'⅝']
 function dec(v){return String(Math.round(v*100+1e-9)/100)}
 /* drinks show decimals (0.5); food and baking show fractions (½). NUMDEC is set per card in renderCard */
 let NUMDEC=false;
+/* numbers in an ingredient's note grow with Serves and Recipe size too (Gravy, 12/24/26):
+   "0.25 Rich Simple Syrup" or "about 1lb" scale; sizes, times and temperatures ("1-inch", "350°", "10 min") don't,
+   and neither does the size of each can, jar or package ("2 cans … 21oz" stays 21oz per can). */
+const CONTAINER=/^(cans?|jars?|packages?|pkgs?|box(es)?|bags?|bottles?|cartons?|containers?|tins?|sticks?|envelopes?|packets?|pouch(es)?)$/i;
+function scaleNote(it,k){
+  const n=String(it.note||'');if(k===1||!n||CONTAINER.test(String(it.unit||'').trim()))return n;
+  return n.replace(/\d+\s*[¼½¾⅓⅔⅛⅜⅝⅞]|[¼½¾⅓⅔⅛⅜⅝⅞]|\d+\s+\d+\/\d+|\d+\/\d+|\d*\.\d+|\d+/g,(t,at,str)=>{
+    const after=str.slice(at+t.length),before=str.slice(0,at);
+    if(/^\s*-?\s*(inch(es)?|in\b|"|”|cm|mm|°|deg|degrees?|%|mins?|minutes?|hours?|hrs?|h\b|secs?|seconds?|days?|x\b|×)/i.test(after))return t;
+    if(/^\s*-?\s*(oz|ounces?|lbs?|g|grams?|ml|l)\.?\s*(cans?|jars?|packages?|pkgs?|box(es)?|bags?|bottles?|cartons?|containers?|tins?)\b/i.test(after))return t;
+    if(/[a-z]$/i.test(before)||(/^[a-z]/i.test(after)&&!/^(oz|ounces?|lbs?|pounds?|g|grams?|kg|ml|l|cups?|c\b|tbsps?|tsps?|qts?|pts?|parts?)\b/i.test(after)))return t; /* part of a name, like "7Up" or "V8" */
+    const v=pq(t);if(v==null)return t;return nice(String(v*k)).trim()||t});
+}
 function nice(q){return String(q||'').replace(/\d+\s*[¼½¾⅓⅔⅛⅜⅝⅞]|[¼½¾⅓⅔⅛⅜⅝⅞]|\d+\s+\d+\/\d+|\d+\/\d+|\d*\.\d+|\d+/g,t=>{const v=pq(t);if(v==null)return t;if(NUMDEC)return dec(v);const w=Math.floor(v+1e-9),f=v-w;if(f<.01)return String(w);const g=FRG.find(([x])=>Math.abs(f-x)<.02);return g?(w?w:'')+g[1]:t})}
 const unitShow=(it,r)=>{let u=String(it.unit||'').trim();return UNITSET.has(u.toLowerCase())?u.toLowerCase():u};
 const mins=n=>n>=60?Math.floor(n/60)+' h'+(n%60?' '+n%60+' m':''):n+' min';
@@ -1913,7 +1937,7 @@ function renderCard(passive){
     <div class="cols">
       ${hasIng?`<section><h2 class="sh2">Ingredients<span class="tip">Tap to cross off</span></h2>${(()=>{const secs=sectionsOf(r);let gi=0;const sq=q=>{if(!q)return'';const x=scaleLine(q,k);return (x.q+(x.rest.trim()?' '+x.rest.trim():'')).trim()||q};
         const ml=Math.max(0,...secs.flatMap(x=>x.items.map(it=>(nice(sq(it.qty))+' '+unitShow(it,r)).trim().length)));const amw=Math.min(8,Math.max(2.6,ml*.55+1.4)).toFixed(2);
-        return secs.length?`<div class="ingw" style="--amw:${amw}em">`+secs.map(sec=>`${sec.name?`<h3 class="ish"><span>${esc(sec.name)}</span><small>${sec.items.length}</small></h3>`:''}<ul class="ing">${sec.items.map(it=>{const i=gi++;const q=nice(sq(it.qty)),u=unitShow(it,r);return `<li data-ing="${i}" class="${S.ing.has(i)?'done':''}" role="checkbox" aria-checked="${S.ing.has(i)}"><span class="ck" aria-hidden="true"></span><span class="am">${q?`<b>${esc(q)}</b>`:''}${u?`<span>${esc(u)}</span>`:''}</span><span class="it">${esc(it.item)}${it.note?`<small>${esc(it.note)}</small>`:''}</span></li>`}).join('')}</ul>`).join('')+'</div>':'<p class="hint">No ingredients yet.</p>'})()}</section>`:''}
+        return secs.length?`<div class="ingw" style="--amw:${amw}em">`+secs.map(sec=>`${sec.name?`<h3 class="ish"><span>${esc(sec.name)}</span><small>${sec.items.length}</small></h3>`:''}<ul class="ing">${sec.items.map(it=>{const i=gi++;const q=nice(sq(it.qty)),u=unitShow(it,r);return `<li data-ing="${i}" class="${S.ing.has(i)?'done':''}" role="checkbox" aria-checked="${S.ing.has(i)}"><span class="ck" aria-hidden="true"></span><span class="am">${q?`<b>${esc(q)}</b>`:''}${u?`<span>${esc(u)}</span>`:''}</span><span class="it">${esc(it.item)}${it.note?`<small>${esc(scaleNote(it,k))}</small>`:''}</span></li>`}).join('')}</ul>`).join('')+'</div>':'<p class="hint">No ingredients yet.</p>'})()}</section>`:''}
       ${r.steps.length?`<section><h2 class="sh2">Steps${r.steps.length?'<span class="tip">Tap to cross off</span>':''}</h2>${r.steps.length?`<ol class="steps">${r.steps.map((s,i)=>`<li data-step="${i}" class="${S.done.has(i)?'done':''}"><span>${stepHTML(s,r)}</span></li>`).join('')}</ol>`:'<p class="hint">No steps yet.</p>'}</section>`:''}
     </div>
     ${r.notes?`<h2 style="margin-top:18px">Notes</h2><p class="notes">${esc(r.notes)}</p>`:''}
@@ -2056,11 +2080,11 @@ document.addEventListener('focusout',e=>{if(e.target.classList&&e.target.classLi
   let cur=null,items=[],hi=-1;
   const SHOWALL=new Set(['dl-unit','tglist','nmlist']);
   const opts=inp=>{const dl=document.getElementById(inp.dataset.sug);return dl?[...dl.options].map(o=>o.value).filter(Boolean):[]};
-  function place(){if(!cur||box.hidden)return;if(!cur.isConnected){hide();return}const r=cur.getBoundingClientRect(),vv=window.visualViewport,top0=vv?vv.offsetTop:0,vh=vv?vv.height:innerHeight;
-    box.style.left=Math.max(4,Math.min(r.left,innerWidth-Math.max(r.width,180)-4))+'px';box.style.width=Math.max(r.width,180)+'px';
-    const below=top0+vh-r.bottom-8,above=r.top-top0-8,h=Math.min(box.scrollHeight,264);
-    if(below>=Math.min(h,140)||below>=above){box.style.top=(r.bottom+4)+'px';box.style.bottom='';box.style.maxHeight=Math.max(120,Math.min(264,below))+'px'}
-    else{box.style.top='';box.style.bottom=(innerHeight-r.top+4)+'px';box.style.maxHeight=Math.max(120,Math.min(264,above))+'px'}}
+  function place(){if(!cur||box.hidden)return;if(!cur.isConnected){hide();return}const Z=parseFloat(document.documentElement.style.zoom)||1,r=cur.getBoundingClientRect(),vv=window.visualViewport,top0=vv?vv.offsetTop:0,vh=vv?vv.height:innerHeight;
+    box.style.left=Math.max(4,Math.min(r.left,innerWidth-Math.max(r.width,180)-4))/Z+'px';box.style.width=Math.max(r.width,180)/Z+'px';
+    const below=top0+vh-r.bottom-8,above=r.top-top0-8,h=Math.min(box.scrollHeight*Z,264*Z);
+    if(below>=Math.min(h,140)||below>=above){box.style.top=(r.bottom+4)/Z+'px';box.style.bottom='';box.style.maxHeight=Math.max(120,Math.min(264,below/Z))+'px'}
+    else{box.style.top='';box.style.bottom=(innerHeight-r.top+4)/Z+'px';box.style.maxHeight=Math.max(120,Math.min(264,above/Z))+'px'}}
   function hide(){box.hidden=true;box.innerHTML='';items=[];hi=-1;if(cur)cur.setAttribute('aria-expanded','false')}
   function show(inp){cur=inp;const all=opts(inp),q=inp.value.trim().toLowerCase();
     let list;if(!q)list=SHOWALL.has(inp.dataset.sug)?all:[];
@@ -2343,9 +2367,11 @@ function tools(){
   const zi=v=>Math.max(0,ZOOMS.findIndex(z=>z[0]===v)),ii=Math.max(0,IFSZ.findIndex(z=>z[0]===IFS));
   const sw=(l,on,act)=>`<div class="sw"><span>${l}</span><button role="switch" aria-checked="${on}" data-act="${act}" aria-label="${l.replace(/<[^>]+>/g,'')}"></button></div>`;
   modal(`<div class="sptop"><button class="spb" data-act="themes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.4-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A5.7 5.7 0 0 0 22 9.6C22 5.4 17.5 2 12 2z"/></svg>Themes</button><button class="spb" data-act="backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H8a6 6 0 1 1 1.3-11.9A5 5 0 0 1 19 9a4.5 4.5 0 0 1-1.5 10z"/><path d="M12 16v-5M9.5 13.5 12 11l2.5 2.5"/></svg>Backup &amp; sharing</button></div>
+  <div class="sw"><span>App size</span>${stepper('a',pct(AZ),Math.max(0,AZS.indexOf(AZ)),AZS.length)}</div>
+  <div class="sw"><span>Recipe list text size</span>${stepper('l',pct(ZL),zi(ZL),ZOOMS.length)}</div>
   <div class="sw"><span>Recipe text size</span>${stepper('r',pct(ZM),zi(ZM),ZOOMS.length)}</div>
   <div class="sw"><span>Ingredient text size</span>${stepper('i',pct(IFS/20),ii,IFSZ.length)}</div>
-  <div class="sw"><span>Recipe list text size</span>${stepper('l',pct(ZL),zi(ZL),ZOOMS.length)}</div>
+  <div class="sw"><span>Timer sound</span><select id="tsnd" aria-label="Timer sound">${SOUNDS.map(([id,n])=>`<option value="${id}"${id===SND?' selected':''}>${n}</option>`).join('')}</select></div>
   ${sw('Moving backgrounds (battery)',!document.documentElement.classList.contains('noanim'),'noanim')}
   ${sw('Recipe on the left, list on the right',document.body.classList.contains('swaps'),'swap')}
   ${sw('Fireworks when crossing off',FX,'fx')}
@@ -2443,7 +2469,7 @@ function dl(name,data){const u=URL.createObjectURL(new Blob([data],{type:name.en
 /* ---------- ui helpers ---------- */
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
 function modal(html,kind){const m=$('#modal'),b=$('#mbox');b.innerHTML=html;m.className='modal'+(kind?' '+kind:'');b.style.marginTop='';
-  if(kind==='pop'){const t=$('#sbtn').getBoundingClientRect();b.style.marginTop=Math.max(8,t.bottom+8)+'px'}
+  if(kind==='pop'){const t=$('#sbtn').getBoundingClientRect(),z=parseFloat(document.documentElement.style.zoom)||1;b.style.marginTop=Math.max(8,(t.bottom+8)/z)+'px'}
   m.hidden=false}
 function closeModal(){$('#modal').hidden=true}
 function filters(){
@@ -2457,6 +2483,9 @@ new ResizeObserver(measure).observe($('#top'));
 const ZOOMS=[[0.9,'A',13],[1,'A',16],[1.15,'A',19],[1.3,'A',22],[1.5,'A',26]];
 let ZM=1,ZL=1;try{ZM=Number(localStorage.getItem('recipebox.zoom'))||1;ZL=Number(localStorage.getItem('recipebox.zoomList'))||1}catch(e){}
 const applyZoom=()=>{document.documentElement.style.setProperty('--zm',ZM);document.documentElement.style.setProperty('--zl',ZL)};applyZoom();
+/* whole-app size (Gravy, 12/24/26): zooms everything; the background effects and fireworks keep their own size */
+const AZS=[0.8,0.9,1,1.1,1.25,1.4,1.6];let AZ=1;try{AZ=Number(localStorage.getItem('recipebox.appzoom'))||1}catch(e){}
+const applyAZ=()=>{const de=document.documentElement;de.style.zoom=AZ===1?'':AZ;de.style.setProperty('--az',AZ);dispatchEvent(new Event('resize'))};
 /* ingredient list text size, per device */
 const IFSZ=[[16,13],[18,15],[20,17],[23,20],[26,23],[30,26]];
 let IFS=20;try{IFS=Number(localStorage.getItem('recipebox.ingfs'))||20}catch(e){}
@@ -2479,7 +2508,21 @@ function stepHTML(s,r){if(DRINK(r.kind))return esc(s);const re=/\b(\d+(?:\.\d+)?
   return out+esc(s.slice(last))}
 const fmtLabel=ms=>ms%60000?fmt(ms):ms>=3600000&&!(ms%3600000)?(ms/3600000)+' hr':(ms/60000)+' min';
 function unlockAudio(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}}
-function beep(){if(!actx)return;try{const t0=actx.currentTime;for(let i=0;i<3;i++){const o=actx.createOscillator(),g=actx.createGain();o.type='square';o.frequency.value=i===2?1320:880;g.gain.setValueAtTime(0,t0+i*.22);g.gain.linearRampToValueAtTime(.18,t0+i*.22+.01);g.gain.linearRampToValueAtTime(0,t0+i*.22+.16);o.connect(g).connect(actx.destination);o.start(t0+i*.22);o.stop(t0+i*.22+.18)}}catch(e){}}
+/* timer sounds (Gravy, 12/24/26): all made on the fly from simple waves, so they take no space. Each lasts under 1.5 s and repeats until stopped. */
+const SOUNDS=[['beep','Classic beeps'],['chime','Soft chime'],['bell','Kitchen bell'],['ding','Oven ding'],['marimba','Marimba'],['rise','Rising tones'],['pulse','Gentle pulse'],['buzz','Buzzer']];
+let SND='beep';try{SND=localStorage.getItem('recipebox.sound')||'beep';if(!SOUNDS.some(x=>x[0]===SND))SND='beep'}catch(e){}
+function tone(type,f,t,dur,vol,att=.008){const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+dur+.02)}
+function beep(which){if(!actx)return;try{const t0=actx.currentTime+.01,w=which||SND;
+  if(w==='chime'){tone('sine',988,t0,1.1,.25,.005);tone('sine',1319,t0+.18,1.1,.2,.005);tone('sine',1976,t0+.18,.6,.05,.005)}
+  else if(w==='bell'){for(const[m,v]of[[1,.22],[2.76,.08],[5.4,.04]])tone('sine',740*m,t0,1.3,v,.003);for(const[m,v]of[[1,.18],[2.76,.06]])tone('sine',740*m,t0+.5,1,v,.003)}
+  else if(w==='ding'){tone('sine',1568,t0,1.4,.28,.003);tone('sine',3136,t0,.5,.05,.003)}
+  else if(w==='marimba'){[523,659,784,1047].forEach((f,i)=>{tone('triangle',f,t0+i*.13,.45,.26,.004);tone('sine',f*4,t0+i*.13,.06,.05,.002)})}
+  else if(w==='rise'){[523,659,784].forEach((f,i)=>tone('triangle',f,t0+i*.2,.32,.24,.01))}
+  else if(w==='pulse'){for(let i=0;i<3;i++)tone('sine',660,t0+i*.38,.3,.22,.06)}
+  else if(w==='buzz'){tone('sawtooth',196,t0,.55,.12,.01);tone('square',98,t0,.55,.06,.01)}
+  else{for(let i=0;i<3;i++){const o=actx.createOscillator(),g=actx.createGain();o.type='square';o.frequency.value=i===2?1320:880;g.gain.setValueAtTime(0,t0+i*.22);g.gain.linearRampToValueAtTime(.18,t0+i*.22+.01);g.gain.linearRampToValueAtTime(0,t0+i*.22+.16);o.connect(g).connect(actx.destination);o.start(t0+i*.22);o.stop(t0+i*.22+.18)}}
+}catch(e){}}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='tsnd'){SND=e.target.value;try{localStorage.setItem('recipebox.sound',SND)}catch(err){}unlockAudio();setTimeout(()=>beep(SND),60)}});
 function addTimer(ms,label){unlockAudio();TM.push({id:uid(),label:label||'Timer',dur:ms,end:Date.now()+ms,left:ms,state:'run'});saveTM();renderTimers();toast('Timer started: '+fmtLabel(ms))}
 let tmOpen=false;
 const tmSum=()=>{const run=TM.filter(t=>t.state==='run'),done=TM.filter(t=>t.state==='done'),soon=run.slice().sort((a,b)=>a.end-b.end)[0];return done.length?`${done.length} done! Tap to stop`:soon?`${fmt(leftOf(soon))}${run.length>1?' · '+run.length+' running':''}`:TM.length?`${TM.length} paused`:'Tap to set one'};
@@ -2524,7 +2567,7 @@ function renderTimers(){
     if(tmType){const el=$('#tml');el.focus();el.select()}}
   measureTM();
 }
-function measureTM(){const el=$('#tlaunch');document.documentElement.style.setProperty('--tmh',el.offsetHeight+'px');const lp=$('#listp');if(lp){const b=lp.getBoundingClientRect();document.documentElement.style.setProperty('--lpw',b.width+'px');document.documentElement.style.setProperty('--lpl',b.left+'px')}}
+function measureTM(){const el=$('#tlaunch');document.documentElement.style.setProperty('--tmh',el.offsetHeight+'px');const lp=$('#listp');if(lp){const b=lp.getBoundingClientRect(),z=parseFloat(document.documentElement.style.zoom)||1;document.documentElement.style.setProperty('--lpw',b.width/z+'px');document.documentElement.style.setProperty('--lpl',b.left/z+'px')}}
 new ResizeObserver(measureTM).observe($('#listp'));addEventListener('resize',()=>{measureTM();if(tmOpen&&!tmType)renderTimers()});
 setInterval(()=>{
   let changed=false;const now=Date.now();
@@ -2553,7 +2596,7 @@ $('#tmo').addEventListener('click',e=>{if(e.target.id==='tmo'){tmOpen=false;tmTy
   addEventListener('resize',()=>{if(LW)setLW(LW)});
   sp.addEventListener('pointerdown',e=>{e.preventDefault();sp.setPointerCapture(e.pointerId);sp.classList.add('drag')});
   const SW=()=>document.body.classList.contains('swaps');
-  sp.addEventListener('pointermove',e=>{if(!sp.classList.contains('drag'))return;const rc=wr.getBoundingClientRect();setLW(SW()?rc.right-e.clientX:e.clientX-rc.left)});
+  sp.addEventListener('pointermove',e=>{if(!sp.classList.contains('drag'))return;const rc=wr.getBoundingClientRect(),z=parseFloat(document.documentElement.style.zoom)||1;setLW((SW()?rc.right-e.clientX:e.clientX-rc.left)/z)});
   const end=()=>{if(sp.classList.contains('drag')){sp.classList.remove('drag');setLW(LW,true)}};
   sp.addEventListener('pointerup',end);sp.addEventListener('pointercancel',end);
   sp.addEventListener('dblclick',()=>setLW(0,true));
@@ -2786,7 +2829,8 @@ document.addEventListener('click',async e=>{
     case 'swap':{const on=document.body.classList.toggle('swaps');try{localStorage.setItem('recipebox.swap',on?'1':'0')}catch(err){}b.setAttribute('aria-checked',on);dispatchEvent(new Event('resize'));break}
     case 'backup':backupPanel();break;
     case 'zstep':{const dir=Number(b.dataset.d),k=b.dataset.k;
-      if(k==='i'){const i=Math.max(0,IFSZ.findIndex(z=>z[0]===IFS)),n=IFSZ[Math.min(IFSZ.length-1,Math.max(0,i+dir))];IFS=n[0];applyIFS();try{localStorage.setItem('recipebox.ingfs',IFS)}catch(err){}}
+      if(k==='a'){const i=Math.max(0,AZS.indexOf(AZ));AZ=AZS[Math.min(AZS.length-1,Math.max(0,i+dir))];applyAZ();try{localStorage.setItem('recipebox.appzoom',AZ)}catch(err){}}
+      else if(k==='i'){const i=Math.max(0,IFSZ.findIndex(z=>z[0]===IFS)),n=IFSZ[Math.min(IFSZ.length-1,Math.max(0,i+dir))];IFS=n[0];applyIFS();try{localStorage.setItem('recipebox.ingfs',IFS)}catch(err){}}
       else{const cur=k==='l'?ZL:ZM,i=Math.max(0,ZOOMS.findIndex(z=>z[0]===cur)),z=ZOOMS[Math.min(ZOOMS.length-1,Math.max(0,i+dir))][0];if(k==='l')ZL=z;else ZM=z;applyZoom();try{localStorage.setItem('recipebox.zoom',ZM);localStorage.setItem('recipebox.zoomList',ZL)}catch(err){}}
       const sc=$('#mbox').scrollTop;tools();$('#mbox').scrollTop=sc;break}
     case 'settings':tools();break;
