@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="config.js?v=1.36"></script>
+<script src="config.js?v=1.37"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -364,7 +364,8 @@ html[data-scheme="winter"] #listp .lhead,html[data-scheme="frostywheat"] #listp 
 html[data-scheme="winter"] #listp::before,html[data-scheme="frostywheat"] #listp::before,html[data-scheme="gravy"] #listp::before,html[data-scheme="jammy"] #listp::before,html[data-scheme="thecount"] #listp::before,html[data-scheme="dracula"] #listp::before{content:"";display:block;position:relative;height:40px;margin:0 -12px -40px;z-index:7;pointer-events:none;background-image:inherit;background-size:inherit;background-position:inherit;background-repeat:inherit;background-color:transparent!important}
 @media (min-width:680px){html[data-scheme="winter"] #listp::before,html[data-scheme="frostywheat"] #listp::before,html[data-scheme="gravy"] #listp::before,html[data-scheme="jammy"] #listp::before,html[data-scheme="thecount"] #listp::before,html[data-scheme="dracula"] #listp::before{position:sticky;top:0}}
 
-.sw select#tsnd{min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;padding:0 10px;max-width:58%}
+.sw .tsb{margin-left:8px;min-height:40px;flex:none}
+.sw select#tsnd{min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;padding:0 10px;max-width:46%;margin-left:auto}
 .steps{list-style:none;margin:0;padding:0;counter-reset:s}
 .steps li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);gap:8px;padding:10px 6px;border-radius:12px;font-size:17px;line-height:1.45;cursor:pointer}
 .steps li::before{content:counter(s);font:700 17px/1.45 "Schibsted Grotesk",system-ui,sans-serif;color:var(--mute);font-variant-numeric:tabular-nums}
@@ -650,6 +651,8 @@ body.fs .ib.sm[data-act=fs]{visibility:hidden}
 .mkrow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:6px 0 0}.mkrow .mkby{margin:0;min-width:0}.mkrow .rstars{margin:0;flex:none;white-space:nowrap;color:var(--acc);font-size:18px;letter-spacing:1px}
 .diff{display:inline-flex;align-items:center;gap:6px;flex:none;white-space:nowrap;color:var(--acc);font-size:14px;font-weight:700;margin-left:auto}
 .diff .hats{display:inline-flex;gap:1px}
+.fr{white-space:nowrap;font-variant-numeric:normal}.fr sup,.fr sub{font-size:.7em;line-height:0;font-weight:inherit;color:inherit}.fr sup{vertical-align:.45em}.fr sub{vertical-align:0}
+.ing .am b .fr{color:inherit!important;font:inherit!important;letter-spacing:0;margin:0;padding:0;background:none}
 #ef .dauto{font-weight:500;font-size:12px;opacity:.85}.diff i{display:inline-flex;width:20px;height:20px}
 .diff svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;opacity:.35}
 .diff i.on svg{fill:currentColor;opacity:1}.diff i.on svg path+path{stroke:currentColor}
@@ -797,6 +800,11 @@ html[data-scheme="contrast"] .card,html[data-scheme="contrast"] .row{background-
 .bsec .row2{display:flex;gap:8px}.bsec .row2 input{flex:1;min-width:0;min-height:50px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
 .bsec .row2 .btn{min-height:50px;padding:0 20px}
 @media (min-width:520px){.bcol{grid-template-columns:1fr 1fr}.bcol>:last-child:nth-child(odd){grid-column:1/-1}}
+
+/* Google sign-in button pulses while it's waiting for you (Gravy, 12/24/26) */
+@keyframes gpulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc,#C8381F) 55%,transparent)}70%{box-shadow:0 0 0 14px color-mix(in srgb,var(--acc,#C8381F) 0%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+[data-act="gsign"]{animation:gpulse 1.6s ease-out infinite}
+@media (prefers-reduced-motion:reduce){[data-act="gsign"]{animation:none}}
 </style>
 <style id="tkthemes">
 /* Theme Kit themes.css + theme-effects.css, class names mapped to this app (.sheet→.card, #side→#listp, .sec→.row) */
@@ -1372,7 +1380,7 @@ function warn(t){const w=$('#warn');w.textContent=t||'';w.hidden=!t;measure()}
 /* ---------- Google Drive storage: all recipes live in one JSON file in the owner's Drive ----------
    Works like Budget Crisis: Google sign-in (drive.file permission only), changes show instantly,
    wait on the phone when offline, and are written to Drive in the background. */
-const APP_VERSION='1.36';
+const APP_VERSION='1.37';
 const CFG=window.RECIPE_CONFIG||{};
 const SCOPE='https://www.googleapis.com/auth/drive.file';
 const BOOK_PREFIX='Recipe Pal - ',FILE_NAME=BOOK_PREFIX+'My recipe book.json',OLD_FILE_NAMES=['My recipe book.json','Recipes Through Time data.json','Recipe Box data.json'],APP_TAG='recipes-through-time';
@@ -1697,6 +1705,7 @@ if(location.hostname==='127.0.0.1')window.__t={GD,put,grefresh,get recipes(){ret
 /* ---------- Settings › Update log + About ---------- */
 /* Newest first: [date, version, [what changed]]. Add one entry per release. */
 const CHANGELOG=[
+ ['12/24/26','1.37',['Ingredient amounts are easier to read: fractions are drawn as neat stacked fractions with a space before them, like 1 ½ cups, and there’s always a space before the unit','The Continue with Google button pulses when the app needs you to sign in','A Test button next to Timer sound in Settings plays the sound']],
  ['12/24/26','1.36',['New setting: App size, which makes everything bigger or smaller (80% to 160%). It’s at the top of Settings, followed by Recipe list, Recipe and Ingredient text size','New setting: Timer sound, with 8 sounds to choose from (Classic beeps, Soft chime, Kitchen bell, Oven ding, Marimba, Rising tones, Gentle pulse, Buzzer). Picking one plays it','Removed Temperature and Grill fan from Filters','On Winter, FrostyWheat, Jammy, Gravy, TheCount and Zombie, the New recipe button now sits at the very top of the list, tucked under the snow or drips']],
  ['12/24/26','1.35',['Numbers in an ingredient’s note now change with Serves and Recipe size too, like “0.25 Rich Simple Syrup” or “about 1lb”','Sizes, times and temperatures in notes stay the same (“1-inch pieces”, “10 min at 350°”), and so does the size of each can, jar or package (“2 cans, 21oz” stays 21oz per can)']],
  ['12/24/26','1.34',['Recipe books made before the rename are renamed in Google Drive to “Recipe Pal - (name).json” the next time you open them','Fixed: books with the old “Recipes Through Time - ” name showed the old name in the app']],
@@ -1852,6 +1861,16 @@ let NUMDEC=false;
    "0.25 Rich Simple Syrup" or "about 1lb" scale; sizes, times and temperatures ("1-inch", "350°", "10 min") don't,
    and neither does the size of each can, jar or package ("2 cans … 21oz" stays 21oz per can). */
 const CONTAINER=/^(cans?|jars?|packages?|pkgs?|box(es)?|bags?|bottles?|cartons?|containers?|tins?|sticks?|envelopes?|packets?|pouch(es)?)$/i;
+/* easier-to-read amounts (Gravy, 12/24/26): fractions drawn as a small stacked fraction with a space before them, and a space between a number and the word after it ("1 1/2cups" → "1 ½ cups") */
+const FRU={'¼':'1/4','½':'1/2','¾':'3/4','⅓':'1/3','⅔':'2/3','⅛':'1/8','⅜':'3/8','⅝':'5/8','⅞':'7/8','⅕':'1/5','⅖':'2/5','⅗':'3/5','⅘':'4/5','⅙':'1/6','⅚':'5/6'};
+function fracHTML(t){
+  let x=esc(String(t||'')).replace(/[¼½¾⅓⅔⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚]/g,c=>' '+FRU[c]+' ');
+  x=x.replace(/(\d)\s*-\s*(?=\d)/g,'$1–'); /* ranges */
+  x=x.replace(/(^|[^\d\/.])(\d{1,3})\/(\d{1,3})(?![\d\/])/g,(m,pre,a,b)=>`${pre}<span class="fr" data-t="${a}/${b}"><sup>${a}</sup>⁄<sub>${b}</sub></span>`);
+  x=x.replace(/(\d)\s+<span class="fr"/g,'$1\u2009<span class="fr"');
+  x=x.replace(/(\d|<\/span>)\s*(cups?|c|tbsps?|tablespoons?|tsps?|teaspoons?|oz|ounces?|lbs?|pounds?|g|grams?|kg|ml|l|liters?|qts?|quarts?|pts?|pints?|parts?|dash(es)?|cloves?|cans?|sticks?|slices?|pinch(es)?)\b/gi,'$1 $2');
+  return x.replace(/\s{2,}/g,' ').trim();
+}
 function scaleNote(it,k){
   const n=String(it.note||'');if(k===1||!n||CONTAINER.test(String(it.unit||'').trim()))return n;
   return n.replace(/\d+\s*[¼½¾⅓⅔⅛⅜⅝⅞]|[¼½¾⅓⅔⅛⅜⅝⅞]|\d+\s+\d+\/\d+|\d+\/\d+|\d*\.\d+|\d+/g,(t,at,str)=>{
@@ -1937,7 +1956,7 @@ function renderCard(passive){
     <div class="cols">
       ${hasIng?`<section><h2 class="sh2">Ingredients<span class="tip">Tap to cross off</span></h2>${(()=>{const secs=sectionsOf(r);let gi=0;const sq=q=>{if(!q)return'';const x=scaleLine(q,k);return (x.q+(x.rest.trim()?' '+x.rest.trim():'')).trim()||q};
         const ml=Math.max(0,...secs.flatMap(x=>x.items.map(it=>(nice(sq(it.qty))+' '+unitShow(it,r)).trim().length)));const amw=Math.min(8,Math.max(2.6,ml*.55+1.4)).toFixed(2);
-        return secs.length?`<div class="ingw" style="--amw:${amw}em">`+secs.map(sec=>`${sec.name?`<h3 class="ish"><span>${esc(sec.name)}</span><small>${sec.items.length}</small></h3>`:''}<ul class="ing">${sec.items.map(it=>{const i=gi++;const q=nice(sq(it.qty)),u=unitShow(it,r);return `<li data-ing="${i}" class="${S.ing.has(i)?'done':''}" role="checkbox" aria-checked="${S.ing.has(i)}"><span class="ck" aria-hidden="true"></span><span class="am">${q?`<b>${esc(q)}</b>`:''}${u?`<span>${esc(u)}</span>`:''}</span><span class="it">${esc(it.item)}${it.note?`<small>${esc(scaleNote(it,k))}</small>`:''}</span></li>`}).join('')}</ul>`).join('')+'</div>':'<p class="hint">No ingredients yet.</p>'})()}</section>`:''}
+        return secs.length?`<div class="ingw" style="--amw:${amw}em">`+secs.map(sec=>`${sec.name?`<h3 class="ish"><span>${esc(sec.name)}</span><small>${sec.items.length}</small></h3>`:''}<ul class="ing">${sec.items.map(it=>{const i=gi++;const q=nice(sq(it.qty)),u=unitShow(it,r);return `<li data-ing="${i}" class="${S.ing.has(i)?'done':''}" role="checkbox" aria-checked="${S.ing.has(i)}"><span class="ck" aria-hidden="true"></span><span class="am">${q?`<b>${fracHTML(q)}</b>`:''}${u?`<span>${esc(u)}</span>`:''}</span><span class="it">${esc(it.item)}${it.note?`<small>${fracHTML(scaleNote(it,k))}</small>`:''}</span></li>`}).join('')}</ul>`).join('')+'</div>':'<p class="hint">No ingredients yet.</p>'})()}</section>`:''}
       ${r.steps.length?`<section><h2 class="sh2">Steps${r.steps.length?'<span class="tip">Tap to cross off</span>':''}</h2>${r.steps.length?`<ol class="steps">${r.steps.map((s,i)=>`<li data-step="${i}" class="${S.done.has(i)?'done':''}"><span>${stepHTML(s,r)}</span></li>`).join('')}</ol>`:'<p class="hint">No steps yet.</p>'}</section>`:''}
     </div>
     ${r.notes?`<h2 style="margin-top:18px">Notes</h2><p class="notes">${esc(r.notes)}</p>`:''}
@@ -2371,7 +2390,7 @@ function tools(){
   <div class="sw"><span>Recipe list text size</span>${stepper('l',pct(ZL),zi(ZL),ZOOMS.length)}</div>
   <div class="sw"><span>Recipe text size</span>${stepper('r',pct(ZM),zi(ZM),ZOOMS.length)}</div>
   <div class="sw"><span>Ingredient text size</span>${stepper('i',pct(IFS/20),ii,IFSZ.length)}</div>
-  <div class="sw"><span>Timer sound</span><select id="tsnd" aria-label="Timer sound">${SOUNDS.map(([id,n])=>`<option value="${id}"${id===SND?' selected':''}>${n}</option>`).join('')}</select></div>
+  <div class="sw"><span>Timer sound</span><select id="tsnd" aria-label="Timer sound">${SOUNDS.map(([id,n])=>`<option value="${id}"${id===SND?' selected':''}>${n}</option>`).join('')}</select><button class="btn sm tsb" data-act="tsound" aria-label="Test the timer sound">Test</button></div>
   ${sw('Moving backgrounds (battery)',!document.documentElement.classList.contains('noanim'),'noanim')}
   ${sw('Recipe on the left, list on the right',document.body.classList.contains('swaps'),'swap')}
   ${sw('Fireworks when crossing off',FX,'fx')}
@@ -2396,10 +2415,10 @@ const PDFW=new Set([...'€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—�
 const pdfTxt=s=>String(s||'').replace(/(\d)([⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞⅐⅑⅒])/g,'$1 $2').replace(/[⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞⅐⅑⅒]/g,c=>PDFFR[c]).replace(/[\u2009\u202f\u00a0\u2007]/g,' ').replace(/[−‒]/g,'-').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/./gu,c=>{const n=c.codePointAt(0);return n<256||PDFW.has(c)?c:''}).replace(/\s+/g,' ').trim();
 function pdfData(){
   const card=document.querySelector('article.card[class*="k-"]');if(!card)return null;
-  const T=el=>el?pdfTxt(el.textContent):'';
+  const T=el=>{if(!el)return'';const c=el.cloneNode(true);c.querySelectorAll('.fr').forEach(f=>f.replaceWith(' '+f.dataset.t+' '));return pdfTxt(c.textContent)};
   const dials=[...card.querySelectorAll('.dials .dial')].map(d=>{const c=d.cloneNode(true);c.querySelectorAll('.dgo,.svb,.dflt,button').forEach(x=>x.remove());return [T(c.querySelector('small')),T(c.querySelector('strong'))]}).filter(([l,v])=>l&&v&&!(l==='Recipe size'&&/^1\s*×$/.test(v)));
   const secs=[];let cur=null;
-  card.querySelectorAll('.ingw > .ish, .ingw > .ing > li').forEach(el=>{if(el.classList.contains('ish')){cur={name:T(el.querySelector('span')),items:[]};secs.push(cur);return}if(!cur){cur={name:'',items:[]};secs.push(cur)}const it=el.querySelector('.it'),note=it&&it.querySelector('small'),name=it?pdfTxt([...it.childNodes].filter(n=>n!==note).map(n=>n.textContent).join('')):'';cur.items.push({am:pdfTxt([...(el.querySelector('.am')||{children:[]}).children].map(x=>x.textContent).join(' ')),it:name,note:T(note)})});
+  card.querySelectorAll('.ingw > .ish, .ingw > .ing > li').forEach(el=>{if(el.classList.contains('ish')){cur={name:T(el.querySelector('span')),items:[]};secs.push(cur);return}if(!cur){cur={name:'',items:[]};secs.push(cur)}const it=el.querySelector('.it'),note=it&&it.querySelector('small'),name=it?pdfTxt([...it.childNodes].filter(n=>n!==note).map(n=>n.textContent).join('')):'';cur.items.push({am:pdfTxt([...(el.querySelector('.am')||{children:[]}).children].map(x=>T(x)).join(' ')),it:name,note:T(note)})});
   return {kicker:[...new Set(T(card.querySelector('.kicker')).split(' · '))].join(' · '),title:T(card.querySelector('h1')),chef:T(card.querySelector('.mkby')),
     links:document.body.classList.contains('nosubs')?[]:[...card.querySelectorAll('.links .lkg')].map(g=>{const s=g.querySelector('small');return [T(s),[...g.querySelectorAll('button')].map(b=>pdfTxt(b.textContent.replace('›',''))).join(', ')]}),
     dials,hint:T(card.querySelector('.mhint')),secs,steps:[...card.querySelectorAll('.steps > li')].map(T),notes:T(card.querySelector('.notes')),tags:[...card.querySelectorAll('.tags .tag')].map(T)}
@@ -2823,6 +2842,7 @@ document.addEventListener('click',async e=>{
     case 'gopen2':openOtherFile(b);break;
     case 'gnew2':askNewFile(b);break;
     case 'favtop':{FAVTOP=!FAVTOP;try{localStorage.setItem('recipebox.favtop',FAVTOP?'1':'0')}catch(err){}b.setAttribute('aria-checked',FAVTOP);renderList();break}
+    case 'tsound':unlockAudio();setTimeout(()=>beep(SND),40);break;
     case 'flagc':{const off=document.body.classList.toggle('noflag');try{localStorage.setItem('recipebox.flag',off?'0':'1')}catch(err){}b.setAttribute('aria-checked',!off);break}
     case 'sublist':{const off=document.body.classList.toggle('nosublist');try{localStorage.setItem('recipebox.sublist',off?'0':'1')}catch(err){}b.setAttribute('aria-checked',!off);break}
     case 'subs':{const off=document.body.classList.toggle('nosubs');try{localStorage.setItem('recipebox.subs',off?'0':'1')}catch(err){}b.setAttribute('aria-checked',!off);break}
