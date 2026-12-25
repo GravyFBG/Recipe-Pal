@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="config.js?v=1.38"></script>
+<script src="config.js?v=1.40"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -651,6 +651,13 @@ body.fs .ib.sm[data-act=fs]{visibility:hidden}
 .mkrow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:6px 0 0}.mkrow .mkby{margin:0;min-width:0}.mkrow .rstars{margin:0;flex:none;white-space:nowrap;color:var(--acc);font-size:18px;letter-spacing:1px}
 .diff{display:inline-flex;align-items:center;gap:6px;flex:none;white-space:nowrap;color:var(--acc);font-size:14px;font-weight:700;margin-left:auto}
 .diff .hats{display:inline-flex;gap:1px}
+.plk{display:inline-flex;width:.8em;height:.8em;margin-left:6px;vertical-align:-.05em;opacity:.6}.plk svg{width:100%;height:100%}
+.privrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:16px 0 0;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px}
+.privrow .pvi{flex:none;width:22px;height:22px;color:var(--acc)}.privrow .pvi svg{width:100%;height:100%}
+.privrow .pvt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.privrow .pvt b{font-size:15px}.privrow .pvt small{color:var(--mute);font-size:13px;line-height:1.35}
+.privrow .pvt{flex:1 1 180px}.privrow .btn{flex:none;margin-left:auto}
+body.ro [data-act=new],body.ro [data-act=edit],body.ro [data-act=del],body.ro [data-act=dup],body.ro [data-act=made],body.ro [data-act=madepick],body.ro [data-act=fav],body.ro [data-act=import],body.ro [data-act=priv],body.ro [data-unlog],body.ro .mpick,body.ro label:has(#rf){display:none!important}
+.am span{color:var(--ink)!important;font-weight:650!important;font-size:.86em!important;opacity:.88}
 .fr{white-space:nowrap;font-variant-numeric:normal}.fr sup,.fr sub{font-size:.7em;line-height:0;font-weight:inherit;color:inherit}.fr sup{vertical-align:.45em}.fr sub{vertical-align:0}
 .ing .am b .fr{color:inherit!important;font:inherit!important;letter-spacing:0;margin:0;padding:0;background:none}
 #ef .dauto{font-weight:500;font-size:12px;opacity:.85}.diff i{display:inline-flex;width:20px;height:20px}
@@ -805,6 +812,7 @@ html[data-scheme="contrast"] .card,html[data-scheme="contrast"] .row{background-
 @keyframes gpulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc,#C8381F) 55%,transparent)}70%{box-shadow:0 0 0 14px color-mix(in srgb,var(--acc,#C8381F) 0%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
 [data-act="gsign"]{animation:gpulse 1.6s ease-out infinite}
 @media (prefers-reduced-motion:reduce){[data-act="gsign"]{animation:none}}
+.bpeople select.prole,#gaddrole{min-height:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;padding:0 8px;flex:none}
 </style>
 <style id="tkthemes">
 /* Theme Kit themes.css + theme-effects.css, class names mapped to this app (.sheet→.card, #side→#listp, .sec→.row) */
@@ -1328,6 +1336,8 @@ function clean(r){
   o.sections=cleanSections(Array.isArray(r.sections)&&r.sections.length?r.sections:linesToSections(r.ingredients||[]));
   o.ingredients=o.sections.flatMap(sec=>sec.items.map(ingLine));
   if(r.favorite)o.favorite=true;
+  if(r.private)o.private=true;
+  {const cb=r.createdBy?String(r.createdBy).toLowerCase():(!r.createdAt&&window.__email?window.__email:'');if(cb)o.createdBy=cb}
   {const mk=(Array.isArray(r.makers)?r.makers:String(r.makers||'').split(/[,;&\/]|\band\b/i)).map(x=>String(x).trim()).filter(Boolean).map(x=>PALIAS[x.toLowerCase()]||PEOPLE.find(n=>n.toLowerCase()===x.toLowerCase())||x);if(mk.length)o.makers=[...new Set(mk)]}
   {const st=String(r.status||'').toLowerCase().replace(/[^a-z]/g,'');if(st==='incomplete'||st==='needswork'||st==='needstesting')o.status=st;else if(st==='untested')o.status='needstesting'}
   if(Array.isArray(r.na)&&r.na.length){o.na=[...new Set(r.na)].filter(k=>k!=='spirit');if(!o.na.length)delete o.na;else for(const k of o.na){delete o[k];if(k==='ovenTemp')delete o.tempUnit}}
@@ -1380,7 +1390,7 @@ function warn(t){const w=$('#warn');w.textContent=t||'';w.hidden=!t;measure()}
 /* ---------- Google Drive storage: all recipes live in one JSON file in the owner's Drive ----------
    Works like Budget Crisis: Google sign-in (drive.file permission only), changes show instantly,
    wait on the phone when offline, and are written to Drive in the background. */
-const APP_VERSION='1.38';
+const APP_VERSION='1.40';
 const CFG=window.RECIPE_CONFIG||{};
 const SCOPE='https://www.googleapis.com/auth/drive.file';
 const BOOK_PREFIX='Recipe Pal - ',FILE_NAME=BOOK_PREFIX+'My recipe book.json',OLD_FILE_NAMES=['My recipe book.json','Recipes Through Time data.json','Recipe Box data.json'],APP_TAG='recipes-through-time';
@@ -1436,7 +1446,9 @@ async function createDriveFile(meta,body){
   const payload=`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`;
   return (await (await gfetch(`${UPLOAD}/files?uploadType=multipart&fields=id`,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:payload})).json()).id;
 }
-async function shareFile(id,email){await gfetch(`${DRIVE}/files/${id}/permissions?sendNotificationEmail=true&supportsAllDrives=true&emailMessage=${gq('Recipe Pal: open the app, tap "Continue with Google", then "Open a recipe book shared with me".')}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'writer',type:'user',emailAddress:email})})}
+async function shareFile(id,email,role='writer'){await gfetch(`${DRIVE}/files/${id}/permissions?sendNotificationEmail=true&supportsAllDrives=true&emailMessage=${gq('Recipe Pal: open the app, tap "Continue with Google", then "Open a recipe book shared with me".')}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role,type:'user',emailAddress:email})})}
+/* change someone's access; Google sends no email for a change (Gravy, 12/25/26) */
+async function setRole(id,pid,role){await gfetch(`${DRIVE}/files/${id}/permissions/${pid}?supportsAllDrives=true`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({role})})}
 async function listPerms(id){return (await (await gfetch(`${DRIVE}/files/${id}/permissions?fields=permissions(id,emailAddress,displayName,role,type)&supportsAllDrives=true`)).json()).permissions||[]}
 async function removePerm(id,pid){await gfetch(`${DRIVE}/files/${id}/permissions/${pid}?supportsAllDrives=true`,{method:'DELETE'})}
 function loadScript(src){return new Promise((res,rej)=>{const x=document.createElement('script');x.src=src;x.onload=res;x.onerror=()=>rej(new Error('Couldn’t load '+src));document.head.appendChild(x)})}
@@ -1461,7 +1473,9 @@ function guse(d,v){GD.server=d;if(v)GD.version=v;gs.set(GK.cache,{fileId:GD.file
 function gemit(fromCache){const d=gview();const snap={metadata:{fromCache:!!fromCache},docs:Object.entries(d.recipes).map(([id,r])=>({id,data:()=>r}))};GD.lr.forEach(f=>f(snap));for(const [k,fs] of Object.entries(GD.lm)){const v=d.meta[k];fs.forEach(f=>f({exists:!!v,data:()=>v}))}}
 
 /* saving: every change waits in a list on the phone until Drive has it */
-function gqueue(op){
+function gqueue(op){if(GD.canEdit===false){toast('This recipe book is view only');return Promise.resolve()}
+  return gqueue0(op)}
+function gqueue0(op){
   if(op.v!==undefined)op.v=JSON.parse(JSON.stringify(op.v));
   GD.pending=GD.pending.filter(x=>x.p!==op.p);GD.pending.push(op);gs.set(GK.pending,GD.pending);gsyncUI();
   if(GD.fileId)gflush(tapActive()?getToken(true):getToken(false));
@@ -1516,7 +1530,10 @@ function gsyncUI(){
 async function gload(){
   const {meta,data}=await readFile(GD.fileId);
   if(data&&data.app&&data.app!=='recipe-box')throw new Error('That file isn’t a Recipe Pal recipe book.');
-  GD.owner=(meta.owners||[])[0]||null;GD.canShare=!!(meta.capabilities&&meta.capabilities.canShare);GD.fileName=meta.name||FILE_NAME;rememberFile(GD.fileId,GD.fileName,GD.owner);
+  GD.owner=(meta.owners||[])[0]||null;GD.canShare=!!(meta.capabilities&&meta.capabilities.canShare);
+  /* access (Gravy, 12/25/26): view-only people see the recipes but can't change anything; the owner sees private recipes from before creators were recorded */
+  GD.canEdit=!(meta.capabilities&&meta.capabilities.canEdit===false);GD.isOwner=!!(GD.owner&&GD.owner.emailAddress&&GD.owner.emailAddress.toLowerCase()===GD.email);
+  window.__email=GD.email;window.__bookOwner=GD.isOwner;document.body.classList.toggle('ro',!GD.canEdit);gs.set('rb_access',{file:GD.fileId,owner:GD.isOwner,edit:GD.canEdit});GD.fileName=meta.name||FILE_NAME;rememberFile(GD.fileId,GD.fileName,GD.owner);
   /* books made before the rename get the new name in Drive: "Recipes Through Time - X.json" or an old default name becomes "Recipe Pal - X.json" (Gravy, 12/24/26) */
   {const nm=String(meta.name||''),old=OLD_FILE_NAMES.includes(nm)||/^Recipes Through Time\s*[-–:·]/i.test(nm)||/^Recipe Box\s*[-–:·]/i.test(nm);
    if(old&&meta.capabilities&&meta.capabilities.canEdit){const nn=OLD_FILE_NAMES.includes(nm)?FILE_NAME:fileNameFor(nm.replace(/^Recipe Box\s*[-–:·]\s*/i,''));
@@ -1552,7 +1569,7 @@ function waitFor(test,ms=10000){return new Promise(r=>{const t0=Date.now();(func
 async function gboot(){
   dbRef=gdb;gdb.doc('meta/people').onSnapshot(sn=>useChefs(sn.exists?sn.data():null));gdb.doc('meta/bar').onSnapshot(sn=>{const d=sn.exists?sn.data():null;BARX=d&&Array.isArray(d.items)?d.items:[];try{localStorage.setItem('recipebox.bar',JSON.stringify(BARX))}catch(e){}});
   if(!CFG.googleClientId||/YOUR_/.test(CFG.googleClientId+CFG.googleApiKey+CFG.googleProjectNumber))return gscreen('notice','Setup isn’t finished: config.js still needs the Google Client ID, API key and project number.');
-  GD.email=(gs.get(GK.email)||'').toLowerCase();
+  GD.email=(gs.get(GK.email)||'').toLowerCase();window.__me=gs.get('rb_name')||'';window.__email=GD.email||'';{const a=gs.get('rb_access');if(a&&a.file===gs.get(GK.file)){window.__bookOwner=!!a.owner;GD.canEdit=a.edit!==false;document.body.classList.toggle('ro',!GD.canEdit)}}
   const c=gs.get(GK.cache);
   if(c&&c.data&&c.fileId&&c.fileId===gs.get(GK.file)){GD.fileId=c.fileId;GD.version=c.version;GD.server=gnorm(c.data);gemit(true)}
   if(!(await waitFor(()=>window.google&&google.accounts&&google.accounts.oauth2))){if(GD.fileId){setSync('offline');return}return gscreen('notice','Couldn’t load Google sign-in. Check your connection and reopen the app.')}
@@ -1567,7 +1584,9 @@ function gbootErr(e){
   gscreen('notice',e.message);
 }
 async function gconnect(){
-  const me=await aboutMe();GD.email=me.emailAddress.toLowerCase();gs.set(GK.email,GD.email);
+  const me=await aboutMe();GD.email=me.emailAddress.toLowerCase();gs.set(GK.email,GD.email);window.__email=GD.email;
+  /* who's using this phone, for the Made log: first name and last initial, like "Matt L" (Gravy, 12/24/26) */
+  {const p=String(me.displayName||'').trim().split(/\s+/).filter(Boolean),nm=p.length>1?p[0]+' '+p[p.length-1][0].toUpperCase():(p[0]||GD.email.split('@')[0]);window.__me=nm;gs.set('rb_name',nm)}
   if(!GD.fileId)GD.fileId=gs.get(GK.file);
   if(!GD.fileId){const f=await findFiles();if(f.length)GD.fileId=f[0].id}
   if(!GD.fileId){gscreen('onboard');return}
@@ -1662,22 +1681,28 @@ function acctHTML(){
   return `<h3 style="margin:18px 0 4px">Recipe file &amp; sharing</h3>${filesHTML()}
   <p class="hint">Signed in as <b>${esc(GD.email||'…')}</b>. ${own?'The recipe file is in your Drive.':GD.owner?`The recipe file belongs to ${esc(GD.owner.displayName||GD.owner.emailAddress)}.`:''}</p>
   <div class="acct"><b style="font-size:14px">People who can open and edit your recipes</b><ul id="gpeople"><li><span class="hint">Loading…</span></li></ul>
-  ${GD.canShare?`<div class="row2"><input id="gaddem" type="email" placeholder="Their Google email" autocomplete="off"><button class="btn pri" data-act="gshare">Add</button></div><p class="hint">They get an email from Google. Then they open this app, tap Continue with Google, and choose “Open a file shared with me”.</p>`:''}
+  ${GD.canShare?`<div class="row2"><input id="gaddem" type="email" placeholder="Their Google email" autocomplete="off">${GD.isOwner?'<select id="gaddrole" aria-label="Access"><option value="writer">Can edit</option><option value="reader">View only</option></select>':''}<button class="btn pri" data-act="gshare">Add</button></div><p class="hint">They get an email from Google. Then they open this app, tap Continue with Google, and choose “Open a file shared with me”.</p>`:''}
   <div class="btns"><button class="btn" data-act="glink">Share app link</button><button class="btn danger" data-act="gout">Sign out of this device</button></div></div>`;
 }
 async function loadPeople(){
   const ul=$('#gpeople');if(!ul)return;
   try{const ps=(await listPerms(GD.fileId)).filter(p=>p.type==='user'||p.type==='group');GD.people=ps;
-    ul.innerHTML=ps.sort((a,b)=>(a.role==='owner'?-1:b.role==='owner'?1:0)).map(p=>{const em=(p.emailAddress||'').toLowerCase();return `<li><span>${esc(p.displayName||p.emailAddress||'Someone')}${p.displayName&&p.emailAddress?`<br><span class="hint">${esc(p.emailAddress)}</span>`:''}</span><i>${p.role==='owner'?'Owner':em===GD.email?'You':'Can edit'}</i>${GD.canShare&&p.role!=='owner'&&em!==GD.email?`<button class="ib" data-act="gunshare" data-pid="${esc(p.id)}" data-em="${esc(p.emailAddress||'')}" aria-label="Remove ${esc(p.emailAddress||'')}">✕</button>`:''}</li>`}).join('')||'<li><span class="hint">Just you.</span></li>';
+    ul.innerHTML=ps.sort((a,b)=>(a.role==='owner'?-1:b.role==='owner'?1:0)).map(p=>{const em=(p.emailAddress||'').toLowerCase();return `<li><span>${esc(p.displayName||p.emailAddress||'Someone')}${p.displayName&&p.emailAddress?`<br><span class="hint">${esc(p.emailAddress)}</span>`:''}</span>${p.role==='owner'?'<i>Owner</i>':GD.isOwner&&em!==GD.email?`<select class="prole" data-pid="${esc(p.id)}" data-em="${esc(p.emailAddress||'')}" aria-label="Access for ${esc(p.displayName||p.emailAddress||'this person')}"><option value="writer"${p.role!=='reader'&&p.role!=='commenter'?' selected':''}>Can edit</option><option value="reader"${p.role==='reader'||p.role==='commenter'?' selected':''}>View only</option></select>`:`<i>${em===GD.email?(p.role==='reader'||p.role==='commenter'?'You · View only':'You · Can edit'):p.role==='reader'||p.role==='commenter'?'View only':'Can edit'}</i>`}${GD.canShare&&p.role!=='owner'&&em!==GD.email?`<button class="ib" data-act="gunshare" data-pid="${esc(p.id)}" data-em="${esc(p.emailAddress||'')}" aria-label="Remove ${esc(p.emailAddress||'')}">✕</button>`:''}</li>`}).join('')||'<li><span class="hint">Just you.</span></li>';
   }catch(e){ul.innerHTML=`<li><span class="hint">${e.needsTap?'Sign in to see who has access.':/connection/i.test(e.message)?'Offline: can’t check who has access right now.':esc(e.message)}</span></li>`}
 }
 async function sharePerson(btn){
   const tok=getToken(true),inp=$('#gaddem'),email=(inp&&inp.value||'').trim();
   if(!/^\S+@\S+\.\S+$/.test(email))return toast('Enter their Google email.');
   btn.disabled=true;
-  try{await tok;await shareFile(GD.fileId,email);inp.value='';toast('Shared with '+email);loadPeople()}
+  try{await tok;const rs=$('#gaddrole');await shareFile(GD.fileId,email,rs?rs.value:'writer');inp.value='';toast('Shared with '+email);loadPeople()}
   catch(e){toast(e.message)}finally{btn.disabled=false}
 }
+async function changeRole(sel){
+  const pid=sel.dataset.pid,role=sel.value,prev=role==='writer'?'reader':'writer';sel.disabled=true;
+  try{await getToken(true);await setRole(GD.fileId,pid,role);toast((sel.dataset.em||'They')+(role==='writer'?' can now edit':' can now only view'))}
+  catch(e){sel.value=prev;toast(e.message)}finally{sel.disabled=false}
+}
+document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('prole'))changeRole(e.target)});
 async function unsharePerson(pid,em){
   if(!(await uiAsk({title:'Stop sharing?',body:`<p>${esc(em||'This person')} will no longer be able to open or change the recipe book “${esc(bookName(GD.fileName))}”. Recipes they already have on their phone stay there until their app next checks Google Drive.</p>`,ok:'Stop sharing',danger:true})))return;
   const tok=getToken(true);
@@ -1693,7 +1718,7 @@ col=gcol;
   const t=0;
   col.onSnapshot(snap=>{
     if(!snap.metadata.fromCache){dbState='db'}
-    const local=recipes;recipes=new Map(snap.docs.map(d=>[d.id,d.data()]));
+    const local=recipes;recipes=new Map(snap.docs.map(d=>[d.id,d.data()]).filter(([,x])=>seePriv(x)));
     if(!snap.metadata.fromCache&&dbState==='db'&&!migrated){migrated=true;const missing=recipes.size?[]:[...local.values()].filter(r=>!recipes.has(r.id));if(missing.length)(async()=>{HSKIP=true;try{for(const r of missing)await put(r,true)}finally{HSKIP=false};toast('Moved '+missing.length+' recipes from this device into storage')})()}
     if(!snap.metadata.fromCache&&dbState==='db'&&!servMig){servMig=true;const need=[...recipes.values()].filter(needFix);if(need.length)(async()=>{HSKIP=true;try{for(const r of need)await put(fixRec(r),true)}finally{HSKIP=false}render()})()}
     cache();render();
@@ -1705,6 +1730,8 @@ if(location.hostname==='127.0.0.1')window.__t={GD,put,grefresh,get recipes(){ret
 /* ---------- Settings › Update log + About ---------- */
 /* Newest first: [date, version, [what changed]]. Add one entry per release. */
 const CHANGELOG=[
+ ['12/25/26','1.40',['The owner of a recipe book can set each person to Can edit or View only, in Backup & sharing. Changing it doesn’t notify anyone. New people can be added either way','View-only people can open and cook from every recipe but can’t add, edit, delete or log anything','Recipes can be Public or Private (below the tags). New recipes are public. Private recipes only show for the person who made them','Units next to amounts are darker and easier to read']],
+ ['12/24/26','1.39',['Made today now records who tapped it, using your Google name (first name and last initial, like “Matt L”). Earlier… does too','A recipe’s made list shows who made it and friendlier dates, like “Thu, Dec 24 · Matt L”']],
  ['12/24/26','1.38',['A recipe’s sub-recipes now always show under it in the list, even when the type or filters would hide them, like a cocktail paired with a cooking recipe in the Cooking view']],
  ['12/24/26','1.37',['Ingredient amounts are easier to read: fractions are drawn as neat stacked fractions with a space before them, like 1 ½ cups, and there’s always a space before the unit','The Continue with Google button pulses when the app needs you to sign in','A Test button next to Timer sound in Settings plays the sound']],
  ['12/24/26','1.36',['New setting: App size, which makes everything bigger or smaller (80% to 160%). It’s at the top of Settings, followed by Recipe list, Recipe and Ingredient text size','New setting: Timer sound, with 8 sounds to choose from (Classic beeps, Soft chime, Kitchen bell, Oven ding, Marimba, Rising tones, Gentle pulse, Buzzer). Picking one plays it','Removed Temperature and Grill fan from Filters','On Winter, FrostyWheat, Jammy, Gravy, TheCount and Zombie, the New recipe button now sits at the very top of the list, tucked under the snow or drips']],
@@ -1777,9 +1804,9 @@ function bpHTML(){
     <select id="gfiles">${L.map(f=>`<option value="${esc(f.id)}"${f.id===GD.fileId?' selected':''}>${lbl(f)}</option>`).join('')}</select>
     <div class="bcol"><a class="btn" href="https://drive.google.com/file/d/${encodeURIComponent(GD.fileId)}/view" target="_blank" rel="noopener">Show in Google Drive</a><button class="btn" data-act="gopen2">Open another recipe book…</button><button class="btn" data-act="gnew2">Start a new recipe book</button></div></section>
   <section class="bsec"><h3>Sharing</h3>
-    <p class="hint">Everyone here can open and edit the recipes in this book.</p>
+    <p class="hint">${GD.isOwner?'Choose what each person can do. Changing it doesn’t notify anyone.':'Only the owner of this recipe book can change who can edit.'}${GD.canEdit?'':' <b>You can view this book but not change it.</b>'}</p>
     <ul id="gpeople" class="bpeople"><li><span class="hint">Loading…</span></li></ul>
-    ${GD.canShare?`<label class="bl" for="gaddem">Add someone</label><div class="row2"><input id="gaddem" type="email" placeholder="Their Google email" autocomplete="off"><button class="btn pri" data-act="gshare">Add</button></div><p class="hint">Google emails them a link. Then they open this app, tap Continue with Google, and choose “Open a recipe book shared with me”.</p>`:''}
+    ${GD.canShare?`<label class="bl" for="gaddem">Add someone</label><div class="row2"><input id="gaddem" type="email" placeholder="Their Google email" autocomplete="off">${GD.isOwner?'<select id="gaddrole" aria-label="Access"><option value="writer">Can edit</option><option value="reader">View only</option></select>':''}<button class="btn pri" data-act="gshare">Add</button></div><p class="hint">Google emails them a link. Then they open this app, tap Continue with Google, and choose “Open a recipe book shared with me”.</p>`:''}
     <div class="bcol"><button class="btn" data-act="glink">Share app link</button></div></section>
   ${backups}
   <section class="bsec"><h3>This phone</h3><p class="hint">Signed in as <b>${esc(GD.email||'…')}</b>.</p><div class="bcol"><button class="btn danger" data-act="gout">Sign out of this phone</button></div></section>`;
@@ -1921,7 +1948,7 @@ function renderList(){
   $('#lbody').innerHTML=(S.pick?`<div class="selbar"><button class="sbx" data-act="selcancel" aria-label="Stop selecting">✕</button><strong>${S.pick.size} selected</strong><button class="sba" data-act="selall">${allOn?'Clear all':list.length<recipes.size?'Select shown ('+list.length+')':'Select all'}</button><button class="sbd" data-act="seldel"${S.pick.size?'':' disabled'}>Delete${S.pick.size?' '+S.pick.size:''}</button></div>`:`<div class="meta"><span>${list.length} of ${recipes.size}</span><span class="mr"><button class="selb" data-act="selstart">Select</button><select id="sort" aria-label="Sort">${[['az','A to Z'],['updated','Recently edited'],['recent','Recently made'],['made','Most made']].map(([v,l])=>`<option value="${v}"${S.sort===v?' selected':''}>${l}</option>`).join('')}</select></span></div>`)
    +(list.length?`<ul class="rows${(S.q||'').trim()?' srch':''}">${ord.slice(0,400).map(([r,dep])=>{if(!dep&&PAR.has(r.id))dep=1;
       const pn=PAR.get(r.id),sub=[r.makers&&r.makers.length?'by '+r.makers.join(', '):'',pn?'↳ for '+pn.join(', '):''].filter(Boolean).join(' · ');const pgn=progOf(r.id);
-      const lc=[pgn&&!S.pick?'ipl':'',dep?'subr':'',dep&&isKid.has(r.id)?'kid':''].filter(Boolean).join(' ');return `<li${lc?` class="${lc}"`:''}${dep?` style="margin-left:${dep*22}px"`:''}>${S.pick?`<button class="row pk k-${r.kind}${S.pick.has(r.id)?' on':''}" data-lpick="${esc(r.id)}" aria-pressed="${S.pick.has(r.id)}"><i class="pkc" aria-hidden="true">${S.pick.has(r.id)?'✓':''}</i>`:`<button class="row k-${r.kind}" data-open="${esc(r.id)}" aria-current="${S.sel===r.id}">`}<span><h3>${r.favorite?'★ ':''}${esc(r.title)}</h3>${sub?`<p>${esc(sub)}</p>`:''}</span><span class="st"></span></button>${pgn&&!S.pick?`<button class="rst" data-act="resetprog" data-rid="${esc(r.id)}" aria-label="Reset progress on ${esc(r.title)}" title="Reset check-offs">↺</button>`:''}</li>`}).join('')}</ul>${list.length>400?`<p class="hint">Showing the first 400. Search or filter to narrow it.</p>`:''}`
+      const lc=[pgn&&!S.pick?'ipl':'',dep?'subr':'',dep&&isKid.has(r.id)?'kid':''].filter(Boolean).join(' ');return `<li${lc?` class="${lc}"`:''}${dep?` style="margin-left:${dep*22}px"`:''}>${S.pick?`<button class="row pk k-${r.kind}${S.pick.has(r.id)?' on':''}" data-lpick="${esc(r.id)}" aria-pressed="${S.pick.has(r.id)}"><i class="pkc" aria-hidden="true">${S.pick.has(r.id)?'✓':''}</i>`:`<button class="row k-${r.kind}" data-open="${esc(r.id)}" aria-current="${S.sel===r.id}">`}<span><h3>${r.favorite?'★ ':''}${esc(r.title)}${r.private?`<i class="plk" title="Private" aria-label="Private">${LOCK}</i>`:''}</h3>${sub?`<p>${esc(sub)}</p>`:''}</span><span class="st"></span></button>${pgn&&!S.pick?`<button class="rst" data-act="resetprog" data-rid="${esc(r.id)}" aria-label="Reset progress on ${esc(r.title)}" title="Reset check-offs">↺</button>`:''}</li>`}).join('')}</ul>${list.length>400?`<p class="hint">Showing the first 400. Search or filter to narrow it.</p>`:''}`
    :`<div class="empty"><h2>Nothing matches</h2><p>Try fewer words, or clear the filters.</p><div class="btns"><button class="btn dk" data-act="clear">Clear search and filters</button></div></div>`);
 }
 function tdial(l,v){v=String(v);return `<div class="dial${v.length>16?' wide':''}"><small>${l}</small><strong>${esc(v)}</strong></div>`}
@@ -1966,7 +1993,8 @@ function renderCard(passive){
     ${r.notes?`<h2 style="margin-top:18px">Notes</h2><p class="notes">${esc(r.notes)}</p>`:''}
     ${r.tags.length?`<h2 class="sh2" style="margin-top:18px">Tags</h2><div class="tags" style="margin-top:0">${r.tags.map(t=>`<button class="tag" data-tag="${esc(t)}">#${esc(t)}</button>`).join('')}</div>`:''}
     
-    ${log.length?`<p class="hint" style="margin-top:14px">Made ${log.length} time${log.length>1?'s':''}</p><ul class="log">${log.slice(0,8).map((e,i)=>`<li>${esc(e.date)}${e.note?' · '+esc(e.note):''} <button class="tag" data-unlog="${esc(e.date)}" aria-label="Remove ${esc(e.date)}">✕</button></li>`).join('')}</ul>`:''}
+    ${privHTML(r)}
+    ${log.length?`<p class="hint" style="margin-top:14px">Made ${log.length} time${log.length>1?'s':''}</p><ul class="log">${log.slice(0,8).map((e,i)=>`<li>${esc(logDate(e.date))}${e.by?` · <b class="lgby">${esc(e.by)}</b>`:''}${e.note?' · '+esc(e.note):''} <button class="tag" data-unlog="${esc(e.date)}" aria-label="Remove ${esc(e.date)}">✕</button></li>`).join('')}</ul>`:''}
     <div class="opts">
       <button class="obig" data-act="resume" id="resumeb" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Resume</button>
       <div class="mrow"><button class="obig" data-act="made"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Made today</button><button class="obig mearl" data-act="madepick" aria-expanded="false">Earlier…</button></div>
@@ -2005,8 +2033,21 @@ function fitDials(){const g=document.querySelector('#cardp .dials');if(!g)return
  for(const t of ss){t.style.fontSize=Math.min(min,parseFloat(t.style.fontSize)||26)+'px';if(t.scrollWidth>t.clientWidth+1)t.style.whiteSpace='normal'}}
 
 /* log a make on an earlier day (forgot to tap Made today) */
+/* who tapped Made today: the GitHub version knows from your Google sign-in (Gravy, 12/24/26) */
+const meName=()=>{try{return String(window.__me||'').slice(0,40)}catch(e){return ''}};
+const logDate=ds=>{const [y,m,d]=String(ds).split('-').map(Number);const t=new Date(y,m-1,d);return isNaN(t)?ds:t.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',...(y!==new Date().getFullYear()?{year:'numeric'}:{})})};
+/* public / private recipes (Gravy, 12/25/26). Private recipes are hidden in the app from everyone the book is shared with, except
+   the person who made the recipe (or, for recipes from before this, the book's owner). They are still inside the shared Drive file. */
+const seePriv=r=>!r||!r.private||!window.__email||(r.createdBy?String(r.createdBy).toLowerCase()===window.__email:!!window.__bookOwner);
+const canPriv=r=>!document.body.classList.contains('ro')&&(!window.__email||(r.createdBy?String(r.createdBy).toLowerCase()===window.__email:!!window.__bookOwner));
+const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',GLOBE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
+function privHTML(r){
+  const can=canPriv(r),shared=!!window.__email;
+  const txt=r.private?(shared?'Only you can see this recipe. Others with this recipe book don’t see it.':'Hidden from anyone this recipe book is shared with.'):(shared?'Everyone this recipe book is shared with can see it.':'Anyone this recipe book is shared with can see it.');
+  return `<div class="privrow${r.private?' on':''}"><span class="pvi">${r.private?LOCK:GLOBE}</span><span class="pvt"><b>${r.private?'Private':'Public'}</b><small>${txt}</small></span>${can?`<button class="btn sm" data-act="priv">${r.private?'Make public':'Make private'}</button>`:''}</div>`;
+}
 const daysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-function logPast(r,ds){const c=structuredClone(r);c.cookLog=[...(c.cookLog||[]),{date:ds}];c.updatedAt=new Date().toISOString();L('log made on '+ds,put)(c);const [y,m,dd]=ds.split('-').map(Number);toast('Logged for '+new Date(y,m-1,dd).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))}
+function logPast(r,ds){const c=structuredClone(r);c.cookLog=[...(c.cookLog||[]),{date:ds,...(meName()?{by:meName()}:{})}];c.updatedAt=new Date().toISOString();L('log made on '+ds,put)(c);const [y,m,dd]=ds.split('-').map(Number);toast('Logged for '+new Date(y,m-1,dd).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))}
 
 /* ---------- made log: what was made per day / week / month ---------- */
 function lgRange(per,off){const d=new Date();d.setHours(0,0,0,0);let a,b,label;
@@ -2846,6 +2887,7 @@ document.addEventListener('click',async e=>{
     case 'gopen2':openOtherFile(b);break;
     case 'gnew2':askNewFile(b);break;
     case 'favtop':{FAVTOP=!FAVTOP;try{localStorage.setItem('recipebox.favtop',FAVTOP?'1':'0')}catch(err){}b.setAttribute('aria-checked',FAVTOP);renderList();break}
+    case 'priv':{if(!canPriv(r))break;const c=structuredClone(r);c.private=!r.private;if(!c.private)delete c.private;if(!c.createdBy&&window.__email)c.createdBy=window.__email;c.updatedAt=new Date().toISOString();await L(c.private?'make private':'make public',put)(c);toast(c.private?'Private: only you can see it':'Public: everyone with this book can see it');break}
     case 'tsound':unlockAudio();setTimeout(()=>beep(SND),40);break;
     case 'flagc':{const off=document.body.classList.toggle('noflag');try{localStorage.setItem('recipebox.flag',off?'0':'1')}catch(err){}b.setAttribute('aria-checked',!off);break}
     case 'sublist':{const off=document.body.classList.toggle('nosublist');try{localStorage.setItem('recipebox.sublist',off?'0':'1')}catch(err){}b.setAttribute('aria-checked',!off);break}
@@ -2874,7 +2916,7 @@ document.addEventListener('click',async e=>{
     case 'undo':hstep(-1);break;
     case 'redo':hstep(1);break;
     case 'resetprog':{const rid=d.rid||S.sel,prev=PROG[rid]?structuredClone(PROG[rid]):null;if(prev)hrec({label:'reset progress',undo:()=>setProg(rid,prev),redo:()=>setProg(rid,null)})}if(d.rid&&d.rid!==S.sel){delete PROG[d.rid];try{localStorage.setItem('recipebox.prog',JSON.stringify(PROG))}catch(err){}renderList();toast('Progress reset');break}S.ing=new Set();S.done=new Set();saveProg();toast('Progress reset');document.querySelectorAll('#cardp .ing li.done,#cardp .steps li.done').forEach(x=>{x.classList.remove('done');x.setAttribute('aria-checked','false')});break;
-    case 'made':{{const bb=b.getBoundingClientRect();burst(bb.left+bb.width/2,bb.top+bb.height/2,false)}const rid=r.id,prev=PROG[rid]?structuredClone(PROG[rid]):null;await hbatch('I made this',async()=>{if(prev){hrec({label:'',undo:()=>setProg(rid,prev),redo:()=>setProg(rid,null)})}S.ing=new Set();S.done=new Set();saveProg();const c=structuredClone(r);c.cookLog=[...(c.cookLog||[]),{date:today(),at:new Date().toISOString()}];c.updatedAt=new Date().toISOString();await put(c)});toast('Logged for '+today());break}
+    case 'made':{{const bb=b.getBoundingClientRect();burst(bb.left+bb.width/2,bb.top+bb.height/2,false)}const rid=r.id,prev=PROG[rid]?structuredClone(PROG[rid]):null;await hbatch('I made this',async()=>{if(prev){hrec({label:'',undo:()=>setProg(rid,prev),redo:()=>setProg(rid,null)})}S.ing=new Set();S.done=new Set();saveProg();const c=structuredClone(r);c.cookLog=[...(c.cookLog||[]),{date:today(),at:new Date().toISOString(),...(meName()?{by:meName()}:{})}];c.updatedAt=new Date().toISOString();await put(c)});toast('Logged for '+today());break}
     case 'fav':{if(!r.favorite){const bb=b.getBoundingClientRect();burst(bb.left+bb.width/2,bb.top+bb.height/2,false)}const c=structuredClone(r);c.favorite=!c.favorite;c.updatedAt=new Date().toISOString();L(c.favorite?'favorite':'unfavorite',put)(c);break}
     case 'del':if(b.dataset.arm){S.sel=null;go('');drop(r.id);toast('Deleted '+r.title+'. Undo brings it back.')}else{b.dataset.arm=1;b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Delete'}},3000)}break;
     case 'parse':{const t=$('#csvt').value;if(!t.trim()){toast('Paste some rows first');break}const tab=t.includes('\t');loadCSV(tab?Papa.unparse(t.split(/\r?\n/).map(l=>l.split('\t'))):t,'pasted rows');break}
