@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="config.js?v=1.40"></script>
+<script src="config.js?v=1.43"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -652,6 +652,8 @@ body.fs .ib.sm[data-act=fs]{visibility:hidden}
 .diff{display:inline-flex;align-items:center;gap:6px;flex:none;white-space:nowrap;color:var(--acc);font-size:14px;font-weight:700;margin-left:auto}
 .diff .hats{display:inline-flex;gap:1px}
 .plk{display:inline-flex;width:.8em;height:.8em;margin-left:6px;vertical-align:-.05em;opacity:.6}.plk svg{width:100%;height:100%}
+.privn{display:inline-flex;align-items:center;gap:5px;margin:12px 0 0;font-size:12px;font-weight:600;color:var(--mute);opacity:.85}.privn .pvi{display:inline-flex;width:13px;height:13px}.privn .pvi svg{width:100%;height:100%}.privn.on{color:var(--acc);opacity:1}
+#ef .vish{margin:6px 0 0;font-size:12.5px}#ef .pf.collapsed .vish{display:none}
 .privrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:16px 0 0;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px}
 .privrow .pvi{flex:none;width:22px;height:22px;color:var(--acc)}.privrow .pvi svg{width:100%;height:100%}
 .privrow .pvt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.privrow .pvt b{font-size:15px}.privrow .pvt small{color:var(--mute);font-size:13px;line-height:1.35}
@@ -1300,7 +1302,7 @@ function linesToSections(lines){
 const AMT=/^(\d+(\.\d+)?|\.\d+|\d+\s*\/\s*\d+|\d+\s+\d+\s*\/\s*\d+|[¼½¾⅓⅔⅛])$/;
 const amtInUnit=i=>!String(i.qty??'').trim()&&AMT.test(String(i.unit??'').trim());
 function cleanSections(secs){
-  return (secs||[]).map(sec=>({name:String(sec.name||'').trim(),items:(sec.items||[]).map(i=>amtInUnit(i)?{...i,qty:i.unit,unit:''}:i).map(i=>/^super simple syrup$/i.test(String(i.item||'').trim())?{...i,item:'Rich Simple Syrup'}:i).map(i=>({qty:String(i.qty??'').trim(),unit:String(i.unit??'').trim(),item:String(i.item??'').trim(),note:String(i.note??'').trim()})).filter(i=>i.item||i.qty)})).filter(sec=>sec.items.length);
+  return (secs||[]).map(sec=>({name:String(sec.name||'').trim(),items:(sec.items||[]).map(i=>amtInUnit(i)?{...i,qty:i.unit,unit:''}:i).map(i=>/^super simple syrup$/i.test(String(i.item||'').trim())?{...i,item:'Rich Simple Syrup'}:i).map(i=>({qty:String(i.qty??'').trim(),unit:abbrUnit(i.unit??''),item:String(i.item??'').trim(),note:abbrText(String(i.note??'').trim())})).filter(i=>i.item||i.qty)})).filter(sec=>sec.items.length);
 }
 const sectionsOf=r=>r.sections&&r.sections.length?r.sections:linesToSections(r.ingredients||[]);
 function flatWithHeaders(r){return sectionsOf(r).flatMap(sec=>[...(sec.name?[sec.name+':']:[]),...sec.items.map(ingLine)])}
@@ -1390,7 +1392,7 @@ function warn(t){const w=$('#warn');w.textContent=t||'';w.hidden=!t;measure()}
 /* ---------- Google Drive storage: all recipes live in one JSON file in the owner's Drive ----------
    Works like Budget Crisis: Google sign-in (drive.file permission only), changes show instantly,
    wait on the phone when offline, and are written to Drive in the background. */
-const APP_VERSION='1.40';
+const APP_VERSION='1.43';
 const CFG=window.RECIPE_CONFIG||{};
 const SCOPE='https://www.googleapis.com/auth/drive.file';
 const BOOK_PREFIX='Recipe Pal - ',FILE_NAME=BOOK_PREFIX+'My recipe book.json',OLD_FILE_NAMES=['My recipe book.json','Recipes Through Time data.json','Recipe Box data.json'],APP_TAG='recipes-through-time';
@@ -1730,6 +1732,9 @@ if(location.hostname==='127.0.0.1')window.__t={GD,put,grefresh,get recipes(){ret
 /* ---------- Settings › Update log + About ---------- */
 /* Newest first: [date, version, [what changed]]. Add one entry per release. */
 const CHANGELOG=[
+ ['12/25/26','1.43',['Units are shortened automatically as you enter ingredients: teaspoon → tsp, tablespoon → tbsp, ounce → oz, pound → lb, plus grams, liters, quarts, pints and gallons','It works in the Unit box, the quick “+ Add” box and notes, and older recipes show the short units too']],
+ ['12/25/26','1.42',['People with View only access never see private recipes, including ones they made themselves earlier']],
+ ['12/25/26','1.41',['Public or Private is now set in the editor, under “Who can see it”','On the recipe, it’s just a small Public or Private note below the tags']],
  ['12/25/26','1.40',['The owner of a recipe book can set each person to Can edit or View only, in Backup & sharing. Changing it doesn’t notify anyone. New people can be added either way','View-only people can open and cook from every recipe but can’t add, edit, delete or log anything','Recipes can be Public or Private (below the tags). New recipes are public. Private recipes only show for the person who made them','Units next to amounts are darker and easier to read']],
  ['12/24/26','1.39',['Made today now records who tapped it, using your Google name (first name and last initial, like “Matt L”). Earlier… does too','A recipe’s made list shows who made it and friendlier dates, like “Thu, Dec 24 · Matt L”']],
  ['12/24/26','1.38',['A recipe’s sub-recipes now always show under it in the list, even when the type or filters would hide them, like a cocktail paired with a cooking recipe in the Cooking view']],
@@ -1909,7 +1914,14 @@ function scaleNote(it,k){
     const v=pq(t);if(v==null)return t;return nice(String(v*k)).trim()||t});
 }
 function nice(q){return String(q||'').replace(/\d+\s*[¼½¾⅓⅔⅛⅜⅝⅞]|[¼½¾⅓⅔⅛⅜⅝⅞]|\d+\s+\d+\/\d+|\d+\/\d+|\d*\.\d+|\d+/g,t=>{const v=pq(t);if(v==null)return t;if(NUMDEC)return dec(v);const w=Math.floor(v+1e-9),f=v-w;if(f<.01)return String(w);const g=FRG.find(([x])=>Math.abs(f-x)<.02);return g?(w?w:'')+g[1]:t})}
-const unitShow=(it,r)=>{let u=String(it.unit||'').trim();return UNITSET.has(u.toLowerCase())?u.toLowerCase():u};
+/* short units (Gravy, 12/25/26): teaspoon → tsp, tablespoon → tbsp, ounce → oz and so on, as you type them and when saved */
+const UABBR={teaspoon:'tsp',teaspoons:'tsp',tsps:'tsp',tsp:'tsp','tsp.':'tsp',tablespoon:'tbsp',tablespoons:'tbsp',tbsps:'tbsp',tbs:'tbsp',tbl:'tbsp',tbls:'tbsp',tblsp:'tbsp','tbsp.':'tbsp',tbsp:'tbsp',
+  ounce:'oz',ounces:'oz','oz.':'oz','fluid ounce':'fl oz','fluid ounces':'fl oz','fl. oz':'fl oz','fl. oz.':'fl oz','fl oz.':'fl oz',floz:'fl oz',pound:'lb',pounds:'lb',lbs:'lb','lb.':'lb','lbs.':'lb',
+  gram:'g',grams:'g',gr:'g',kilogram:'kg',kilograms:'kg',kilo:'kg',kilos:'kg',milliliter:'ml',milliliters:'ml',millilitre:'ml',millilitres:'ml',mls:'ml',centiliter:'cl',centiliters:'cl',centilitre:'cl',centilitres:'cl',
+  liter:'l',liters:'l',litre:'l',litres:'l',quart:'qt',quarts:'qt',qts:'qt',pint:'pt',pints:'pt',pts:'pt',gallon:'gal',gallons:'gal'};
+const abbrUnit=u=>{const t=String(u||'').trim(),k=t.toLowerCase().replace(/\s+/g,' ');return UABBR[k]||t};
+const abbrText=t=>String(t||'').replace(/\b(fluid ounces?|teaspoons?|tablespoons?|ounces?|pounds?)\b/gi,w=>UABBR[w.toLowerCase()]||w);
+const unitShow=(it,r)=>{let u=abbrUnit(it.unit);return UNITSET.has(u.toLowerCase())?u.toLowerCase():u};
 const mins=n=>n>=60?Math.floor(n/60)+' h'+(n%60?' '+n%60+' m':''):n+' min';
 
 /* ---------- render ---------- */
@@ -2038,13 +2050,12 @@ const meName=()=>{try{return String(window.__me||'').slice(0,40)}catch(e){return
 const logDate=ds=>{const [y,m,d]=String(ds).split('-').map(Number);const t=new Date(y,m-1,d);return isNaN(t)?ds:t.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',...(y!==new Date().getFullYear()?{year:'numeric'}:{})})};
 /* public / private recipes (Gravy, 12/25/26). Private recipes are hidden in the app from everyone the book is shared with, except
    the person who made the recipe (or, for recipes from before this, the book's owner). They are still inside the shared Drive file. */
-const seePriv=r=>!r||!r.private||!window.__email||(r.createdBy?String(r.createdBy).toLowerCase()===window.__email:!!window.__bookOwner);
-const canPriv=r=>!document.body.classList.contains('ro')&&(!window.__email||(r.createdBy?String(r.createdBy).toLowerCase()===window.__email:!!window.__bookOwner));
+/* view-only people never see private recipes, not even ones they made earlier (Gravy, 12/25/26) */
+const seePriv=r=>!r||!r.private||(document.body.classList.contains('ro')?false:!window.__email||(r.createdBy?String(r.createdBy).toLowerCase()===window.__email:!!window.__bookOwner));
+const canPriv=r=>!document.body.classList.contains('ro')&&(!window.__email||(r.createdBy?String(r.createdBy).toLowerCase()===window.__email:(!r.createdAt||!!window.__bookOwner)));
 const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',GLOBE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
 function privHTML(r){
-  const can=canPriv(r),shared=!!window.__email;
-  const txt=r.private?(shared?'Only you can see this recipe. Others with this recipe book don’t see it.':'Hidden from anyone this recipe book is shared with.'):(shared?'Everyone this recipe book is shared with can see it.':'Anyone this recipe book is shared with can see it.');
-  return `<div class="privrow${r.private?' on':''}"><span class="pvi">${r.private?LOCK:GLOBE}</span><span class="pvt"><b>${r.private?'Private':'Public'}</b><small>${txt}</small></span>${can?`<button class="btn sm" data-act="priv">${r.private?'Make public':'Make private'}</button>`:''}</div>`;
+  return `<p class="privn${r.private?' on':''}" title="${r.private?(window.__email?'Only you can see this recipe':'Private'):'Everyone this recipe book is shared with can see it'}"><span class="pvi">${r.private?LOCK:GLOBE}</span>${r.private?'Private':'Public'}</p>`;
 }
 const daysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function logPast(r,ds){const c=structuredClone(r);c.cookLog=[...(c.cookLog||[]),{date:ds,...(meName()?{by:meName()}:{})}];c.updatedAt=new Date().toISOString();L('log made on '+ds,put)(c);const [y,m,dd]=ds.split('-').map(Number);toast('Logged for '+new Date(y,m-1,dd).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))}
@@ -2132,6 +2143,7 @@ function addTagDone(inp){
     if(!chip){chip=document.createElement('button');chip.type='button';chip.className='chip';chip.dataset.tagp=v;chip.textContent='#'+v;btn.before(chip)}
     if(!chip.classList.contains('on'))chip.click()}
 }
+document.addEventListener('change',e=>{const t=e.target;if(!t.classList)return;if(t.classList.contains('iu')){const a=abbrUnit(t.value);if(a!==t.value)t.value=a}else if(t.classList.contains('in')){const a=abbrText(t.value);if(a!==t.value)t.value=a}});
 document.addEventListener('keydown',e=>{if(e.target.classList&&e.target.classList.contains('addtg-in')){if(e.key==='Enter'){e.preventDefault();addTagDone(e.target)}else if(e.key==='Escape'){e.target.value='';addTagDone(e.target)}}});
 document.addEventListener('focusout',e=>{if(e.target.classList&&e.target.classList.contains('addtg-in')){const inp=e.target;setTimeout(()=>{if(inp.isConnected&&!inp.closest('.addnmw').contains(document.activeElement))addTagDone(inp)},150)}});
 
@@ -2245,7 +2257,7 @@ function barGroups(){const g=BAR.map(([n,u,l])=>[n,u,[...l]]);for(const x of BAR
 /* drinks are measured in parts: picking from the bar list adds no unit */
 const barUnit=()=>'';
 async function saveBarX(){try{localStorage.setItem('recipebox.bar',JSON.stringify(BARX))}catch(e){}if(dbRef)try{await dbRef.doc('meta/bar').set({items:BARX})}catch(e){toast('Saved on this device only')}}
-const rowHTML=i=>`<div class="irow"><input class="iq" value="${esc(i.qty)}" placeholder="Amt" inputmode="decimal" aria-label="Amount"><input class="iu" value="${esc(i.unit)}" data-sug="dl-unit" placeholder="Unit" aria-label="Unit"><input class="ii" value="${esc(i.item)}" placeholder="Ingredient" aria-label="Ingredient" data-sug="dl-items"><button type="button" class="ix" data-act="delrow" aria-label="Remove">✕</button><input class="in" value="${esc(i.note)}" placeholder="Note, e.g. diced" aria-label="Note"></div>`;
+const rowHTML=i=>`<div class="irow"><input class="iq" value="${esc(i.qty)}" placeholder="Amt" inputmode="decimal" aria-label="Amount"><input class="iu" value="${esc(abbrUnit(i.unit))}" data-sug="dl-unit" placeholder="Unit" aria-label="Unit"><input class="ii" value="${esc(i.item)}" placeholder="Ingredient" aria-label="Ingredient" data-sug="dl-items"><button type="button" class="ix" data-act="delrow" aria-label="Remove">✕</button><input class="in" value="${esc(i.note)}" placeholder="Note, e.g. diced" aria-label="Note"></div>`;
 const secHTML=sec=>`<div class="isec"><div class="sech"><input class="secn" value="${esc(sec.name)}" placeholder="Section name (optional), e.g. Sauce" aria-label="Section name"><button type="button" class="ix" data-act="delsec" aria-label="Remove section">✕</button></div><div class="irows">${sec.items.map(rowHTML).join('')}</div><input class="qadd" placeholder="${S.editing&&DRINK(S.editing.kind)?'+ Add: 2 tequila':'+ Add: 2 lb chuck roast, cubed'}" enterkeyhint="enter" aria-label="Add ingredient">${S.editing&&DRINK(S.editing.kind)?'<button type="button" class="btn barb" data-act="barlist">Pick from bar list</button><div class="barl" hidden></div>':''}</div>`;
 function readSections(){return [...document.querySelectorAll('#ingEd .isec')].map(x=>({name:x.querySelector('.secn').value,items:[...x.querySelectorAll('.irow')].map(rw=>({qty:rw.querySelector('.iq').value,unit:rw.querySelector('.iu').value,item:rw.querySelector('.ii').value,note:rw.querySelector('.in').value}))}))}
 function quickAdd(inp){
@@ -2274,6 +2286,7 @@ function renderEdit(p){
     ${(()=>{const mna=(r.na||[]).includes('makers');return `<div class="f pf${(r.makers||[]).length||mna?' collapsed':''}${mna?' isna':''}" data-k="makers"><span>Chef</span><div class="pg mkset">`})()}${allChefs(r.makers||[]).map(n=>{const on=(r.makers||[]).some(m=>m.toLowerCase()===n.toLowerCase());return `<button type="button" class="chip${on?' on':''}" data-mk="${esc(n)}" aria-pressed="${on}">${esc(n)}</button>`}).join('')}<button type="button" class="chip addnm" data-addnm="1">+ Add name</button>${naChip('makers',(r.na||[]).includes('makers'))}${MORE}</div><input type="hidden" name="makers" value="${esc((r.makers||[]).join(','))}"></div>
     ${pick({...r,difficulty:diffOf(r)},'difficulty',diffOf(r)||(r.na||[]).includes('difficulty')||!autoDiff(r)?'Difficulty':`Difficulty <small class="dauto">automatic: ${autoDiff(r)}, from ${ingCount(r)} ingredient${ingCount(r)===1?'':'s'}. Pick one to set it yourself</small>`,DIFFS.map(d=>[d,d]),{used:false,keep:true,noOther:true})}
     <div class="f pf collapsed" data-k="status"><span>Status</span><div class="pg stset">${[['incomplete','Incomplete'],['needswork','Needs work'],['needstesting','Needs testing'],['','Ready']].map(([k,l])=>`<button type="button" class="chip st-${k||'ok'}${(r.status||'')===k?' on':''}" data-est="${k}" aria-pressed="${(r.status||'')===k}">${l}</button>`).join('')}${MORE}</div><input type="hidden" name="status" value="${esc(r.status||'')}"></div>
+    ${canPriv(r)?`<div class="f pf collapsed" data-k="private"><span>Who can see it</span><div class="pg">${[['','Public'],['1','Private']].map(([k,l])=>`<button type="button" class="chip${(r.private?'1':'')===k?' on':''}" data-vis="${k}" aria-pressed="${(r.private?'1':'')===k}">${l}</button>`).join('')}${MORE}</div><input type="hidden" name="private" value="${r.private?'1':''}"><p class="hint vish">${window.__email?'Private recipes only show for you. Everyone else with this recipe book won’t see them.':'Private recipes are hidden from anyone this recipe book is shared with.'}</p></div>`:''}
     <div class="kwrap"><span>Recipe type</span><div class="kinds" role="group" aria-label="Recipe type"><button type="button" class="f" data-k="food" aria-pressed="${r.kind==='food'}">Cooking</button><button type="button" class="f" data-k="baking" aria-pressed="${r.kind==='baking'}">Baking</button><button type="button" class="c" data-k="cocktail" aria-pressed="${isC&&!isS}">Cocktail</button><button type="button" class="c" data-k="shot" aria-pressed="${isS}">Shot</button></div></div>
     ${isS?'':pick(r,'category',isC?'Style':'Course',isC?PRE.category[K].filter(x=>x!=='Shot'):PRE.category[KC])}
     ${isS?'':isC?pick(r,'glass','Glass',PRE.glass)+pick(r,'garnish','Garnish',PRE.garnish)+pick(r,'rim','Rim',PRE.rim,{used:false}):pick(r,'cuisine','Cuisine',PRE.cuisine)}
@@ -2786,6 +2799,7 @@ document.addEventListener('click',async e=>{
   else if(d.unf){S.f[d.unf]?.delete(d.v);render()}
   else if(d.fk){(S.f[d.fk]??=new Set());S.f[d.fk].has(d.v)?S.f[d.fk].delete(d.v):S.f[d.fk].add(d.v);b.classList.toggle('on');render()}
   else if(d.lpick&&S.pick){S.pick.has(d.lpick)?S.pick.delete(d.lpick):S.pick.add(d.lpick);renderList()}
+  else if(d.vis!==undefined&&b.closest('#ef')){$('#ef [name=private]').value=d.vis;b.parentElement.querySelectorAll('.chip').forEach(c=>{const on=c===b;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on)});const g=b.closest('.pf');setTimeout(()=>g.classList.add('collapsed'),350)}
   else if(d.est!==undefined&&b.closest('#ef')){$('#ef [name=status]').value=d.est;b.parentElement.querySelectorAll('.chip').forEach(c=>{const on=c===b;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on)});const g=b.closest('.pf');setTimeout(()=>g.classList.add('collapsed'),350)}
   else if(d.addnm&&b.closest('#ef')){addNameBox(b)}
   else if(d.addok){addNameDone(b.parentElement.querySelector('input'))}
