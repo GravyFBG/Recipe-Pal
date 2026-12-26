@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="config.js?v=1.51"></script>
+<script src="config.js?v=1.52"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -22,7 +22,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;min-height:calc(100vh / var(--az,1))}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -60,7 +60,7 @@ h1,h2,h3{font-family:"Schibsted Grotesk",system-ui,sans-serif;font-weight:700;le
 @media (max-width:679.98px){body.detail .top{display:none}}
 #cardp{padding:0 max(12px,env(safe-area-inset-right)) 100px}
 @media (max-width:679.98px){body.detail #listp{display:none}body:not(.detail) #cardp{display:none}}
-@media (min-width:680px){.wrap{grid-template-columns:var(--lw,38%) 0 minmax(0,1fr)}#listp{border-right:1px solid var(--line);height:calc(100vh - var(--toph,60px));overflow:auto;position:sticky;top:var(--toph,60px);padding-top:0;padding-bottom:24px}#listp .lhead{top:0;padding-top:10px}#cardp{padding:16px 20px 40px}.back{display:none!important}}
+@media (min-width:680px){.wrap{grid-template-columns:var(--lw,38%) 0 minmax(0,1fr)}#listp{border-right:1px solid var(--line);height:calc(100vh / var(--az,1) - var(--toph,60px));overflow:auto;position:sticky;top:var(--toph,60px);padding-top:0;padding-bottom:24px}#listp .lhead{top:0;padding-top:10px}#cardp{padding:16px 20px 40px}.back{display:none!important}}
 @media (horizontal-viewport-segments:2){.wrap{grid-template-columns:var(--lw,env(viewport-segment-width 0 0)) 0 minmax(0,1fr);column-gap:calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0))}#listp{border-right:0}}
 
 .lhead{position:sticky;top:var(--toph,56px);z-index:5;background:var(--bg);padding:0 0 6px;margin:0 0 2px}
@@ -200,7 +200,7 @@ html body:not(.noflag) .card .tline h1.flagt{width:fit-content;max-width:100%;ba
 @media (max-width:519.98px){.irow{grid-template-areas:"i i i x" "q u n n"}.irow .ii{font-weight:600}.irow .in{min-height:40px!important}}
 .ix{border:0;background:transparent;color:var(--mute);font-size:16px;min-height:40px;border-radius:10px}
 .qadd{border-style:dashed!important}
-#sugbox{position:fixed;z-index:9000;max-height:min(264px,40vh);overflow:auto;overscroll-behavior:contain;background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:4px;margin:0;list-style:none}
+#sugbox{position:fixed;z-index:9000;max-height:min(264px,calc(40vh / var(--az,1)));overflow:auto;overscroll-behavior:contain;background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:4px;margin:0;list-style:none}
 #sugbox[hidden]{display:none}
 #sugbox li{display:block;padding:10px 12px;min-height:44px;line-height:24px;border-radius:8px;cursor:pointer;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-user-select:none;user-select:none}
 #sugbox li b{font-weight:800}
@@ -248,7 +248,7 @@ body.fs .ing li{font-size:calc(var(--ingfs,20px) * 1.25)}
 .tip{font:600 12px/1.3 "Schibsted Grotesk",system-ui,sans-serif;color:var(--mute)}
 body.fs .btn[data-act=fs]{display:none}
 #split{display:none}
-@media (min-width:680px){#split{display:block;position:sticky;top:var(--toph,60px);height:calc(100vh - var(--toph,60px));cursor:col-resize;touch-action:none;margin-left:-14px;width:28px;z-index:6}
+@media (min-width:680px){#split{display:block;position:sticky;top:var(--toph,60px);height:calc(100vh / var(--az,1) - var(--toph,60px));cursor:col-resize;touch-action:none;margin-left:-14px;width:28px;z-index:6}
  #split::after{content:"";position:absolute;left:11px;top:50%;width:6px;height:64px;margin-top:-32px;border-radius:3px;background:var(--mute);opacity:.55}
  #split:hover::after,#split:focus-visible::after,#split.drag::after{background:var(--acc);opacity:1}}
 .ish{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid color-mix(in srgb,var(--acc) 35%,transparent);padding-bottom:3px}
@@ -437,7 +437,7 @@ table.map{border-collapse:collapse;width:100%;font-size:14px}
 progress{width:100%;height:12px;accent-color:var(--acc)}
 
 .modal{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
-.mbox{background:var(--surface);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px))}
+.mbox{background:var(--surface);width:100%;max-width:560px;max-height:calc(88vh / var(--az,1));overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px))}
 @media (min-width:680px){.modal{align-items:center}.mbox{border-radius:20px}}
 .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .fg{margin:12px 0}.fg h3{font:800 13px/1.3 "Schibsted Grotesk",system-ui,sans-serif;color:var(--mute);margin:0 0 6px}
@@ -661,7 +661,7 @@ body.fs .ib.sm[data-act=fs]{visibility:hidden}
 html body:not(.noflag) .card .phero .tline h1.flagt{-webkit-text-stroke:2.5px rgba(255,255,255,.92);filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
 .phero .tact{background:rgba(255,255,255,.82)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-color:rgba(255,255,255,.6)!important}
 .phero .tact button{color:#222!important}
-.phbig img{display:block;max-width:100%;max-height:80vh;margin:0 auto;border-radius:12px}
+.phbig img{display:block;max-width:100%;max-height:calc(80vh / var(--az,1));margin:0 auto;border-radius:12px}
 #ef .phrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px}#ef .phprev{width:112px;height:56px;object-fit:cover;border-radius:12px;border:1.5px solid var(--line)}
 #ef .phadd{cursor:pointer}.phcam{display:inline-flex;align-items:center;gap:6px}.phcam svg{width:18px;height:18px}
 html.frm,html.frm body{overflow:hidden}
@@ -767,7 +767,7 @@ html[data-scheme="contrast"] .card,html[data-scheme="contrast"] .row{background-
 @media (min-width:680px) and (horizontal-viewport-segments:2){body.swaps .wrap{grid-template-columns:minmax(0,1fr) 0 var(--lw,env(viewport-segment-width 1 0))}body.swaps #listp{border-left:0}}
 /* settings pop-up + theme cards */
 .modal.pop{background:rgba(0,0,0,.18);align-items:flex-start;justify-content:flex-end;padding:0 10px}
-.modal.pop .mbox{max-width:400px;border-radius:20px;max-height:calc(100vh - 90px);box-shadow:0 14px 40px rgba(0,0,0,.28);border:1.5px solid var(--line);padding:14px 16px 8px}
+.modal.pop .mbox{max-width:400px;border-radius:20px;max-height:calc(100vh / var(--az,1) - 90px);box-shadow:0 14px 40px rgba(0,0,0,.28);border:1.5px solid var(--line);padding:14px 16px 8px}
 @media (max-width:679.98px){.modal.pop{justify-content:center}.modal.pop .mbox{max-width:none}}
 .sptop{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .spb{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-weight:800;font-size:17px}
@@ -1443,7 +1443,7 @@ function warn(t){const w=$('#warn');w.textContent=t||'';w.hidden=!t;measure()}
 /* ---------- Google Drive storage: all recipes live in one JSON file in the owner's Drive ----------
    Works like Budget Crisis: Google sign-in (drive.file permission only), changes show instantly,
    wait on the phone when offline, and are written to Drive in the background. */
-const APP_VERSION='1.51';
+const APP_VERSION='1.52';
 const CFG=window.RECIPE_CONFIG||{};
 const SCOPE='https://www.googleapis.com/auth/drive.file';
 const BOOK_PREFIX='Recipe Pal - ',FILE_NAME=BOOK_PREFIX+'My recipe book.json',OLD_FILE_NAMES=['My recipe book.json','Recipes Through Time data.json','Recipe Box data.json'],APP_TAG='recipes-through-time';
@@ -1813,6 +1813,7 @@ if(location.hostname==='127.0.0.1')window.__t={GD,put,grefresh,get recipes(){ret
 /* ---------- Settings › Update log + About ---------- */
 /* Newest first: [date, version, [what changed]]. Add one entry per release. */
 const CHANGELOG=[
+ ['12/26/26','1.52',['Fixed: with App size below 100%, the recipe list now reaches the bottom of the screen again','The top bar is measured again after folding, unfolding or leaving full screen, so the recipe list lines up under it']],
  ['12/26/26','1.51',['Take photo opens a full-screen camera with a wide frame the same shape as the recipe banner. Only what’s inside the frame is kept','Choose photo lets you drag and pinch a picture to fit the frame before using it','Ready by… is gone from cocktails and shots']],
  ['12/26/26','1.50',['The Details drop-down now sits below the recipe buttons']],
  ['12/26/26','1.49',['Tags, Public or Private, and the Made log are now tucked into a Details drop-down at the bottom of each recipe. It remembers whether you left it open','Fixed: the recipe list could flash with broken digital noise on some themes. The list no longer uses see-through blur, which some phone graphics chips couldn’t keep up with']],
@@ -2822,8 +2823,10 @@ function filters(){
   const c=facetCounts();
   modal(`<div class="mh"><h2>Filter</h2><button class="ib" data-act="close" aria-label="Close">✕</button></div>`+FACETS.map(([k,l])=>{const vs=[...c[k].entries()].sort((a,b)=>b[1]-a[1]);if(!vs.length)return'';const on=S.f[k]||new Set();return `<div class="fg"><h3>${l}</h3><div>${vs.slice(0,40).map(([v,n])=>`<button class="chip${on.has(v)?' on':''}" data-fk="${k}" data-v="${esc(v)}">${esc(v)}<b>${n}</b></button>`).join('')}</div></div>`}).join('')+(Object.keys(c).every(k=>!c[k].size)?'<p class="hint">Filters appear once recipes have a category, cuisine, spirit, method or tags.</p>':'')+`<div class="btns"><button class="btn pri" data-act="close">Show results</button><button class="btn" data-act="clearf">Clear filters</button></div>`);
 }
-function measure(){document.documentElement.style.setProperty('--toph',$('#top').offsetHeight+'px')}
+function measure(){const h=$('#top').offsetHeight;if(!h&&document.body.classList.contains('fs'))return;document.documentElement.style.setProperty('--toph',h+'px')}
 new ResizeObserver(measure).observe($('#top'));
+/* folding/unfolding and leaving full screen: measure the top bar again once the screen settles (Gravy, 12/26/26) */
+{let mt;const again=()=>{clearTimeout(mt);measure();mt=setTimeout(()=>{measure();if(!document.body.classList.contains('fs'))measureTM()},350)};addEventListener('resize',again);addEventListener('orientationchange',again);document.addEventListener('fullscreenchange',again);if(window.visualViewport)visualViewport.addEventListener('resize',again)}
 
 /* ---------- text size ---------- */
 const ZOOMS=[[0.9,'A',13],[1,'A',16],[1.15,'A',19],[1.3,'A',22],[1.5,'A',26]];
