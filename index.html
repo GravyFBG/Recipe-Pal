@@ -676,6 +676,13 @@ body.ro #ef .phf{display:none}
 .rdlist{list-style:none;margin:6px 0 10px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent);display:grid;gap:6px}.rdlist b{display:inline-block;min-width:76px}.rdlist li.past{opacity:.5;text-decoration:line-through}
 .rdlate{color:var(--acc);font-weight:600;margin:0 0 10px}.rdcal{display:flex;gap:10px;align-items:flex-start;margin:4px 0 16px;cursor:pointer}.rdcal input{width:22px;height:22px;margin-top:2px;accent-color:var(--acc)}.rdcal span{display:flex;flex-direction:column}.rdcal small{color:var(--mute);font-size:13px}
 .rdnote{margin:4px 0 16px}
+.rdet{margin:18px 0 0;border:1.5px solid var(--line);border-radius:14px;padding:0 14px}
+.rdet>summary{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;list-style:none;font-weight:700;font-size:16px}
+.rdet>summary::-webkit-details-marker{display:none}
+.rdet>summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg) translateY(-3px);transition:transform .15s;opacity:.6}
+.rdet[open]>summary::after{transform:rotate(-135deg) translateY(-1px)}
+.rdet>summary small{font-weight:500;font-size:13px;color:var(--mute)}
+.rdet[open]{padding-bottom:14px}.rdet .sh2{margin-top:4px}.rdet .privn{margin-top:14px}
 .privn{display:inline-flex;align-items:center;gap:5px;margin:12px 0 0;font-size:12px;font-weight:600;color:var(--mute);opacity:.85}.privn .pvi{display:inline-flex;width:13px;height:13px}.privn .pvi svg{width:100%;height:100%}.privn.on{color:var(--acc);opacity:1}
 #ef .vish{margin:6px 0 0;font-size:12.5px}#ef .pf.collapsed .vish{display:none}
 .privrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:16px 0 0;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px}
@@ -1153,6 +1160,11 @@ html[data-scheme]:not([data-scheme="lcars"]) .card,html[data-scheme]:not([data-s
 html[data-scheme]:not([data-scheme="lcars"]) .row{background-color:color-mix(in srgb,var(--surface) 94%,transparent)!important;border-color:var(--line)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 html[data-scheme]:not([data-scheme="lcars"]) #listp{background-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html[data-scheme] .lhead:not(.sc){background:color-mix(in srgb,var(--bg) 90%,transparent)}
+/* no see-through blur on the recipe list (Gravy, 12/26/26): dozens of blurred rows scrolling over a moving background
+   overload some phone graphics chips and show up as flashing digital noise. Rows are near-solid anyway, so it looks the same. */
+html[data-scheme] .row,html[data-scheme] #listp,html[data-scheme] .lhead,html[data-scheme] .lhead:not(.sc){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-scheme]:not([data-scheme="lcars"]) .row{background-color:color-mix(in srgb,var(--surface) 97%,transparent)!important}
+#listp{contain:paint}
 html[data-scheme]:not([data-scheme="lcars"]) .mbox{background-color:var(--surface)!important}
 html[data-scheme] .back{background:color-mix(in srgb,var(--surface) 92%,transparent);border-radius:999px;padding-right:16px}
 html[data-scheme] .srtab{background-color:var(--surface)}
@@ -1789,7 +1801,7 @@ if(location.hostname==='127.0.0.1')window.__t={GD,put,grefresh,get recipes(){ret
 /* ---------- Settings › Update log + About ---------- */
 /* Newest first: [date, version, [what changed]]. Add one entry per release. */
 const CHANGELOG=[
- ['12/26/26','1.49',['On each recipe, the made log is now below the buttons at the bottom','Opening Recipe Pal no longer clears the offline copies of the other Pal apps']],
+ ['12/26/26','1.49',['Tags, Public or Private, and the Made log are now tucked into a Details drop-down at the bottom of each recipe. It remembers whether you left it open','Fixed: the recipe list could flash with broken digital noise on some themes. The list no longer uses see-through blur, which some phone graphics chips couldn’t keep up with']],
  ['12/26/26','1.48',['New: Ready by… on every recipe. Pick when you want to eat and it works back from the Prep and Cook time to show when to start each','It can add “Start prep” and “Start cooking” to Google Calendar, which reminds you even when Recipe Pal is closed. Google asks for Calendar permission the first time','While Recipe Pal is open it also rings with your timer sound at each step','Cancel removes the reminders and the Calendar events']],
  ['12/26/26','1.47',['A recipe’s photo now sits behind its name, category and the favorite and full-screen buttons, with the chef, difficulty and everything else below','Tap the photo to see all of it']],
  ['12/26/26','1.46',['Recipes can have a photo. In the editor, tap Add photo to take one or pick from your gallery. It’s shrunk on your phone first (usually 20–40 KB) and saved in the recipe book, so it syncs and shares like everything else','The photo shows as a wide strip at the top of the recipe. Tap it to see the whole photo. PDFs include it too','New setting: Photos in the recipe list (off by default) adds small thumbnails']],
@@ -2068,9 +2080,11 @@ function renderCard(passive){
       ${r.steps.length?`<section><h2 class="sh2">Steps${r.steps.length?'<span class="tip">Tap to cross off</span>':''}</h2>${r.steps.length?`<ol class="steps">${r.steps.map((s,i)=>`<li data-step="${i}" class="${S.done.has(i)?'done':''}"><span>${stepHTML(s,r)}</span></li>`).join('')}</ol>`:'<p class="hint">No steps yet.</p>'}</section>`:''}
     </div>
     ${r.notes?`<h2 style="margin-top:18px">Notes</h2><p class="notes">${esc(r.notes)}</p>`:''}
-    ${r.tags.length?`<h2 class="sh2" style="margin-top:18px">Tags</h2><div class="tags" style="margin-top:0">${r.tags.map(t=>`<button class="tag" data-tag="${esc(t)}">#${esc(t)}</button>`).join('')}</div>`:''}
-    
+    <details class="rdet" id="rdet"${DETOPEN?' open':''}><summary><span>Details</span><small>${[r.private?'Private':'Public',r.tags.length?r.tags.length+' tag'+(r.tags.length>1?'s':''):'',log.length?'made '+log.length+'×':''].filter(Boolean).join(' · ')}</small></summary>
+    ${r.tags.length?`<h2 class="sh2">Tags</h2><div class="tags" style="margin-top:0">${r.tags.map(t=>`<button class="tag" data-tag="${esc(t)}">#${esc(t)}</button>`).join('')}</div>`:''}
     ${privHTML(r)}
+    ${log.length?`<p class="hint" style="margin-top:14px">Made ${log.length} time${log.length>1?'s':''}</p><ul class="log">${log.slice(0,8).map((e,i)=>`<li>${esc(logDate(e.date))}${e.by?` · <b class="lgby">${esc(e.by)}</b>`:''}${e.note?' · '+esc(e.note):''} <button class="tag" data-unlog="${esc(e.date)}" aria-label="Remove ${esc(e.date)}">✕</button></li>`).join('')}</ul>`:'<p class="hint" style="margin-top:14px">Not made yet.</p>'}
+    </details>
     <div class="opts">
       <button class="obig" data-act="resume" id="resumeb" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Resume</button>
       <div class="mrow"><button class="obig" data-act="made"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Made today</button><button class="obig mearl" data-act="madepick" aria-expanded="false">Earlier…</button></div>
@@ -2082,7 +2096,6 @@ function renderCard(passive){
         <button class="odel" data-act="del"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg><span>Delete</span></button>
       </div>
     </div>
-    ${log.length?`<p class="hint" style="margin-top:14px">Made ${log.length} time${log.length>1?'s':''}</p><ul class="log">${log.slice(0,8).map((e,i)=>`<li>${esc(logDate(e.date))}${e.by?` · <b class="lgby">${esc(e.by)}</b>`:''}${e.note?' · '+esc(e.note):''} <button class="tag" data-unlog="${esc(e.date)}" aria-label="Remove ${esc(e.date)}">✕</button></li>`).join('')}</ul>`:''}
   </article>`;
   if(html===lastCard&&p.querySelector('.card'))return;
   const fresh=animKey!==S.sel;animKey=S.sel;lastCard=html;p.innerHTML=html;
@@ -2119,6 +2132,9 @@ const logDate=ds=>{const [y,m,d]=String(ds).split('-').map(Number);const t=new D
 const seePriv=r=>!r||!r.private||(document.body.classList.contains('ro')?false:!window.__email||(r.createdBy?String(r.createdBy).toLowerCase()===window.__email:!!window.__bookOwner));
 const canPriv=r=>!document.body.classList.contains('ro')&&(!window.__email||(r.createdBy?String(r.createdBy).toLowerCase()===window.__email:(!r.createdAt||!!window.__bookOwner)));
 const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',GLOBE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
+/* Details drop-down under the recipe: tags, public/private and the made log; stays open or closed per device (Gravy, 12/26/26) */
+let DETOPEN=false;try{DETOPEN=localStorage.getItem('recipebox.details')==='1'}catch(e){}
+document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='rdet'){DETOPEN=e.target.open;try{localStorage.setItem('recipebox.details',DETOPEN?'1':'0')}catch(err){}}},true);
 function privHTML(r){
   return `<p class="privn${r.private?' on':''}" title="${r.private?(window.__email?'Only you can see this recipe':'Private'):'Everyone this recipe book is shared with can see it'}"><span class="pvi">${r.private?LOCK:GLOBE}</span>${r.private?'Private':'Public'}</p>`;
 }
