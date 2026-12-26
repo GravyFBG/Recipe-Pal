@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="config.js?v=1.53"></script>
+<script src="config.js?v=1.54"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -689,6 +689,7 @@ body.ro #ef .phf{display:none}
 .rdlate{color:var(--acc);font-weight:600;margin:0 0 10px}.rdcal{display:flex;gap:10px;align-items:flex-start;margin:4px 0 16px;cursor:pointer}.rdcal input{width:22px;height:22px;margin-top:2px;accent-color:var(--acc)}.rdcal span{display:flex;flex-direction:column}.rdcal small{color:var(--mute);font-size:13px}
 .rdnote{margin:4px 0 16px}
 .ddv .dvt{display:block;font-size:12px;font-weight:600;color:var(--mute);margin-top:2px}
+.lkpick{margin-top:10px;border:1.5px solid var(--line);border-radius:12px;padding:10px;max-height:320px;overflow:auto}.lkq{width:100%;margin-bottom:8px}.lkgp{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.lkgl{width:100%;margin:2px 0 0;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}.lkgp [hidden]{display:none}
 .rdet{margin:16px 0 0;border:1.5px solid var(--line);border-radius:14px;padding:0 14px}
 .rdet>summary{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;list-style:none;font-weight:700;font-size:16px}
 .rdet>summary::-webkit-details-marker{display:none}
@@ -1444,7 +1445,7 @@ function warn(t){const w=$('#warn');w.textContent=t||'';w.hidden=!t;measure()}
 /* ---------- Google Drive storage: all recipes live in one JSON file in the owner's Drive ----------
    Works like Budget Crisis: Google sign-in (drive.file permission only), changes show instantly,
    wait on the phone when offline, and are written to Drive in the background. */
-const APP_VERSION='1.53';
+const APP_VERSION='1.54';
 const CFG=window.RECIPE_CONFIG||{};
 const SCOPE='https://www.googleapis.com/auth/drive.file';
 const BOOK_PREFIX='Recipe Pal - ',FILE_NAME=BOOK_PREFIX+'My recipe book.json',OLD_FILE_NAMES=['My recipe book.json','Recipes Through Time data.json','Recipe Box data.json'],APP_TAG='recipes-through-time';
@@ -1814,6 +1815,7 @@ if(location.hostname==='127.0.0.1')window.__t={GD,put,grefresh,get recipes(){ret
 /* ---------- Settings › Update log + About ---------- */
 /* Newest first: [date, version, [what changed]]. Add one entry per release. */
 const CHANGELOG=[
+ ['12/26/26','1.54',['Fixed: a sub-recipe whose main recipe is hidden by the list filter (like Rum and Coke, which goes with Steak, in the Cocktails view) no longer shows tucked under whatever recipe happens to be above it. It shows as a normal row with “for Steak” under its name','Adding a sub-recipe in Edit now opens a list you search and tap, instead of a drop-down that was easy to pick from by accident']],
  ['12/26/26','1.53',['New for cocktails and shots: Literal drink value, how many standard drinks one serving is. Cocktails start at 1.5 and shots at 1, and you can change it in Edit','The recipe shows it next to Glass and Garnish, with the total when you change Serves or Recipe size']],
  ['12/26/26','1.52',['Fixed: with App size below 100%, the recipe list now reaches the bottom of the screen again','The top bar is measured again after folding, unfolding or leaving full screen, so the recipe list lines up under it']],
  ['12/26/26','1.51',['Take photo opens a full-screen camera with a wide frame the same shape as the recipe banner. Only what’s inside the frame is kept','Choose photo lets you drag and pinch a picture to fit the frame before using it','Ready by… is gone from cocktails and shots']],
@@ -2050,7 +2052,7 @@ function renderList(){
   if(S.pick)for(const id of S.pick)if(!recipes.has(id))S.pick.delete(id);
   const allOn=S.pick&&list.length&&list.every(r=>S.pick.has(r.id));
   $('#lbody').innerHTML=(S.pick?`<div class="selbar"><button class="sbx" data-act="selcancel" aria-label="Stop selecting">✕</button><strong>${S.pick.size} selected</strong><button class="sba" data-act="selall">${allOn?'Clear all':list.length<recipes.size?'Select shown ('+list.length+')':'Select all'}</button><button class="sbd" data-act="seldel"${S.pick.size?'':' disabled'}>Delete${S.pick.size?' '+S.pick.size:''}</button></div>`:`<div class="meta"><span>${list.length} of ${recipes.size}</span><span class="mr"><button class="selb" data-act="selstart">Select</button><select id="sort" aria-label="Sort">${[['az','A to Z'],['updated','Recently edited'],['recent','Recently made'],['made','Most made']].map(([v,l])=>`<option value="${v}"${S.sort===v?' selected':''}>${l}</option>`).join('')}</select></span></div>`)
-   +(list.length?`<ul class="rows${(S.q||'').trim()?' srch':''}">${ord.slice(0,400).map(([r,dep])=>{if(!dep&&PAR.has(r.id))dep=1;
+   +(list.length?`<ul class="rows${(S.q||'').trim()?' srch':''}">${ord.slice(0,400).map(([r,dep])=>{/* only tuck a recipe in as a sub-recipe when its main recipe is right above it (Gravy, 12/26/26) */
       const pn=PAR.get(r.id),sub=[r.makers&&r.makers.length?'by '+r.makers.join(', '):'',pn?'↳ for '+pn.join(', '):''].filter(Boolean).join(' · ');const pgn=progOf(r.id);
       const lc=[pgn&&!S.pick?'ipl':'',dep?'subr':'',dep&&isKid.has(r.id)?'kid':'',dep&&DRINK(r.kind)?'sdrink':''].filter(Boolean).join(' ');return `<li${lc?` class="${lc}"`:''}${dep?` style="margin-left:${dep*22}px"`:''}>${S.pick?`<button class="row pk k-${r.kind}${S.pick.has(r.id)?' on':''}" data-lpick="${esc(r.id)}" aria-pressed="${S.pick.has(r.id)}"><i class="pkc" aria-hidden="true">${S.pick.has(r.id)?'✓':''}</i>`:`<button class="row k-${r.kind}" data-open="${esc(r.id)}" aria-current="${S.sel===r.id}">`}<span>${r.photo&&document.body.classList.contains('lthumbs')?`<img class="lth" src="${r.photo}" alt="" loading="lazy" decoding="async">`:''}<h3>${r.favorite?'★ ':''}${esc(r.title)}${r.private?`<i class="plk" title="Private" aria-label="Private">${LOCK}</i>`:''}</h3>${sub?`<p>${esc(sub)}</p>`:''}</span><span class="st"></span></button>${pgn&&!S.pick?`<button class="rst" data-act="resetprog" data-rid="${esc(r.id)}" aria-label="Reset progress on ${esc(r.title)}" title="Reset check-offs">↺</button>`:''}</li>`}).join('')}</ul>${list.length>400?`<p class="hint">Showing the first 400. Search or filter to narrow it.</p>`:''}`
    :`<div class="empty"><h2>Nothing matches</h2><p>Try fewer words, or clear the filters.</p><div class="btns"><button class="btn dk" data-act="clear">Clear search and filters</button></div></div>`);
@@ -2407,6 +2409,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-fr]'
 addEventListener('resize',()=>FR&&frLay());
 addEventListener('keydown',e=>{if(FR&&e.key==='Escape'){e.stopPropagation();frClose()}},true);
 addEventListener('hashchange',()=>frClose());
+document.addEventListener('input',e=>{const q=e.target.closest&&e.target.closest('.lkq');if(!q)return;const v=q.value.trim().toLowerCase(),pk=q.closest('.lkpick');pk.querySelectorAll('.lkgp').forEach(g=>{let n=0;g.querySelectorAll('[data-lkadd]').forEach(x=>{const h=!!v&&!x.textContent.toLowerCase().includes(v);x.hidden=h;if(!h)n++});g.hidden=!n})});
 document.addEventListener('change',e=>{if(e.target.id!=='phin'||!e.target.files||!e.target.files[0])return;const f=e.target.files[0];e.target.value='';frImg(f)});
 const MORE='<button type="button" class="more\" data-more="1" aria-label="Show all options">⋯</button>';
 /* Literal drink value: standard drinks per serving. Cocktails 1.5 and shots 1 unless set (Gravy, 12/26/26) */
@@ -2491,7 +2494,7 @@ function renderEdit(p){
       <p class="hint">Type a whole line in the add box, like “2 lb chuck roast, cubed”, and it fills amount, unit, ingredient and note for you.</p></div>
     <label class="f">Steps, one per line<textarea name="steps">${esc(r.steps.join('\n'))}</textarea></label>
     <div class="f pf"><span>Tags</span><div class="pg" id="tagpg">${[...tagSug].sort((a,b)=>a.localeCompare(b)).map(t=>`<button type="button" class="chip${r.tags.includes(t)?' on':''}" data-tagp="${esc(t)}">#${esc(t)}</button>`).join('')}<button type="button" class="chip addnm" data-addtag="1">+ Add tag</button></div><input type="hidden" name="tags" value="${esc(r.tags.join(', '))}"></div>
-    ${(()=>{const ln=(r.links||[]).filter(id=>recipes.has(id));return `<div class="f pf subf"><span>Sub-recipes <small style="font-weight:500">(a sauce, side or anything that goes with it)</small></span>${ln.length?`<div class="pg">${ln.map(id=>`<button type="button" class="chip on" data-lkdel="${esc(id)}" aria-label="Remove ${esc(recipes.get(id).title)}">${esc(recipes.get(id).title)} ✕</button>`).join('')}</div>`:''}<select id="lksel" aria-label="Add a sub-recipe"><option value="">+ Add a sub-recipe…</option>${(()=>{const ok=[...recipes.values()].filter(x=>x.id!==r.id&&!ln.includes(x.id)&&subOK(r.kind,x.kind));const ks=SUBKINDS(r.kind);return ks.map(k=>{const l=ok.filter(x=>x.kind===k).sort((a,b)=>a.title.localeCompare(b.title));return l.length?`${ks.length>1?`<optgroup label="${KLABEL[k]}">`:''}${l.map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join('')}${ks.length>1?'</optgroup>':''}`:''}).join('')})()}</select><input type="hidden" name="links" value="${esc(ln.join(','))}"></div>`})()}
+    ${(()=>{const ln=(r.links||[]).filter(id=>recipes.has(id));return `<div class="f pf subf"><span>Sub-recipes <small style="font-weight:500">(a sauce, side or anything that goes with it)</small></span>${ln.length?`<div class="pg">${ln.map(id=>`<button type="button" class="chip on" data-lkdel="${esc(id)}" aria-label="Remove ${esc(recipes.get(id).title)}">${esc(recipes.get(id).title)} ✕</button>`).join('')}</div>`:''}<button type="button" class="btn sm lkopen" data-lkopen="1" aria-expanded="false">+ Add a sub-recipe</button><div class="lkpick" hidden><input type="search" class="lkq" placeholder="Find a recipe" aria-label="Find a recipe to add"><div class="lkl">${(()=>{const ok=[...recipes.values()].filter(x=>x.id!==r.id&&!ln.includes(x.id)&&subOK(r.kind,x.kind));const ks=SUBKINDS(r.kind);return ks.map(k=>{const l=ok.filter(x=>x.kind===k).sort((a,b)=>a.title.localeCompare(b.title));return l.length?`<div class="lkgp"><p class="lkgl">${KLABEL[k]}</p>${l.map(x=>`<button type="button" class="chip" data-lkadd="${esc(x.id)}">${esc(x.title)}</button>`).join('')}</div>`:''}).join('')||'<p class="hint">No recipes can go with this one yet.</p>'})()}</div></div><input type="hidden" name="links" value="${esc(ln.join(','))}"></div>`})()}
     <label class="f">Notes<textarea name="notes" style="min-height:90px">${esc(r.notes||'')}</textarea></label>
     
     <div class="btns"><button class="btn pri" type="submit">Save</button><button class="btn" type="button" data-act="cancel">Cancel</button></div>
@@ -3059,7 +3062,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&S.pick&&!tmOpen){S.pick=null
 document.addEventListener('change',async e=>{
   const t=e.target;
   if(t.id==='sort'){S.sort=t.value;renderList()}
-  if(t.id==='lksel'&&t.value&&S.editing){const cur=readForm();cur.links=[...new Set([...(cur.links||[]),t.value])];S.editing=cur;renderCard()}
+  if(t.id==='lksel__gone'&&t.value&&S.editing){const cur=readForm();cur.links=[...new Set([...(cur.links||[]),t.value])];S.editing=cur;renderCard()}
   if(t.closest&&t.closest('#ef .pf')&&t.matches('input:not([name=servings]):not([name=tags])')&&t.closest('.pf').querySelector('.oth')){const g=t.closest('.pf'),v=!!t.value.trim();setTimeout(()=>{if(document.activeElement!==t)g.classList.toggle('collapsed',v)},350)}
   if(t.dataset.map!=null){const i=+t.dataset.map,v=t.value;if(v&&v!=='extra')IM.map.forEach((m,j)=>{if(j!==i&&m===v)IM.map[j]=IM.headers[j]?'extra':''});IM.map[i]=v;renderCard()}
   if(t.id==='dd'){IM.dedupe=t.checked;renderCard()}
@@ -3086,6 +3089,8 @@ document.addEventListener('click',async e=>{
   else if(d.mk!==undefined&&b.closest('#ef')){{const g0=b.closest('.pf'),nv=g0.querySelector('input[name="na:makers"]');if(nv)nv.value='';g0.classList.remove('isna');g0.querySelectorAll('.chip.na').forEach(c=>{c.classList.remove('on');c.setAttribute('aria-pressed','false')})}const on=!b.classList.contains('on');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);$('#ef [name=makers]').value=[...b.parentElement.querySelectorAll('.chip.on')].map(c=>c.dataset.mk).join(',');const g=b.closest('.pf');if(on)setTimeout(()=>g.classList.add('collapsed'),350);else if(!g.querySelector('.chip.on'))g.classList.remove('collapsed')}
   else if(d.open)go('r-'+d.open);
   else if(d.tag){S.f.tags=new Set([d.tag]);go('')}
+  else if(d.lkopen&&b.closest('#ef')){const pk=b.nextElementSibling,op=pk.hidden;pk.hidden=!op;b.setAttribute('aria-expanded',op);b.textContent=op?'Close':'+ Add a sub-recipe';if(op){const q=pk.querySelector('.lkq');q.value='';pk.querySelectorAll('[data-lkadd],.lkgp').forEach(x=>x.hidden=false)}}
+  else if(d.lkadd&&S.editing&&b.closest('#ef')){const cur=readForm();cur.links=[...new Set([...(cur.links||[]),d.lkadd])];S.editing=cur;renderCard();toast('Added '+(recipes.get(d.lkadd)||{}).title+' as a sub-recipe. Save to keep it')}
   else if(d.lkdel&&S.editing&&b.closest('#ef')){const cur=readForm();cur.links=(cur.links||[]).filter(x=>x!==d.lkdel);S.editing=cur;renderCard()}
   else if(d.lgper){S.lg.per=d.lgper;S.lg.off=0;renderCard()}
   else if(d.lgkind){S.lg.kind=d.lgkind;renderCard()}
