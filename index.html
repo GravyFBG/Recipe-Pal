@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="config.js?v=1.52"></script>
+<script src="config.js?v=1.53"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -688,6 +688,7 @@ body.ro #ef .phf{display:none}
 .rdlist{list-style:none;margin:6px 0 10px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent);display:grid;gap:6px}.rdlist b{display:inline-block;min-width:76px}.rdlist li.past{opacity:.5;text-decoration:line-through}
 .rdlate{color:var(--acc);font-weight:600;margin:0 0 10px}.rdcal{display:flex;gap:10px;align-items:flex-start;margin:4px 0 16px;cursor:pointer}.rdcal input{width:22px;height:22px;margin-top:2px;accent-color:var(--acc)}.rdcal span{display:flex;flex-direction:column}.rdcal small{color:var(--mute);font-size:13px}
 .rdnote{margin:4px 0 16px}
+.ddv .dvt{display:block;font-size:12px;font-weight:600;color:var(--mute);margin-top:2px}
 .rdet{margin:16px 0 0;border:1.5px solid var(--line);border-radius:14px;padding:0 14px}
 .rdet>summary{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;list-style:none;font-weight:700;font-size:16px}
 .rdet>summary::-webkit-details-marker{display:none}
@@ -1382,7 +1383,7 @@ function clean(r){
   for(const k of ['garnish','rim','grillFan','notes'])if(r[k]&&String(r[k]).trim())o[k]=String(r[k]).trim();
   {const h=heatOf(r.ovenTemp);if(h)o.ovenTemp=h}
   for(const k of ['servings','ovenTemp','prepMinutes','cookMinutes','rating']){const n=Number(r[k]);if(r[k]!==''&&r[k]!=null&&isFinite(n)&&n>0)o[k]=n}
-  if(DRINK(o.kind))delete o.prepMinutes;
+  if(DRINK(o.kind)){delete o.prepMinutes;const n=Number(r.drinkValue);o.drinkValue=r.drinkValue!==''&&r.drinkValue!=null&&isFinite(n)&&n>=0?Math.round(n*100)/100:(o.kind==='shot'?1:1.5)}
   if(o.kind==='cocktail'&&!o.servings&&!na.has('servings'))o.servings=1;
   if(typeof o.ovenTemp==='number'){if(r.tempUnit==='C')o.ovenTemp=Math.round((o.ovenTemp*9/5+32)/5)*5;o.tempUnit='F'}
   o.sections=cleanSections(Array.isArray(r.sections)&&r.sections.length?r.sections:linesToSections(r.ingredients||[]));
@@ -1443,7 +1444,7 @@ function warn(t){const w=$('#warn');w.textContent=t||'';w.hidden=!t;measure()}
 /* ---------- Google Drive storage: all recipes live in one JSON file in the owner's Drive ----------
    Works like Budget Crisis: Google sign-in (drive.file permission only), changes show instantly,
    wait on the phone when offline, and are written to Drive in the background. */
-const APP_VERSION='1.52';
+const APP_VERSION='1.53';
 const CFG=window.RECIPE_CONFIG||{};
 const SCOPE='https://www.googleapis.com/auth/drive.file';
 const BOOK_PREFIX='Recipe Pal - ',FILE_NAME=BOOK_PREFIX+'My recipe book.json',OLD_FILE_NAMES=['My recipe book.json','Recipes Through Time data.json','Recipe Box data.json'],APP_TAG='recipes-through-time';
@@ -1813,6 +1814,7 @@ if(location.hostname==='127.0.0.1')window.__t={GD,put,grefresh,get recipes(){ret
 /* ---------- Settings › Update log + About ---------- */
 /* Newest first: [date, version, [what changed]]. Add one entry per release. */
 const CHANGELOG=[
+ ['12/26/26','1.53',['New for cocktails and shots: Literal drink value, how many standard drinks one serving is. Cocktails start at 1.5 and shots at 1, and you can change it in Edit','The recipe shows it next to Glass and Garnish, with the total when you change Serves or Recipe size']],
  ['12/26/26','1.52',['Fixed: with App size below 100%, the recipe list now reaches the bottom of the screen again','The top bar is measured again after folding, unfolding or leaving full screen, so the recipe list lines up under it']],
  ['12/26/26','1.51',['Take photo opens a full-screen camera with a wide frame the same shape as the recipe banner. Only what’s inside the frame is kept','Choose photo lets you drag and pinch a picture to fit the frame before using it','Ready by… is gone from cocktails and shots']],
  ['12/26/26','1.50',['The Details drop-down now sits below the recipe buttons']],
@@ -2074,6 +2076,7 @@ function renderCard(passive){
     r.grillFan?tdial('Grill fan',r.grillFan):'',
     r.prepMinutes&&!DRINK(r.kind)?`<div class="dial"><small>Prep</small><strong>${mins(r.prepMinutes)}</strong></div>`:'',
     r.cookMinutes?`<button class="dial dialb" data-tmadd="${r.cookMinutes*60000}" data-tml="${esc(r.title+' · cook')}" aria-label="Start a ${esc(mins(r.cookMinutes))} cook timer"><small>Cook <span class="dgo">⏱ start</span></small><strong>${mins(r.cookMinutes)}</strong></button>`:'',
+    DRINK(r.kind)?(()=>{const dv=dvOf(r),tot=Math.round(dv*(base?target:k)*100)/100;return `<div class="dial ddv"><small>Drink value</small><strong>${dv}</strong>${tot!==dv?`<span class="dvt">${tot} total</span>`:''}</div>`})():'',
     r.glass?tdial('Glass',r.glass):'',
     r.garnish?tdial('Garnish',r.garnish):'',
     r.rim&&r.kind==='cocktail'?tdial('Rim',r.rim):''].join('');
@@ -2406,6 +2409,8 @@ addEventListener('keydown',e=>{if(FR&&e.key==='Escape'){e.stopPropagation();frCl
 addEventListener('hashchange',()=>frClose());
 document.addEventListener('change',e=>{if(e.target.id!=='phin'||!e.target.files||!e.target.files[0])return;const f=e.target.files[0];e.target.value='';frImg(f)});
 const MORE='<button type="button" class="more\" data-more="1" aria-label="Show all options">⋯</button>';
+/* Literal drink value: standard drinks per serving. Cocktails 1.5 and shots 1 unless set (Gravy, 12/26/26) */
+function dvOf(r){if(!r||!DRINK(r.kind))return 0;const n=Number(r.drinkValue);return r.drinkValue!==''&&r.drinkValue!=null&&isFinite(n)&&n>=0?n:(r.kind==='shot'?1:1.5)}
 function pick(r,k,label,list,o={}){
   const isNA=(r.na||[]).includes(k)||NONE.test(String(r[k]??'').trim()),cur=isNA?'':String(r[k]??''),lc=cur.toLowerCase();
   const vals=list.map(v=>Array.isArray(v)?v:[String(v),String(v)]);
@@ -2471,6 +2476,7 @@ function renderEdit(p){
     ${isS?'':pick(r,'category',isC?'Style':'Course',isC?PRE.category[K].filter(x=>x!=='Shot'):PRE.category[KC])}
     ${isS?'':isC?pick(r,'glass','Glass',PRE.glass)+pick(r,'garnish','Garnish',PRE.garnish)+pick(r,'rim','Rim',PRE.rim,{used:false}):pick(r,'cuisine','Cuisine',PRE.cuisine)}
     ${pick(r,'method','Method',PRE.method[K])}
+    ${isC?pick({...r,drinkValue:String(dvOf(r))},'drinkValue','Literal drink value <small class="dauto">how many standard drinks one serving is</small>',['0.5','1','1.5','2','2.5','3'].map(v=>[v,v]),{used:false,keep:true,type:'number',x:'min="0" step="0.25" inputmode="decimal"',ph:'e.g. 1.5'}):''}
     ${isS?'':(()=>{const sn=(r.na||[]).includes('servings');return `<div class="f pf${r.servings||sn?' collapsed':''}${sn?' isna':''}" data-k="servings"><span>Servings</span><div class="pg" data-g="servings"><span class="stp"><button type="button" data-sv="-1" aria-label="Fewer">−</button><input name="servings" type="number" min="0" step="any" inputmode="decimal" value="${esc(r.servings??'')}" style="width:76px;text-align:center"><button type="button" data-sv="1" aria-label="More">+</button></span>${SERV.map(n=>`<button type="button" class="chip${Number(r.servings)===n?' on':''}" data-pick="servings" data-v="${n}">${n}</button>`).join('')}${naChip('servings',sn)}${MORE}</div></div>`})()}
     ${isC?'':`${(()=>{const on=(r.na||[]).includes('ovenTemp');return `<div class="f pf${r.ovenTemp||on?' collapsed':''}${on?' isna':''}"><span>Temperature<input type="hidden" name="tempUnit" value="F"></span>${pick(r,'ovenTemp','',OVEN.F.map(n=>[String(n),n+'°']).concat(HEATS.map(h=>[h,h])),{used:false,type:'text',x:'inputmode="text"',ph:'Exact temperature or setting'}).replace(/^<div class="f pf[^"]*"><span><\/span>/,'').replace(/<\/div>$/,'')}</div>`})()}
     ${pick(r,'grillFan','Grill fan speed',PRE.grillFan,{ph:'e.g. 3 of 10'})}`}
@@ -2501,7 +2507,7 @@ function readForm(){
 }
 
 /* ---------- import ---------- */
-const SYN={title:['name','title','recipe','recipe name','dish','drink','cocktail','drink name','dish name','item','food','food name','recipes','drinks','cocktails'],kind:['type','kind','food/drink','food or drink','recipe type'],category:['category','course','meal','style','dish type','drink type'],cuisine:['cuisine','origin','region','country'],glass:['glass','glassware'],garnish:['garnish'],rim:['rim','glass rim'],method:['method','cook method','cooking method','technique','how cooked'],servings:['servings','serves','serving','yield','portions','people','makes'],ovenTemp:['oven','oven temp','oven temperature','temp','temperature','heat'],grillFan:['fan','fan speed','grill fan','blower','fan setting'],prepMinutes:['prep','prep time','prep minutes'],cookMinutes:['cook time','cook minutes','time','total time','cooking time'],ingredients:['ingredients','ingredient','ingredient list','what you need'],ingSection:['section','ingredient section','group','component','part of'],ingAmount:['amount','qty','quantity','measure','how much'],ingUnit:['unit','units','measurement'],steps:['steps','instructions','directions','preparation','recipe steps','how to'],tags:['tags','tag','labels','keywords'],notes:['notes','note','comments','tips'],rating:['rating','stars','score'],difficulty:['difficulty','level','skill level','skill'],lastMade:['date','date made','last made','made on','cooked on'],status:['status','state','recipe status'],makers:['author','authors','made by','who made','cook','chef','by','who']};
+const SYN={title:['name','title','recipe','recipe name','dish','drink','cocktail','drink name','dish name','item','food','food name','recipes','drinks','cocktails'],kind:['type','kind','food/drink','food or drink','recipe type'],category:['category','course','meal','style','dish type','drink type'],cuisine:['cuisine','origin','region','country'],glass:['glass','glassware'],drinkValue:['drink value','literal drink value','standard drinks'],garnish:['garnish'],rim:['rim','glass rim'],method:['method','cook method','cooking method','technique','how cooked'],servings:['servings','serves','serving','yield','portions','people','makes'],ovenTemp:['oven','oven temp','oven temperature','temp','temperature','heat'],grillFan:['fan','fan speed','grill fan','blower','fan setting'],prepMinutes:['prep','prep time','prep minutes'],cookMinutes:['cook time','cook minutes','time','total time','cooking time'],ingredients:['ingredients','ingredient','ingredient list','what you need'],ingSection:['section','ingredient section','group','component','part of'],ingAmount:['amount','qty','quantity','measure','how much'],ingUnit:['unit','units','measurement'],steps:['steps','instructions','directions','preparation','recipe steps','how to'],tags:['tags','tag','labels','keywords'],notes:['notes','note','comments','tips'],rating:['rating','stars','score'],difficulty:['difficulty','level','skill level','skill'],lastMade:['date','date made','last made','made on','cooked on'],status:['status','state','recipe status'],makers:['author','authors','made by','who made','cook','chef','by','who']};
 const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9/ ]/g,' ').replace(/\s+/g,' ').trim();
 function guessMap(headers){const used=new Set();return headers.map(h=>{const n=norm(h);for(const [k,list] of Object.entries(SYN)){if(!used.has(k)&&list.includes(n)){used.add(k);return k}}for(const [k,list] of Object.entries(SYN)){if(!used.has(k)&&list.some(w=>w.length>3&&n.includes(w))){used.add(k);return k}}return n&&!DROPX.test(n)?'extra':''})}
 const splitList=v=>{v=String(v||'').trim();if(!v)return[];if(/\n/.test(v))return v.split(/\r?\n/);if(v.includes(';'))return v.split(';');if((v.match(/,/g)||[]).length>=3&&!/\d\s*,\s*\d/.test(v))return v.split(',');return[v]};
@@ -2604,7 +2610,7 @@ async function runImport(){
 
 /* ---------- backup ---------- */
 const downloads=true,sample=null; /* no Claude here: downloads go through the browser; the paste-a-recipe AI helper is hidden */
-function csvOut(){const cols=['title','kind','category','cuisine','glass','garnish','rim','method','servings','ovenTemp','tempUnit','grillFan','prepMinutes','cookMinutes','ingredients','steps','tags','notes','difficulty','favorite','status','makers','timesMade'];
+function csvOut(){const cols=['title','kind','category','cuisine','glass','garnish','rim','drinkValue','method','servings','ovenTemp','tempUnit','grillFan','prepMinutes','cookMinutes','ingredients','steps','tags','notes','difficulty','favorite','status','makers','timesMade'];
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   return [cols.join(',')].concat([...recipes.values()].map(r=>cols.map(c=>q(c==='ingredients'?flatWithHeaders(r).join('\n'):c==='steps'?(r[c]||[]).join('\n'):c==='tags'?(r.tags||[]).join(', '):c==='timesMade'?(r.cookLog||[]).length:r[c])).join(','))).join('\n')}
 function thSw(t){const k=t?t[13]:['#C8381F','#3F7A1F','#C8381F','#3F7A1F'];const c=t?[t[3],t[4],t[8]]:['#F4F2EE','#FFFFFF','#C8381F'];return `<span class="thp" style="background:${c[0]}"><i style="background:${c[1]}"><b style="background:${c[2]}"></b><u style="background:${k[0]};--o:${k[1]};--w:${k[2]};--z:${k[3]}"></u></i></span>`}

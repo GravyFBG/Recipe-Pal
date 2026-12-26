@@ -1,7 +1,7 @@
 // Makes Recipe Pal installable and lets it open with no signal.
 // The app itself: network first (so updates show up right away), saved copy when offline.
 // Fonts (Google Fonts), the CSV reader and the PDF maker (cdnjs): saved the first time they load, then used from the saved copy.
-const CACHE = 'recipe-box-v1.52';
+const CACHE = 'recipe-box-v1.53';
 const FONTS = 'recipe-box-fonts';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
