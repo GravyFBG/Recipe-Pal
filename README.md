@@ -46,3 +46,12 @@ Upload the changed files to the repo. Each release bumps the `?v=` number on `co
 - **"Chrome blocked the sign-in window":** tap the button again; sign-in has to start from a tap.
 - **"Access blocked" / "redirect_uri_mismatch":** the Authorized JavaScript origin in Google Cloud doesn't match `https://gravyfbg.github.io` exactly (no slash at the end, and no `/Recipe-Pal/`).
 - **"Sign in to sync" after an hour:** Google sign-ins last an hour. Tapping Continue with Google (or saving a change) renews it.
+
+## Google Calendar (for Ready by… reminders)
+
+Ready by… can add "Start prep" and "Start cooking" events to the user's Google Calendar. This needs two one-time changes in the same Google Cloud project:
+
+1. **APIs & Services → Library → Google Calendar API → Enable.**
+2. **Google Auth Platform → Data access (or OAuth consent screen → Scopes) → Add scope** `https://www.googleapis.com/auth/calendar.events`.
+
+People are asked for Calendar permission the first time they use it. It only creates and removes the events Recipe Pal makes. Without these steps, Ready by… still works with in-app reminders.

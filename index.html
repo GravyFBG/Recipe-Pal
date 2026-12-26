@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="config.js?v=1.47"></script>
+<script src="config.js?v=1.48"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -667,6 +667,15 @@ html body:not(.noflag) .card .phero .tline h1.flagt{-webkit-text-stroke:2.5px rg
 .rows .lth{float:right;width:44px;height:44px;object-fit:cover;border-radius:10px;margin:0 0 0 10px}
 body.ro #ef .phf{display:none}
 .plk{display:inline-flex;width:.8em;height:.8em;margin-left:6px;vertical-align:-.05em;opacity:.6}.plk svg{width:100%;height:100%}
+.readyb{display:inline-flex;align-items:center;gap:8px;margin:12px 0 0}.readyb svg,.planbar>svg{width:18px;height:18px;flex:none}
+.planbar{display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:10px 14px;border:1.5px solid var(--acc);border-radius:14px;color:var(--ink)}
+.planbar>svg{color:var(--acc)}.planbar span{flex:1;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}.planbar span b{flex:1 1 100%;font-size:15px}.planbar small{color:var(--mute);font-size:13px}.planbar small.pdone{text-decoration:line-through;opacity:.6}
+.rdask .rdrow{display:flex;align-items:center;gap:12px;margin:0 0 12px}.rdask .rdrow>span,.rdask .rdm label span{font-weight:700;min-width:64px}
+.rdask input[type=time],.rdask input[type=number]{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:17px;padding:0 10px}
+.rdask input[type=number]{width:84px}.rdask .rdm{flex-wrap:wrap;gap:10px 18px}.rdask .rdm label{display:flex;align-items:center;gap:8px}
+.rdlist{list-style:none;margin:6px 0 10px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent);display:grid;gap:6px}.rdlist b{display:inline-block;min-width:76px}.rdlist li.past{opacity:.5;text-decoration:line-through}
+.rdlate{color:var(--acc);font-weight:600;margin:0 0 10px}.rdcal{display:flex;gap:10px;align-items:flex-start;margin:4px 0 16px;cursor:pointer}.rdcal input{width:22px;height:22px;margin-top:2px;accent-color:var(--acc)}.rdcal span{display:flex;flex-direction:column}.rdcal small{color:var(--mute);font-size:13px}
+.rdnote{margin:4px 0 16px}
 .privn{display:inline-flex;align-items:center;gap:5px;margin:12px 0 0;font-size:12px;font-weight:600;color:var(--mute);opacity:.85}.privn .pvi{display:inline-flex;width:13px;height:13px}.privn .pvi svg{width:100%;height:100%}.privn.on{color:var(--acc);opacity:1}
 #ef .vish{margin:6px 0 0;font-size:12.5px}#ef .pf.collapsed .vish{display:none}
 .privrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:16px 0 0;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px}
@@ -1410,7 +1419,7 @@ function warn(t){const w=$('#warn');w.textContent=t||'';w.hidden=!t;measure()}
 /* ---------- Google Drive storage: all recipes live in one JSON file in the owner's Drive ----------
    Works like Budget Crisis: Google sign-in (drive.file permission only), changes show instantly,
    wait on the phone when offline, and are written to Drive in the background. */
-const APP_VERSION='1.47';
+const APP_VERSION='1.48';
 const CFG=window.RECIPE_CONFIG||{};
 const SCOPE='https://www.googleapis.com/auth/drive.file';
 const BOOK_PREFIX='Recipe Pal - ',FILE_NAME=BOOK_PREFIX+'My recipe book.json',OLD_FILE_NAMES=['My recipe book.json','Recipes Through Time data.json','Recipe Box data.json'],APP_TAG='recipes-through-time';
@@ -1440,6 +1449,36 @@ function getToken(interactive){
 }
 const tapActive=()=>!!(navigator.userActivation&&navigator.userActivation.isActive);
 
+/* Google Calendar for Ready by… reminders (Gravy, 12/26/26). A separate permission, asked the first time it's used, only for events the app makes. */
+const CAL_SCOPE='https://www.googleapis.com/auth/calendar.events';let calClient=null,calWait=[];
+function calToken(){
+  const t=gs.get('rb_caltok');if(t&&t.exp>Date.now()+60000)return Promise.resolve(t.access);
+  if(!window.google||!google.accounts||!google.accounts.oauth2)return Promise.reject(new Error('Google sign-in isn’t loaded. Check your connection.'));
+  return new Promise((res,rej)=>{calWait.push({res,rej});if(calWait.length>1)return;
+    const done=f=>{const w=calWait;calWait=[];w.forEach(f)};
+    if(!calClient)calClient=google.accounts.oauth2.initTokenClient({client_id:CFG.googleClientId,scope:CAL_SCOPE,include_granted_scopes:true,
+      callback:r=>{if(r.error)return done(x=>x.rej(new Error(r.error==='access_denied'?'Google Calendar permission wasn’t given.':(r.error_description||r.error))));gs.set('rb_caltok',{access:r.access_token,exp:Date.now()+(Number(r.expires_in)||3600)*1000});done(x=>x.res(r.access_token))},
+      error_callback:e=>done(x=>x.rej(new Error(e&&e.type==='popup_closed'?'The Google Calendar window was closed before it finished.':e&&e.type==='popup_failed_to_open'?'Chrome blocked the Google window. Tap again.':'Google Calendar permission failed.')))});
+    calClient.requestAccessToken(GD.email?{prompt:'',login_hint:GD.email}:{prompt:''});
+  });
+}
+async function calFetch(url,opts={}){
+  const tok=await calToken();let res;
+  try{res=await fetch(url,{...opts,headers:{...(opts.headers||{}),Authorization:'Bearer '+tok,'Content-Type':'application/json'}})}catch(e){throw new Error('No connection. Calendar needs the internet.')}
+  if(res.status===401){gs.del('rb_caltok');throw new Error('Your Google Calendar permission ran out. Tap again.')}
+  if(res.status===403){let m='';try{m=(await res.json()).error.message||''}catch(e){}throw new Error(/has not been used|disabled/i.test(m)?'Google Calendar isn’t turned on for this app yet (Google Cloud setup).':'Google Calendar said no: '+m)}
+  if(!res.ok&&res.status!==410&&res.status!==404){let m=String(res.status);try{m=(await res.json()).error.message||m}catch(e){}throw new Error('Google Calendar: '+m)}
+  return res;
+}
+window.calAdd=async plan=>{
+  const tz=Intl.DateTimeFormat().resolvedOptions().timeZone,ids=[];
+  for(const ev of plan.events){
+    const res=await calFetch('https://www.googleapis.com/calendar/v3/calendars/primary/events',{method:'POST',body:JSON.stringify({summary:ev.title,description:`From Recipe Pal: ${plan.title}, ready at ${new Date(plan.ready).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}.`,start:{dateTime:ev.start,timeZone:tz},end:{dateTime:ev.end,timeZone:tz},reminders:{useDefault:false,overrides:[{method:'popup',minutes:0}]},source:{title:'Recipe Pal',url:location.origin+location.pathname}})});
+    ids.push((await res.json()).id);
+  }
+  return ids;
+};
+window.calDel=async ids=>{for(const id of ids)await calFetch('https://www.googleapis.com/calendar/v3/calendars/primary/events/'+encodeURIComponent(id),{method:'DELETE'})};
 /* Drive calls */
 async function gfetch(url,opts={}){
   const token=await getToken(false);let res;
@@ -1750,6 +1789,7 @@ if(location.hostname==='127.0.0.1')window.__t={GD,put,grefresh,get recipes(){ret
 /* ---------- Settings › Update log + About ---------- */
 /* Newest first: [date, version, [what changed]]. Add one entry per release. */
 const CHANGELOG=[
+ ['12/26/26','1.48',['New: Ready by… on every recipe. Pick when you want to eat and it works back from the Prep and Cook time to show when to start each','It can add “Start prep” and “Start cooking” to Google Calendar, which reminds you even when Recipe Pal is closed. Google asks for Calendar permission the first time','While Recipe Pal is open it also rings with your timer sound at each step','Cancel removes the reminders and the Calendar events']],
  ['12/26/26','1.47',['A recipe’s photo now sits behind its name, category and the favorite and full-screen buttons, with the chef, difficulty and everything else below','Tap the photo to see all of it']],
  ['12/26/26','1.46',['Recipes can have a photo. In the editor, tap Add photo to take one or pick from your gallery. It’s shrunk on your phone first (usually 20–40 KB) and saved in the recipe book, so it syncs and shares like everything else','The photo shows as a wide strip at the top of the recipe. Tap it to see the whole photo. PDFs include it too','New setting: Photos in the recipe list (off by default) adds small thumbnails']],
  ['12/25/26','1.45',['New setting: Show drinks and shots as sub-recipes. Turned off, cocktails and shots paired with cooking or baking recipes are hidden from the list and from “Goes with”','Recipes can be made smaller: tap − on Recipe size to go to ½× and ¼×. Amounts and servings follow','Serves and Recipe size show as fractions on every kind of recipe, like ½×']],
@@ -2018,6 +2058,7 @@ function renderCard(passive){
     ${(r.makers&&r.makers.length)||effDiff(r)?`<div class="mkrow">${r.makers&&r.makers.length?`<p class="mkby">Chef: <b>${r.makers.map(esc).join(', ')}</b></p>`:''}${hatsHTML(effDiff(r),diffOf(r)?'':'auto')}</div>`:''}${r.status?`<p class="stline">${stPill(r)}</p>`:''}
     ${(()=>{const subs=(r.links||[]).map(id=>recipes.get(id)).filter(Boolean).sort((a,b)=>a.title.localeCompare(b.title)),par=[...recipes.values()].filter(x=>(x.links||[]).includes(r.id)).sort((a,b)=>a.title.localeCompare(b.title));if(!subs.length&&!par.length)return'';const g=(t,l)=>l.length?`<div class="lkg"><small>${t}</small>${l.map(x=>`<button class="lkc k-${x.kind}" data-open="${esc(x.id)}">${esc(x.title)} ›</button>`).join('')}</div>`:'';const gw=g('Goes with',document.body.classList.contains('nodrinksub')&&!DRINK(r.kind)?subs.filter(x=>!DRINK(x.kind)):subs),po=g('Part of',par);return gw||po?`<div class="links">${gw}${po}</div>`:''})()}
     ${dials?`<div class="dials">${dials}</div>`:''}
+    ${planBar(r)}
     ${k!==1?`<p class="hint mhint">Amounts are <b>×${fq(k)}</b>${base?` (serves ${fq(target)} instead of ${base})`:''}. Check steps and anything without a number.</p>`:''}
     <div class="cols">
       ${hasIng?`<section><h2 class="sh2">Ingredients<span class="tip">Tap to cross off</span></h2>${(()=>{const secs=sectionsOf(r);let gi=0;const sq=q=>{if(!q)return'';const x=scaleLine(q,k);return (x.q+(x.rest.trim()?' '+x.rest.trim():'')).trim()||q};
@@ -2591,6 +2632,90 @@ async function exportPdf(r,btn){
 }
 
 
+/* ---------- Ready by… planner (Gravy, 12/26/26) ----------
+   Pick when you want to eat; the app works back from Prep and Cook time and reminds you when to start each.
+   Reminders ring in the app while it's open, and (GitHub version) can also go into Google Calendar, which notifies you even when the app is closed. */
+let PLANS=[];try{PLANS=JSON.parse(localStorage.getItem('recipebox.plans')||'[]')||[]}catch(e){PLANS=[]}
+const savePlans=()=>{try{localStorage.setItem('recipebox.plans',JSON.stringify(PLANS))}catch(e){}};
+const hm=d=>new Date(d).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+const planFor=rid=>PLANS.find(p=>p.rid===rid&&new Date(p.ready)>Date.now()-10*60000);
+function planSteps(readyAt,prep,cook,title){
+  const R=readyAt.getTime(),st=[];
+  if(prep>0)st.push({at:new Date(R-(prep+cook)*60000).toISOString(),label:'Start prep',min:prep});
+  if(cook>0)st.push({at:new Date(R-cook*60000).toISOString(),label:'Start cooking',min:cook});
+  st.push({at:new Date(R).toISOString(),label:'Ready',min:0});
+  return st;
+}
+function planBar(r){
+  const p=planFor(r.id);
+  if(!p)return `<button class="btn sm readyb" data-act="ready" aria-label="Plan when to start so it's ready at a set time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M5 3 2 6M19 3l3 3"/></svg>Ready by…</button>`;
+  return `<div class="planbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M5 3 2 6M19 3l3 3"/></svg><span><b>Ready at ${hm(p.ready)}</b>${p.steps.filter(s=>s.label!=='Ready').map(s=>`<small class="${s.done?'pdone':''}">${s.label} ${hm(s.at)}</small>`).join('')}${p.cal&&p.cal.length?'<small>In Google Calendar</small>':''}</span><button class="btn sm ghost" data-act="plancancel">Cancel</button></div>`;
+}
+function readyDialog(r){
+  const prep=Math.max(0,Math.round(+r.prepMinutes||0)),cook=Math.max(0,Math.round(+r.cookMinutes||0)),tot=prep+cook;
+  const d=new Date(Date.now()+(tot+10)*60000);d.setMinutes(Math.ceil(d.getMinutes()/15)*15,0,0);
+  const v=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  const cal=typeof window.calAdd==='function';
+  modal(`<div class="rdask"><h2>Ready by…</h2><p class="hint" style="margin:0 0 14px">${esc(r.title)}</p>
+   <label class="rdrow"><span>Ready at</span><input type="time" id="rdt" value="${v}"></label>
+   <div class="rdrow rdm"><label><span>Prep</span><input type="number" id="rdp" min="0" max="1440" inputmode="numeric" value="${prep||''}" placeholder="0"> min</label><label><span>Cook</span><input type="number" id="rdc" min="0" max="2880" inputmode="numeric" value="${cook||''}" placeholder="0"> min</label></div>
+   ${tot?'':'<p class="hint rdnone">This recipe has no Prep or Cook time. Fill in how long it takes.</p>'}
+   <div id="rdsched" aria-live="polite"></div>
+   ${cal?`<label class="rdcal"><input type="checkbox" id="rdcal" checked> <span>Also add to Google Calendar<small>Calendar reminds you even when Recipe Pal is closed</small></span></label>`:`<p class="hint rdnote">Reminders ring while Recipe Pal is open.</p>`}
+   <div class="pdfb"><button class="btn pri" data-act="readygo">Set reminders</button><button class="btn" data-act="close">Cancel</button></div></div>`);
+  readyPreview();
+}
+function readyRead(){
+  const t=$('#rdt'),p=$('#rdp'),c=$('#rdc');if(!t)return null;
+  const [h,m]=String(t.value||'').split(':').map(Number);if(isNaN(h))return null;
+  const prep=Math.max(0,Math.round(+p.value||0)),cook=Math.max(0,Math.round(+c.value||0));
+  const now=new Date(),at=new Date();at.setHours(h,m,0,0);if(at<now-60000)at.setDate(at.getDate()+1);
+  return {at,prep,cook};
+}
+function readyPreview(){
+  const box=$('#rdsched'),x=readyRead();if(!box)return;
+  if(!x||!(x.prep+x.cook)){box.innerHTML='<p class="hint">Add a Prep or Cook time to see when to start.</p>';return}
+  const st=planSteps(x.at,x.prep,x.cook),first=new Date(st[0].at),late=first<Date.now()-30000;
+  const tmr=x.at.toDateString()!==new Date().toDateString();
+  box.innerHTML=`<ol class="rdlist">${st.map(s=>`<li class="${new Date(s.at)<Date.now()-30000?'past':''}"><b>${hm(s.at)}</b> ${s.label}${s.min?` <small>(${s.min} min)</small>`:''}</li>`).join('')}</ol>${tmr?'<p class="hint">That’s tomorrow.</p>':''}${late?`<p class="rdlate">Too late to start on time. Starting now, it would be ready at <b>${hm(Date.now()+(x.prep+x.cook)*60000)}</b>.</p>`:''}`;
+}
+document.addEventListener('input',e=>{if(e.target&&['rdt','rdp','rdc'].includes(e.target.id))readyPreview()});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='rdt')readyPreview()});
+async function readyGo(r,btn){
+  const x=readyRead();if(!x||!(x.prep+x.cook)){toast('Add a Prep or Cook time first');return}
+  unlockAudio();
+  const steps=planSteps(x.at,x.prep,x.cook),now=Date.now();
+  steps.forEach(s=>{if(new Date(s.at)<now-30000)s.done=true});
+  const p={id:'p'+now.toString(36),rid:r.id,title:r.title,ready:x.at.toISOString(),steps,cal:[]};
+  const wantCal=$('#rdcal')&&$('#rdcal').checked&&typeof window.calAdd==='function';
+  if(wantCal){btn.disabled=true;btn.textContent='Adding to Calendar…';
+    try{p.cal=await window.calAdd({title:r.title,ready:p.ready,events:steps.filter(s=>s.min&&!s.done).map(s=>({title:`${s.label} · ${r.title}`,start:s.at,end:new Date(new Date(s.at).getTime()+s.min*60000).toISOString()}))})}
+    catch(e){btn.disabled=false;btn.textContent='Set reminders';toast(e.message||'Couldn’t add to Google Calendar');return}}
+  PLANS=PLANS.filter(q=>q.rid!==r.id);PLANS.push(p);savePlans();closeModal();renderCard();
+  toast(`Reminders set · ready at ${hm(p.ready)}${p.cal.length?' · in Google Calendar too':''}`);planTick();
+}
+async function planCancel(r){
+  const p=planFor(r.id);if(!p)return;
+  if(p.cal&&p.cal.length&&typeof window.calDel==='function'){try{await window.calDel(p.cal)}catch(e){toast('Reminders stopped, but the Calendar events couldn’t be removed: '+(e.message||''))}}
+  PLANS=PLANS.filter(q=>q!==p);savePlans();renderCard();toast('Reminders cancelled');
+}
+/* ringing: repeats the timer sound until “Got it” */
+let PRING=null;
+function planRing(p,s){
+  if(PRING)clearInterval(PRING.t);
+  const go=()=>beep(SND);go();PRING={t:setInterval(go,1700),until:Date.now()+90000};
+  setTimeout(()=>{if(PRING&&Date.now()>=PRING.until){clearInterval(PRING.t);PRING=null}},90500);
+  try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
+  modal(`<div class="pdfask plring"><h2>${s.label==='Ready'?'It should be ready':s.label+' now'}</h2><p class="hint" style="margin:0 0 16px"><b>${esc(p.title)}</b>${s.label==='Ready'?'':` · ready at ${hm(p.ready)}`}</p><div class="pdfb"><button class="btn pri" data-act="plangot">Got it</button>${s.label!=='Ready'?`<button class="btn" data-act="planopen" data-rid="${esc(p.rid)}">Open recipe</button>`:''}</div></div>`);
+}
+function planTick(){
+  const now=Date.now();let changed=false;
+  for(const p of PLANS)for(const s of p.steps){if(s.done)continue;const t=new Date(s.at).getTime();if(t<=now){s.done=true;changed=true;if(now-t<5*60000)planRing(p,s)}}
+  const keep=PLANS.filter(p=>new Date(p.ready).getTime()>now-10*60000);if(keep.length!==PLANS.length){PLANS=keep;changed=true}
+  if(changed){savePlans();if(S.view==='card'&&S.sel)renderCard()}
+}
+setInterval(planTick,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)planTick()});setTimeout(planTick,1500);
+
 function backupPanel(){modal(bpHTML());if(G.fileId)loadPeople()}
 function dl(name,data){const u=URL.createObjectURL(new Blob([data],{type:name.endsWith('.csv')?'text/csv':'application/json'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 
@@ -2956,6 +3081,11 @@ document.addEventListener('click',async e=>{
     case 'phdel':{const f=$('#ef');if(!f)break;f.querySelector('[name=photo]').value='';const row=b.closest('.phrow');row.querySelector('.phprev')?.remove();row.querySelector('.phadd').firstChild.textContent='Add photo';row.querySelector('.phinfo').textContent='Photo removed. Save to keep the change.';b.remove();break}
     case 'favtop':{FAVTOP=!FAVTOP;try{localStorage.setItem('recipebox.favtop',FAVTOP?'1':'0')}catch(err){}b.setAttribute('aria-checked',FAVTOP);renderList();break}
     case 'priv':{if(!canPriv(r))break;const c=structuredClone(r);c.private=!r.private;if(!c.private)delete c.private;if(!c.createdBy&&window.__email)c.createdBy=window.__email;c.updatedAt=new Date().toISOString();await L(c.private?'make private':'make public',put)(c);toast(c.private?'Private: only you can see it':'Public: everyone with this book can see it');break}
+    case 'ready':if(r)readyDialog(r);break;
+    case 'readygo':if(r)readyGo(r,b);break;
+    case 'plancancel':if(r)planCancel(r);break;
+    case 'plangot':if(PRING){clearInterval(PRING.t);PRING=null}closeModal();break;
+    case 'planopen':if(PRING){clearInterval(PRING.t);PRING=null}closeModal();go('r-'+b.dataset.rid);break;
     case 'tsound':unlockAudio();setTimeout(()=>beep(SND),40);break;
     case 'flagc':{const off=document.body.classList.toggle('noflag');try{localStorage.setItem('recipebox.flag',off?'0':'1')}catch(err){}b.setAttribute('aria-checked',!off);break}
     case 'drinksub':{const off=document.body.classList.toggle('nodrinksub');try{localStorage.setItem('recipebox.drinksub',off?'0':'1')}catch(err){}b.setAttribute('aria-checked',!off);renderList();if(S.view==='card')renderCard();break}
