@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="config.js?v=1.50"></script>
+<script src="config.js?v=1.51"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -662,8 +662,20 @@ html body:not(.noflag) .card .phero .tline h1.flagt{-webkit-text-stroke:2.5px rg
 .phero .tact{background:rgba(255,255,255,.82)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-color:rgba(255,255,255,.6)!important}
 .phero .tact button{color:#222!important}
 .phbig img{display:block;max-width:100%;max-height:80vh;margin:0 auto;border-radius:12px}
-#ef .phrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px}#ef .phprev{width:72px;height:72px;object-fit:cover;border-radius:12px;border:1.5px solid var(--line)}
-#ef .phadd{cursor:pointer}#ef .phinfo{flex:1 1 100%;margin:0;font-size:12.5px}
+#ef .phrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px}#ef .phprev{width:112px;height:56px;object-fit:cover;border-radius:12px;border:1.5px solid var(--line)}
+#ef .phadd{cursor:pointer}.phcam{display:inline-flex;align-items:center;gap:6px}.phcam svg{width:18px;height:18px}
+html.frm,html.frm body{overflow:hidden}
+.frm-ov{position:fixed;inset:0;z-index:9500;background:#000;touch-action:none;user-select:none;-webkit-user-select:none;color:#fff;font:inherit}
+.frsrc{position:absolute;inset:0;overflow:hidden}.frmedia{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none}
+.frw{position:absolute;border-radius:6px;box-shadow:0 0 0 200vmax rgba(0,0,0,.62);outline:2px solid rgba(255,255,255,.9);pointer-events:none}
+.frw i{position:absolute;width:22px;height:22px;border:4px solid #fff}.frw i:nth-child(1){left:-6px;top:-6px;border-right:0;border-bottom:0;border-radius:8px 0 0 0}.frw i:nth-child(2){right:-6px;top:-6px;border-left:0;border-bottom:0;border-radius:0 8px 0 0}.frw i:nth-child(3){left:-6px;bottom:-6px;border-right:0;border-top:0;border-radius:0 0 0 8px}.frw i:nth-child(4){right:-6px;bottom:-6px;border-left:0;border-top:0;border-radius:0 0 8px 0}
+.frtip{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 18px);margin:0;text-align:center;font-weight:600;font-size:15px;text-shadow:0 1px 4px #000;pointer-events:none}
+.frx{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 8px);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:20px;cursor:pointer}
+.frbar{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 26px);display:flex;align-items:center;justify-content:center;gap:22px;padding:0 20px}
+.frbar .btn:not(.pri){background:rgba(255,255,255,.14)!important;color:#fff!important;border-color:rgba(255,255,255,.7)!important}
+.frbar .frz{flex:1;max-width:260px;accent-color:#fff}
+.frshot{width:74px;height:74px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.9);box-shadow:inset 0 0 0 4px #000;cursor:pointer}.frshot:active{transform:scale(.94)}
+.frflip,.frsp{width:50px;height:50px}.frflip{border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;cursor:pointer}.frflip svg{width:26px;height:26px}#ef .phinfo{flex:1 1 100%;margin:0;font-size:12.5px}
 .rows .lth{float:right;width:44px;height:44px;object-fit:cover;border-radius:10px;margin:0 0 0 10px}
 body.ro #ef .phf{display:none}
 .plk{display:inline-flex;width:.8em;height:.8em;margin-left:6px;vertical-align:-.05em;opacity:.6}.plk svg{width:100%;height:100%}
@@ -1431,7 +1443,7 @@ function warn(t){const w=$('#warn');w.textContent=t||'';w.hidden=!t;measure()}
 /* ---------- Google Drive storage: all recipes live in one JSON file in the owner's Drive ----------
    Works like Budget Crisis: Google sign-in (drive.file permission only), changes show instantly,
    wait on the phone when offline, and are written to Drive in the background. */
-const APP_VERSION='1.50';
+const APP_VERSION='1.51';
 const CFG=window.RECIPE_CONFIG||{};
 const SCOPE='https://www.googleapis.com/auth/drive.file';
 const BOOK_PREFIX='Recipe Pal - ',FILE_NAME=BOOK_PREFIX+'My recipe book.json',OLD_FILE_NAMES=['My recipe book.json','Recipes Through Time data.json','Recipe Box data.json'],APP_TAG='recipes-through-time';
@@ -1801,6 +1813,7 @@ if(location.hostname==='127.0.0.1')window.__t={GD,put,grefresh,get recipes(){ret
 /* ---------- Settings › Update log + About ---------- */
 /* Newest first: [date, version, [what changed]]. Add one entry per release. */
 const CHANGELOG=[
+ ['12/26/26','1.51',['Take photo opens a full-screen camera with a wide frame the same shape as the recipe banner. Only what’s inside the frame is kept','Choose photo lets you drag and pinch a picture to fit the frame before using it','Ready by… is gone from cocktails and shots']],
  ['12/26/26','1.50',['The Details drop-down now sits below the recipe buttons']],
  ['12/26/26','1.49',['Tags, Public or Private, and the Made log are now tucked into a Details drop-down at the bottom of each recipe. It remembers whether you left it open','Fixed: the recipe list could flash with broken digital noise on some themes. The list no longer uses see-through blur, which some phone graphics chips couldn’t keep up with']],
  ['12/26/26','1.48',['New: Ready by… on every recipe. Pick when you want to eat and it works back from the Prep and Cook time to show when to start each','It can add “Start prep” and “Start cooking” to Google Calendar, which reminds you even when Recipe Pal is closed. Google asks for Calendar permission the first time','While Recipe Pal is open it also rings with your timer sound at each step','Cancel removes the reminders and the Calendar events']],
@@ -2321,15 +2334,76 @@ async function shrinkPhoto(file,max=640,q=.62){
   if(u.length>220000)u=c.toDataURL(u.startsWith('data:image/webp')?'image/webp':'image/jpeg',.45);
   return u;
 }
-document.addEventListener('change',async e=>{if(e.target.id!=='phin'||!e.target.files||!e.target.files[0])return;
-  const inp=e.target,row=inp.closest('.phrow'),info=row.querySelector('.phinfo');info.textContent='Making it small…';
-  try{const u=await shrinkPhoto(inp.files[0]);const f=$('#ef');f.querySelector('[name=photo]').value=u;
-    let pv=row.querySelector('.phprev');if(!pv){pv=document.createElement('img');pv.className='phprev';pv.alt='';row.prepend(pv)}pv.src=u;
-    inp.closest('.phadd').firstChild.textContent='Replace';
-    if(!row.querySelector('[data-act=phdel]')){const d=document.createElement('button');d.type='button';d.className='btn sm ghost';d.dataset.act='phdel';d.textContent='Remove';inp.closest('.phadd').after(d)}
-    info.textContent=Math.round(u.length*.75/1024)+' KB · save to keep it'}
-  catch(err){info.textContent='Couldn’t read that photo. Try another one.'}
-  inp.value=''});
+/* Photo framer (Gravy, 12/26/26): a full-screen camera viewfinder, or a picked photo you drag and pinch,
+   both with the same wide 2:1 frame as the recipe banner. Only what is inside the frame is kept (800×400, ~30–60 KB). */
+const PH_W=800,PH_H=400;
+function setPhoto(u){const f=$('#ef');if(!f)return;const row=f.querySelector('.phrow'),info=row.querySelector('.phinfo');f.querySelector('[name=photo]').value=u;
+  let pv=row.querySelector('.phprev');if(!pv){pv=document.createElement('img');pv.className='phprev';pv.alt='';row.prepend(pv)}pv.src=u;
+  if(!row.querySelector('[data-act=phdel]')){const d=document.createElement('button');d.type='button';d.className='btn sm ghost';d.dataset.act='phdel';d.textContent='Remove';row.querySelector('.phadd').after(d)}
+  info.textContent=Math.round(u.length*.75/1024)+' KB · save to keep it'}
+let FR=null;
+function frClose(){if(!FR)return;try{FR.stream&&FR.stream.getTracks().forEach(t=>t.stop())}catch(e){}FR.url&&URL.revokeObjectURL(FR.url);FR.el.remove();FR=null;document.documentElement.classList.remove('frm')}
+function frBox(){const W=innerWidth,H=innerHeight,fw=Math.min(W-28,(H-230)*2,1100),fh=fw/2;return{W,H,fw,fh,fx:(W-fw)/2,fy:Math.max(64,(H-fh)/2-40)}}
+function frLay(){if(!FR)return;const b=frBox(),fr=FR.el.querySelector('.frw');Object.assign(fr.style,{left:b.fx+'px',top:b.fy+'px',width:b.fw+'px',height:b.fh+'px'});
+  const sw=FR.sw,sh=FR.sh;if(!sw)return;
+  const min=FR.live?Math.max(b.W/sw,b.H/sh):Math.max(b.fw/sw,b.fh/sh);
+  if(FR.live){FR.s=min;FR.x=(b.W-sw*min)/2;FR.y=(b.H-sh*min)/2}
+  else{if(!FR.s||FR.s<min)FR.s=min;FR.s=Math.min(FR.s,min*5);
+    if(FR.x==null){FR.x=b.fx+(b.fw-sw*FR.s)/2;FR.y=b.fy+(b.fh-sh*FR.s)/2}
+    FR.x=Math.min(b.fx,Math.max(b.fx+b.fw-sw*FR.s,FR.x));FR.y=Math.min(b.fy,Math.max(b.fy+b.fh-sh*FR.s,FR.y))}
+  FR.src.style.transform=`translate(${FR.x}px,${FR.y}px) scale(${FR.s})`;FR.min=min;
+  const z=FR.el.querySelector('.frz');if(z)z.value=Math.round(FR.s/min*100)}
+function frZoom(ns,cx,cy){const o=FR.s;ns=Math.max(FR.min,Math.min(FR.min*5,ns));FR.x=cx-(cx-FR.x)*ns/o;FR.y=cy-(cy-FR.y)*ns/o;FR.s=ns;frLay()}
+function frOpen(kind){frClose();document.documentElement.classList.add('frm');
+  const el=document.createElement('div');el.className='frm-ov';el.setAttribute('role','dialog');el.setAttribute('aria-label',kind==='cam'?'Take a photo':'Fit your photo');
+  el.innerHTML=`<div class="frsrc"></div><div class="frw" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+   <p class="frtip">${kind==='cam'?'Fit the dish inside the frame':'Drag and pinch to fit it in the frame'}</p>
+   <button type="button" class="frx" data-fr="close" aria-label="Close">✕</button>
+   <div class="frbar">${kind==='cam'?`<button type="button" class="frflip" data-fr="flip" aria-label="Switch camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9 13a3 3 0 0 1 5.5-1.6M15 13a3 3 0 0 1-5.5 1.6M14.5 9.5v2h-2M9.5 16.5v-2h2"/></svg></button><button type="button" class="frshot" data-fr="shot" aria-label="Take photo"></button><span class="frsp"></span>`
+   :`<input type="range" class="frz" min="100" max="500" value="100" aria-label="Zoom"><button type="button" class="btn pri" data-fr="use">Use photo</button>`}</div>`;
+  document.body.appendChild(el);FR={el,kind,live:kind==='cam'};frLay();return FR}
+async function frCam(facing='environment'){
+  const st=FR.stream;if(st)st.getTracks().forEach(t=>t.stop());
+  const v=document.createElement('video');v.playsInline=true;v.muted=true;v.autoplay=true;v.className='frmedia';
+  const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1080}},audio:false});
+  if(!FR){stream.getTracks().forEach(t=>t.stop());return}
+  FR.stream=stream;FR.facing=facing;v.srcObject=stream;const box=FR.el.querySelector('.frsrc');box.innerHTML='';box.appendChild(v);FR.src=v;
+  await new Promise(ok=>{if(v.videoWidth)ok();else v.onloadedmetadata=ok});try{await v.play()}catch(e){}
+  FR.sw=v.videoWidth;FR.sh=v.videoHeight;Object.assign(v.style,{width:FR.sw+'px',height:FR.sh+'px'});frLay()}
+function frImg(file){frOpen('pick');const url=URL.createObjectURL(file),im=new Image();FR.url=url;im.className='frmedia';im.alt='';im.draggable=false;
+  im.onload=()=>{if(!FR)return;FR.sw=im.naturalWidth;FR.sh=im.naturalHeight;Object.assign(im.style,{width:FR.sw+'px',height:FR.sh+'px'});FR.src=im;const box=FR.el.querySelector('.frsrc');box.innerHTML='';box.appendChild(im);frLay();frGest()};
+  im.onerror=()=>{frClose();const i=$('#ef .phinfo');if(i)i.textContent='Couldn’t read that photo. Try another one.'};im.src=url}
+function frGest(){const el=FR.el,pts=new Map();let last=null;
+  el.addEventListener('pointerdown',e=>{if(e.target.closest('button,input'))return;el.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});last=null});
+  el.addEventListener('pointermove',e=>{if(!FR||!pts.has(e.pointerId))return;const p=pts.get(e.pointerId),nx=e.clientX,ny=e.clientY;
+    if(pts.size===1){FR.x+=nx-p.x;FR.y+=ny-p.y;pts.set(e.pointerId,{x:nx,y:ny});frLay();return}
+    pts.set(e.pointerId,{x:nx,y:ny});const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;
+    if(last){FR.x+=cx-last.cx;FR.y+=cy-last.cy;frZoom(FR.s*d/last.d,cx,cy)}last={d,cx,cy}});
+  const up=e=>{pts.delete(e.pointerId);last=null};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  el.addEventListener('wheel',e=>{e.preventDefault();frZoom(FR.s*(e.deltaY<0?1.08:1/1.08),e.clientX,e.clientY)},{passive:false});
+  el.querySelector('.frz').addEventListener('input',e=>{const b=frBox();frZoom(FR.min*e.target.value/100,b.fx+b.fw/2,b.fy+b.fh/2)})}
+function frGrab(){const b=frBox(),c=document.createElement('canvas');c.width=PH_W;c.height=PH_H;const x=c.getContext('2d');x.imageSmoothingQuality='high';
+  const sx=(b.fx-FR.x)/FR.s,sw=b.fw/FR.s,sy=(b.fy-FR.y)/FR.s,sh=b.fh/FR.s;
+  x.drawImage(FR.src,sx,sy,sw,sh,0,0,PH_W,PH_H);
+  let u=c.toDataURL('image/webp',.62);if(!u.startsWith('data:image/webp'))u=c.toDataURL('image/jpeg',.72);
+  if(u.length>220000)u=c.toDataURL(u.startsWith('data:image/webp')?'image/webp':'image/jpeg',.45);return u}
+function frCamFallback(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.capture='environment';i.onchange=()=>{if(i.files&&i.files[0])frImg(i.files[0])};i.click()}
+async function photoCam(){const info=$('#ef .phinfo');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){frCamFallback();return}
+  frOpen('cam');try{await frCam('environment')}catch(e){frClose();if(info)info.textContent='The camera isn’t allowed here, so your phone’s camera app opened instead.';frCamFallback()}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-fr]');if(!b||!FR)return;const a=b.dataset.fr;
+  if(a==='close')frClose();
+  else if(a==='flip'){try{await frCam(FR.facing==='user'?'environment':'user')}catch(err){}}
+  else if(a==='shot'||a==='use'){if(!FR.sw)return;const u=frGrab();
+    if(a==='shot'){/* freeze the shot so it can be re-fit before use */const im=new Image();im.src=(()=>{const c=document.createElement('canvas');c.width=FR.sw;c.height=FR.sh;const x=c.getContext('2d');x.drawImage(FR.src,0,0);return c.toDataURL('image/jpeg',.9)})();
+      await im.decode().catch(()=>{});const keep={sw:FR.sw,sh:FR.sh};frClose();frOpen('pick');FR.retake=true;FR.sw=keep.sw;FR.sh=keep.sh;im.className='frmedia';im.draggable=false;Object.assign(im.style,{width:FR.sw+'px',height:FR.sh+'px'});FR.src=im;FR.el.querySelector('.frsrc').appendChild(im);
+      const bar=FR.el.querySelector('.frbar');bar.insertAdjacentHTML('afterbegin','<button type="button" class="btn" data-fr="retake">Retake</button>');FR.el.querySelector('.frtip').textContent='Drag and pinch to adjust, then use it';frLay();frGest();return}
+    frClose();setPhoto(u)}
+  else if(a==='retake'){frClose();photoCam()}});
+addEventListener('resize',()=>FR&&frLay());
+addEventListener('keydown',e=>{if(FR&&e.key==='Escape'){e.stopPropagation();frClose()}},true);
+addEventListener('hashchange',()=>frClose());
+document.addEventListener('change',e=>{if(e.target.id!=='phin'||!e.target.files||!e.target.files[0])return;const f=e.target.files[0];e.target.value='';frImg(f)});
 const MORE='<button type="button" class="more\" data-more="1" aria-label="Show all options">⋯</button>';
 function pick(r,k,label,list,o={}){
   const isNA=(r.na||[]).includes(k)||NONE.test(String(r[k]??'').trim()),cur=isNA?'':String(r[k]??''),lc=cur.toLowerCase();
@@ -2387,7 +2461,7 @@ function renderEdit(p){
   <form class="card form k-${r.kind}" id="ef" data-eid="${esc(r.id)}" autocomplete="off">
     <div class="khead"><h1 style="font-size:30px">${recipes.has(r.id)?'Edit recipe':'New recipe'}</h1><button type="button" class="ib sm" data-act="fs" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
     ${inp('title','Name','text','required')}
-    <div class="f phf"><span>Photo</span><div class="phrow">${r.photo?`<img class="phprev" src="${r.photo}" alt="">`:''}<label class="btn sm phadd">${r.photo?'Replace':'Add photo'}<input type="file" id="phin" accept="image/*" hidden></label>${r.photo?'<button type="button" class="btn sm ghost" data-act="phdel">Remove</button>':''}<small class="hint phinfo">${r.photo?Math.round(r.photo.length*.75/1024)+' KB':'Take one or pick from your photos. It’s made small to keep your book light.'}</small></div><input type="hidden" name="photo" value="${r.photo?esc(r.photo):''}"></div>
+    <div class="f phf"><span>Photo</span><div class="phrow">${r.photo?`<img class="phprev" src="${r.photo}" alt="">`:''}<button type="button" class="btn sm phcam" data-act="phcam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Take photo</button><label class="btn sm phadd">Choose photo<input type="file" id="phin" accept="image/*" hidden></label>${r.photo?'<button type="button" class="btn sm ghost" data-act="phdel">Remove</button>':''}<small class="hint phinfo">${r.photo?Math.round(r.photo.length*.75/1024)+' KB':'Take one or pick from your photos, then fit it in the wide frame. It’s made small to keep your book light.'}</small></div><input type="hidden" name="photo" value="${r.photo?esc(r.photo):''}"></div>
     ${(()=>{const mna=(r.na||[]).includes('makers');return `<div class="f pf${(r.makers||[]).length||mna?' collapsed':''}${mna?' isna':''}" data-k="makers"><span>Chef</span><div class="pg mkset">`})()}${allChefs(r.makers||[]).map(n=>{const on=(r.makers||[]).some(m=>m.toLowerCase()===n.toLowerCase());return `<button type="button" class="chip${on?' on':''}" data-mk="${esc(n)}" aria-pressed="${on}">${esc(n)}</button>`}).join('')}<button type="button" class="chip addnm" data-addnm="1">+ Add name</button>${naChip('makers',(r.na||[]).includes('makers'))}${MORE}</div><input type="hidden" name="makers" value="${esc((r.makers||[]).join(','))}"></div>
     ${pick({...r,difficulty:diffOf(r)},'difficulty',diffOf(r)||(r.na||[]).includes('difficulty')||!autoDiff(r)?'Difficulty':`Difficulty <small class="dauto">automatic: ${autoDiff(r)}, from ${ingCount(r)} ingredient${ingCount(r)===1?'':'s'}. Pick one to set it yourself</small>`,DIFFS.map(d=>[d,d]),{used:false,keep:true,noOther:true})}
     <div class="f pf collapsed" data-k="status"><span>Status</span><div class="pg stset">${[['incomplete','Incomplete'],['needswork','Needs work'],['needstesting','Needs testing'],['','Ready']].map(([k,l])=>`<button type="button" class="chip st-${k||'ok'}${(r.status||'')===k?' on':''}" data-est="${k}" aria-pressed="${(r.status||'')===k}">${l}</button>`).join('')}${MORE}</div><input type="hidden" name="status" value="${esc(r.status||'')}"></div>
@@ -2665,6 +2739,7 @@ function planSteps(readyAt,prep,cook,title){
   return st;
 }
 function planBar(r){
+  if(DRINK(r.kind))return '';/* no Ready by for cocktails and shots (Gravy, 12/26/26) */
   const p=planFor(r.id);
   if(!p)return `<button class="btn sm readyb" data-act="ready" aria-label="Plan when to start so it's ready at a set time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M5 3 2 6M19 3l3 3"/></svg>Ready by…</button>`;
   return `<div class="planbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M5 3 2 6M19 3l3 3"/></svg><span><b>Ready at ${hm(p.ready)}</b>${p.steps.filter(s=>s.label!=='Ready').map(s=>`<small class="${s.done?'pdone':''}">${s.label} ${hm(s.at)}</small>`).join('')}${p.cal&&p.cal.length?'<small>In Google Calendar</small>':''}</span><button class="btn sm ghost" data-act="plancancel">Cancel</button></div>`;
@@ -3096,7 +3171,8 @@ document.addEventListener('click',async e=>{
     case 'gnew2':askNewFile(b);break;
     case 'lthumbs':{const on=document.body.classList.toggle('lthumbs');try{localStorage.setItem('recipebox.lthumbs',on?'1':'0')}catch(err){}b.setAttribute('aria-checked',on);renderList();break}
     case 'photoview':{if(r&&r.photo)modal(`<div class="phbig"><img src="${r.photo}" alt="Photo of ${esc(r.title)}"></div>`,'wide');break}
-    case 'phdel':{const f=$('#ef');if(!f)break;f.querySelector('[name=photo]').value='';const row=b.closest('.phrow');row.querySelector('.phprev')?.remove();row.querySelector('.phadd').firstChild.textContent='Add photo';row.querySelector('.phinfo').textContent='Photo removed. Save to keep the change.';b.remove();break}
+    case 'phcam':photoCam();break;
+    case 'phdel':{const f=$('#ef');if(!f)break;f.querySelector('[name=photo]').value='';const row=b.closest('.phrow');row.querySelector('.phprev')?.remove();row.querySelector('.phinfo').textContent='Photo removed. Save to keep the change.';b.remove();break}
     case 'favtop':{FAVTOP=!FAVTOP;try{localStorage.setItem('recipebox.favtop',FAVTOP?'1':'0')}catch(err){}b.setAttribute('aria-checked',FAVTOP);renderList();break}
     case 'priv':{if(!canPriv(r))break;const c=structuredClone(r);c.private=!r.private;if(!c.private)delete c.private;if(!c.createdBy&&window.__email)c.createdBy=window.__email;c.updatedAt=new Date().toISOString();await L(c.private?'make private':'make public',put)(c);toast(c.private?'Private: only you can see it':'Public: everyone with this book can see it');break}
     case 'ready':if(r)readyDialog(r);break;
