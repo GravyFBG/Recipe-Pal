@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="config.js?v=1.43"></script>
+<script src="config.js?v=1.45"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -101,6 +101,8 @@ h1,h2,h3{font-family:"Schibsted Grotesk",system-ui,sans-serif;font-weight:700;le
 .rows li.subr .rst{min-height:30px;font-size:13px}
 .rows li.subr::before{top:-6px}
 body.nosublist .rows:not(.srch) li.subr{display:none}
+/* drinks and shots tucked under cooking or baking recipes can be hidden (Gravy, 12/25/26) */
+body.nodrinksub .rows:not(.srch) li.subr.sdrink{display:none}
 /* while editing, the timer button would cover the ingredient boxes */
 body:has(#ef) #tfab{display:none}
 .row{display:grid;grid-template-columns:6px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:10px 12px 10px 0;overflow:hidden}
@@ -659,7 +661,9 @@ body.fs .ib.sm[data-act=fs]{visibility:hidden}
 .privrow .pvt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.privrow .pvt b{font-size:15px}.privrow .pvt small{color:var(--mute);font-size:13px;line-height:1.35}
 .privrow .pvt{flex:1 1 180px}.privrow .btn{flex:none;margin-left:auto}
 body.ro [data-act=new],body.ro [data-act=edit],body.ro [data-act=del],body.ro [data-act=dup],body.ro [data-act=made],body.ro [data-act=madepick],body.ro [data-act=fav],body.ro [data-act=import],body.ro [data-act=priv],body.ro [data-unlog],body.ro .mpick,body.ro label:has(#rf){display:none!important}
-.am span{color:var(--ink)!important;font-weight:650!important;font-size:.86em!important;opacity:.88}
+.am>span{color:var(--ink)!important;font-weight:650!important;font-size:.86em!important;opacity:.88}
+/* fractions match the whole number exactly (Gravy, 12/25/26) */
+.am b .fr,.am b .fr sup,.am b .fr sub{opacity:1!important;color:inherit!important;font-weight:inherit!important}.am b .fr{font-size:1em!important}
 .fr{white-space:nowrap;font-variant-numeric:normal}.fr sup,.fr sub{font-size:.7em;line-height:0;font-weight:inherit;color:inherit}.fr sup{vertical-align:.45em}.fr sub{vertical-align:0}
 .ing .am b .fr{color:inherit!important;font:inherit!important;letter-spacing:0;margin:0;padding:0;background:none}
 #ef .dauto{font-weight:500;font-size:12px;opacity:.85}.diff i{display:inline-flex;width:20px;height:20px}
@@ -1179,7 +1183,7 @@ setScheme(id)})();
 </head>
 <body>
 <div id="gate" class="gate" hidden><div class="gcard" id="gcard"></div></div>
-<script>try{if(localStorage.getItem('recipebox.swap')==='1')document.body.classList.add('swaps');if(localStorage.getItem('recipebox.subs')==='0')document.body.classList.add('nosubs');if(localStorage.getItem('recipebox.sublist')==='0')document.body.classList.add('nosublist');if(localStorage.getItem('recipebox.flag')==='0')document.body.classList.add('noflag');{const z=Number(localStorage.getItem('recipebox.appzoom'))||1;if(z!==1){document.documentElement.style.zoom=z;document.documentElement.style.setProperty('--az',z)}}}catch(e){}</script>
+<script>try{if(localStorage.getItem('recipebox.swap')==='1')document.body.classList.add('swaps');if(localStorage.getItem('recipebox.subs')==='0')document.body.classList.add('nosubs');if(localStorage.getItem('recipebox.sublist')==='0')document.body.classList.add('nosublist');if(localStorage.getItem('recipebox.flag')==='0')document.body.classList.add('noflag');if(localStorage.getItem('recipebox.drinksub')==='0')document.body.classList.add('nodrinksub');{const z=Number(localStorage.getItem('recipebox.appzoom'))||1;if(z!==1){document.documentElement.style.zoom=z;document.documentElement.style.setProperty('--az',z)}}}catch(e){}</script>
 <div id="wx" aria-hidden="true"></div>
 <canvas id="stars" aria-hidden="true"></canvas>
 <header class="top" id="top">
@@ -1392,7 +1396,7 @@ function warn(t){const w=$('#warn');w.textContent=t||'';w.hidden=!t;measure()}
 /* ---------- Google Drive storage: all recipes live in one JSON file in the owner's Drive ----------
    Works like Budget Crisis: Google sign-in (drive.file permission only), changes show instantly,
    wait on the phone when offline, and are written to Drive in the background. */
-const APP_VERSION='1.43';
+const APP_VERSION='1.45';
 const CFG=window.RECIPE_CONFIG||{};
 const SCOPE='https://www.googleapis.com/auth/drive.file';
 const BOOK_PREFIX='Recipe Pal - ',FILE_NAME=BOOK_PREFIX+'My recipe book.json',OLD_FILE_NAMES=['My recipe book.json','Recipes Through Time data.json','Recipe Box data.json'],APP_TAG='recipes-through-time';
@@ -1732,6 +1736,8 @@ if(location.hostname==='127.0.0.1')window.__t={GD,put,grefresh,get recipes(){ret
 /* ---------- Settings › Update log + About ---------- */
 /* Newest first: [date, version, [what changed]]. Add one entry per release. */
 const CHANGELOG=[
+ ['12/25/26','1.45',['New setting: Show drinks and shots as sub-recipes. Turned off, cocktails and shots paired with cooking or baking recipes are hidden from the list and from “Goes with”','Recipes can be made smaller: tap − on Recipe size to go to ½× and ¼×. Amounts and servings follow','Serves and Recipe size show as fractions on every kind of recipe, like ½×']],
+ ['12/25/26','1.44',['Fractions in ingredient amounts are now the same color as whole numbers']],
  ['12/25/26','1.43',['Units are shortened automatically as you enter ingredients: teaspoon → tsp, tablespoon → tbsp, ounce → oz, pound → lb, plus grams, liters, quarts, pints and gallons','It works in the Unit box, the quick “+ Add” box and notes, and older recipes show the short units too']],
  ['12/25/26','1.42',['People with View only access never see private recipes, including ones they made themselves earlier']],
  ['12/25/26','1.41',['Public or Private is now set in the editor, under “Who can see it”','On the recipe, it’s just a small Public or Private note below the tags']],
@@ -1960,7 +1966,7 @@ function renderList(){
   $('#lbody').innerHTML=(S.pick?`<div class="selbar"><button class="sbx" data-act="selcancel" aria-label="Stop selecting">✕</button><strong>${S.pick.size} selected</strong><button class="sba" data-act="selall">${allOn?'Clear all':list.length<recipes.size?'Select shown ('+list.length+')':'Select all'}</button><button class="sbd" data-act="seldel"${S.pick.size?'':' disabled'}>Delete${S.pick.size?' '+S.pick.size:''}</button></div>`:`<div class="meta"><span>${list.length} of ${recipes.size}</span><span class="mr"><button class="selb" data-act="selstart">Select</button><select id="sort" aria-label="Sort">${[['az','A to Z'],['updated','Recently edited'],['recent','Recently made'],['made','Most made']].map(([v,l])=>`<option value="${v}"${S.sort===v?' selected':''}>${l}</option>`).join('')}</select></span></div>`)
    +(list.length?`<ul class="rows${(S.q||'').trim()?' srch':''}">${ord.slice(0,400).map(([r,dep])=>{if(!dep&&PAR.has(r.id))dep=1;
       const pn=PAR.get(r.id),sub=[r.makers&&r.makers.length?'by '+r.makers.join(', '):'',pn?'↳ for '+pn.join(', '):''].filter(Boolean).join(' · ');const pgn=progOf(r.id);
-      const lc=[pgn&&!S.pick?'ipl':'',dep?'subr':'',dep&&isKid.has(r.id)?'kid':''].filter(Boolean).join(' ');return `<li${lc?` class="${lc}"`:''}${dep?` style="margin-left:${dep*22}px"`:''}>${S.pick?`<button class="row pk k-${r.kind}${S.pick.has(r.id)?' on':''}" data-lpick="${esc(r.id)}" aria-pressed="${S.pick.has(r.id)}"><i class="pkc" aria-hidden="true">${S.pick.has(r.id)?'✓':''}</i>`:`<button class="row k-${r.kind}" data-open="${esc(r.id)}" aria-current="${S.sel===r.id}">`}<span><h3>${r.favorite?'★ ':''}${esc(r.title)}${r.private?`<i class="plk" title="Private" aria-label="Private">${LOCK}</i>`:''}</h3>${sub?`<p>${esc(sub)}</p>`:''}</span><span class="st"></span></button>${pgn&&!S.pick?`<button class="rst" data-act="resetprog" data-rid="${esc(r.id)}" aria-label="Reset progress on ${esc(r.title)}" title="Reset check-offs">↺</button>`:''}</li>`}).join('')}</ul>${list.length>400?`<p class="hint">Showing the first 400. Search or filter to narrow it.</p>`:''}`
+      const lc=[pgn&&!S.pick?'ipl':'',dep?'subr':'',dep&&isKid.has(r.id)?'kid':'',dep&&DRINK(r.kind)?'sdrink':''].filter(Boolean).join(' ');return `<li${lc?` class="${lc}"`:''}${dep?` style="margin-left:${dep*22}px"`:''}>${S.pick?`<button class="row pk k-${r.kind}${S.pick.has(r.id)?' on':''}" data-lpick="${esc(r.id)}" aria-pressed="${S.pick.has(r.id)}"><i class="pkc" aria-hidden="true">${S.pick.has(r.id)?'✓':''}</i>`:`<button class="row k-${r.kind}" data-open="${esc(r.id)}" aria-current="${S.sel===r.id}">`}<span><h3>${r.favorite?'★ ':''}${esc(r.title)}${r.private?`<i class="plk" title="Private" aria-label="Private">${LOCK}</i>`:''}</h3>${sub?`<p>${esc(sub)}</p>`:''}</span><span class="st"></span></button>${pgn&&!S.pick?`<button class="rst" data-act="resetprog" data-rid="${esc(r.id)}" aria-label="Reset progress on ${esc(r.title)}" title="Reset check-offs">↺</button>`:''}</li>`}).join('')}</ul>${list.length>400?`<p class="hint">Showing the first 400. Search or filter to narrow it.</p>`:''}`
    :`<div class="empty"><h2>Nothing matches</h2><p>Try fewer words, or clear the filters.</p><div class="btns"><button class="btn dk" data-act="clear">Clear search and filters</button></div></div>`);
 }
 function tdial(l,v){v=String(v);return `<div class="dial${v.length>16?' wide':''}"><small>${l}</small><strong>${esc(v)}</strong></div>`}
@@ -1978,8 +1984,8 @@ function renderCard(passive){
   const base=r.servings||0,k=S.mult||1,target=base?Math.round(base*k*100)/100:0;
   const temp=r.ovenTemp?(isNum(r.ovenTemp)?(r.tempUnit==='C'?toF(r.ovenTemp):r.ovenTemp)+'°F':esc(r.ovenTemp)):'';
   const dials=[
-    base?`<div class="dial dsv"><small>Serves</small><strong>${nice(fq(target))}</strong>${k!==1?`<button class="dflt" data-mreset="1" aria-label="Reset to default, serves ${base}">Default ${base}</button>`:''}<span class="svb" role="group" aria-label="Change servings"><button data-sc="-1" aria-label="Fewer servings"${target<=1?' disabled':''}>−</button><button data-sc="1" aria-label="More servings"${target>=99?' disabled':''}>+</button></span></div>`:'',
-    hasIng?`<div class="dial dsv"><small>Recipe size</small><strong>${nice(fq(k))}×</strong>${k!==1?`<button class="dflt" data-mreset="1" aria-label="Reset to default size">Default 1×</button>`:''}<span class="svb" role="group" aria-label="Change recipe size"><button data-mx="-1" aria-label="Smaller"${k<=1?' disabled':''}>−</button><button data-mx="1" aria-label="Bigger"${k>=99?' disabled':''}>+</button></span></div>`:'',
+    base?`<div class="dial dsv"><small>Serves</small><strong>${fracNum(target)}</strong>${k!==1?`<button class="dflt" data-mreset="1" aria-label="Reset to default, serves ${base}">Default ${base}</button>`:''}<span class="svb" role="group" aria-label="Change servings"><button data-sc="-1" aria-label="Fewer servings"${target<=1?' disabled':''}>−</button><button data-sc="1" aria-label="More servings"${target>=99?' disabled':''}>+</button></span></div>`:'',
+    hasIng?`<div class="dial dsv"><small>Recipe size</small><strong>${fracNum(k)}×</strong>${k!==1?`<button class="dflt" data-mreset="1" aria-label="Reset to default size">Default 1×</button>`:''}<span class="svb" role="group" aria-label="Change recipe size"><button data-mx="-1" aria-label="Smaller"${k<=.25?' disabled':''}>−</button><button data-mx="1" aria-label="Bigger"${k>=99?' disabled':''}>+</button></span></div>`:'',
     temp?(isNum(r.ovenTemp)?`<div class="dial"><small>Temperature</small><strong>${temp}</strong></div>`:tdial('Temperature',r.ovenTemp)):'',
     r.grillFan?tdial('Grill fan',r.grillFan):'',
     r.prepMinutes&&!DRINK(r.kind)?`<div class="dial"><small>Prep</small><strong>${mins(r.prepMinutes)}</strong></div>`:'',
@@ -1993,7 +1999,7 @@ function renderCard(passive){
     <div class="khead"><p class="kicker">${KLABEL[r.kind]||'Cooking'}${[r.category,DRINK(r.kind)?'':r.cuisine,r.method].filter(Boolean).map(s=>' · '+esc(s)).join('')}</p><div class="tact"><button class="favs${r.favorite?' on':''}" data-act="fav" aria-pressed="${!!r.favorite}" aria-label="${r.favorite?'Remove from favorites':'Add to favorites'}" title="${r.favorite?'Favorite':'Mark as favorite'}">${r.favorite?'★':'☆'}</button><button class="fsb" data-act="fs" aria-label="Full screen on or off" title="Full screen"><svg class="fs-in" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="fs-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button></div></div>
     <div class="tline">${(()=>{const f=flagOf(r);return f?`<h1 class="flagt" style="--flag:${f}">${esc(r.title)}</h1>`:`<h1>${esc(r.title)}</h1>`})()}</div>
     ${(r.makers&&r.makers.length)||effDiff(r)?`<div class="mkrow">${r.makers&&r.makers.length?`<p class="mkby">Chef: <b>${r.makers.map(esc).join(', ')}</b></p>`:''}${hatsHTML(effDiff(r),diffOf(r)?'':'auto')}</div>`:''}${r.status?`<p class="stline">${stPill(r)}</p>`:''}
-    ${(()=>{const subs=(r.links||[]).map(id=>recipes.get(id)).filter(Boolean).sort((a,b)=>a.title.localeCompare(b.title)),par=[...recipes.values()].filter(x=>(x.links||[]).includes(r.id)).sort((a,b)=>a.title.localeCompare(b.title));if(!subs.length&&!par.length)return'';const g=(t,l)=>l.length?`<div class="lkg"><small>${t}</small>${l.map(x=>`<button class="lkc k-${x.kind}" data-open="${esc(x.id)}">${esc(x.title)} ›</button>`).join('')}</div>`:'';return `<div class="links">${g('Goes with',subs)}${g('Part of',par)}</div>`})()}
+    ${(()=>{const subs=(r.links||[]).map(id=>recipes.get(id)).filter(Boolean).sort((a,b)=>a.title.localeCompare(b.title)),par=[...recipes.values()].filter(x=>(x.links||[]).includes(r.id)).sort((a,b)=>a.title.localeCompare(b.title));if(!subs.length&&!par.length)return'';const g=(t,l)=>l.length?`<div class="lkg"><small>${t}</small>${l.map(x=>`<button class="lkc k-${x.kind}" data-open="${esc(x.id)}">${esc(x.title)} ›</button>`).join('')}</div>`:'';const gw=g('Goes with',document.body.classList.contains('nodrinksub')&&!DRINK(r.kind)?subs.filter(x=>!DRINK(x.kind)):subs),po=g('Part of',par);return gw||po?`<div class="links">${gw}${po}</div>`:''})()}
     ${dials?`<div class="dials">${dials}</div>`:''}
     ${k!==1?`<p class="hint mhint">Amounts are <b>×${fq(k)}</b>${base?` (serves ${fq(target)} instead of ${base})`:''}. Check steps and anything without a number.</p>`:''}
     <div class="cols">
@@ -2057,6 +2063,8 @@ const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 function privHTML(r){
   return `<p class="privn${r.private?' on':''}" title="${r.private?(window.__email?'Only you can see this recipe':'Private'):'Everyone this recipe book is shared with can see it'}"><span class="pvi">${r.private?LOCK:GLOBE}</span>${r.private?'Private':'Public'}</p>`;
 }
+/* serves and recipe size read as fractions on every kind, like ½× (Gravy, 12/25/26) */
+const fracNum=v=>{const w=Math.floor(v+1e-9),f=v-w;const F=[[0,''],[.125,'⅛'],[.25,'¼'],[1/3,'⅓'],[.375,'⅜'],[.5,'½'],[.625,'⅝'],[2/3,'⅔'],[.75,'¾'],[.875,'⅞'],[1,'']];let best=F[0],d=9;for(const x of F){const dd=Math.abs(f-x[0]);if(dd<d){d=dd;best=x}}if(d>.02)return String(Math.round(v*100)/100);const ww=best[0]===1?w+1:w;return (ww?String(ww):'')+best[1]||'0'};
 const daysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function logPast(r,ds){const c=structuredClone(r);c.cookLog=[...(c.cookLog||[]),{date:ds,...(meName()?{by:meName()}:{})}];c.updatedAt=new Date().toISOString();L('log made on '+ds,put)(c);const [y,m,dd]=ds.split('-').map(Number);toast('Logged for '+new Date(y,m-1,dd).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))}
 
@@ -2456,6 +2464,7 @@ function tools(){
   ${sw('Flag colors on recipe names',!document.body.classList.contains('noflag'),'flagc')}
   ${sw('Show sub-recipes on recipes',!document.body.classList.contains('nosubs'),'subs')}
   ${sw('Show sub-recipes in the recipe list',!document.body.classList.contains('nosublist'),'sublist')}
+  ${sw('Show drinks and shots as sub-recipes',!document.body.classList.contains('nodrinksub'),'drinksub')}
   ${BARX.length?`<div class="sw" style="display:block"><span>Your bar list additions<br><span class="hint" style="font-weight:400">Ingredients you added with “Other…”. Tap ✕ to remove one from the list (recipes keep it).</span></span><ul class="bxl">${BARX.map(x=>`<li>${esc(x.name)}<button data-act="barx" data-n="${esc(x.name)}" aria-label="Remove ${esc(x.name)}">✕</button></li>`).join('')}</ul></div>`:''}${infoHTML()}`,'pop');
 }
 /* ---------- Recipe to PDF (Gravy, 12/22/26) ----------
@@ -2814,7 +2823,7 @@ document.addEventListener('click',async e=>{
   else if(d.lgnav){S.lg.off=Math.min(0,S.lg.off+Number(d.lgnav));renderCard()}
   else if(d.ago&&r){logPast(r,daysAgo(+d.ago))}
   else if(d.mreset&&r){S.mult=1;renderCard()}
-  else if(d.mx&&r){const k0=S.mult||1;S.mult=Number(d.mx)>0?Math.min(99,Math.floor(k0+1e-9)+1):Math.max(1,Math.ceil(k0-1e-9)-1);renderCard()}
+  else if(d.mx&&r){const k0=S.mult||1,e=1e-9;/* sizes: ¼×, ½×, 1×, 2×, 3×… (Gravy, 12/25/26) */S.mult=Number(d.mx)>0?(k0<.25-e?.25:k0<.5-e?.5:k0<1-e?1:Math.min(99,Math.floor(k0+e)+1)):(k0>2+e?Math.ceil(k0-e)-1:k0>1+e?1:k0>.5+e?.5:.25);renderCard()}
   else if(d.sc&&r){const bs=r.servings||1,cur=Math.round(bs*(S.mult||1));S.mult=Math.max(1,cur+Number(d.sc))/bs;renderCard()}
   else if(d.mult&&r){S.mult=Number(d.mult);renderCard()}
   else if(d.ing!=null){const i=+d.ing,rid=S.sel,on=!S.ing.has(i);hrec({label:'check-off',undo:()=>setCheck(rid,'i',i,!on),redo:()=>setCheck(rid,'i',i,on)});if(S.ing.has(i)){S.ing.delete(i);b.classList.remove('done');b.setAttribute('aria-checked','false');saveProg()}else{S.ing.add(i);saveProg();b.classList.add('done');b.setAttribute('aria-checked','true');const all=r&&S.ing.size===sectionsOf(r).reduce((a,x)=>a+x.items.length,0);if(allDone(r)){grandShow()}else burst(e.clientX||b.getBoundingClientRect().left+40,e.clientY||b.getBoundingClientRect().top+20,all)}}
@@ -2904,6 +2913,7 @@ document.addEventListener('click',async e=>{
     case 'priv':{if(!canPriv(r))break;const c=structuredClone(r);c.private=!r.private;if(!c.private)delete c.private;if(!c.createdBy&&window.__email)c.createdBy=window.__email;c.updatedAt=new Date().toISOString();await L(c.private?'make private':'make public',put)(c);toast(c.private?'Private: only you can see it':'Public: everyone with this book can see it');break}
     case 'tsound':unlockAudio();setTimeout(()=>beep(SND),40);break;
     case 'flagc':{const off=document.body.classList.toggle('noflag');try{localStorage.setItem('recipebox.flag',off?'0':'1')}catch(err){}b.setAttribute('aria-checked',!off);break}
+    case 'drinksub':{const off=document.body.classList.toggle('nodrinksub');try{localStorage.setItem('recipebox.drinksub',off?'0':'1')}catch(err){}b.setAttribute('aria-checked',!off);renderList();if(S.view==='card')renderCard();break}
     case 'sublist':{const off=document.body.classList.toggle('nosublist');try{localStorage.setItem('recipebox.sublist',off?'0':'1')}catch(err){}b.setAttribute('aria-checked',!off);break}
     case 'subs':{const off=document.body.classList.toggle('nosubs');try{localStorage.setItem('recipebox.subs',off?'0':'1')}catch(err){}b.setAttribute('aria-checked',!off);break}
     case 'swap':{const on=document.body.classList.toggle('swaps');try{localStorage.setItem('recipebox.swap',on?'1':'0')}catch(err){}b.setAttribute('aria-checked',on);dispatchEvent(new Event('resize'));break}
