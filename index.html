@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="config.js?v=1.54"></script>
+<script src="config.js?v=1.55"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1384,7 +1384,7 @@ function clean(r){
   for(const k of ['garnish','rim','grillFan','notes'])if(r[k]&&String(r[k]).trim())o[k]=String(r[k]).trim();
   {const h=heatOf(r.ovenTemp);if(h)o.ovenTemp=h}
   for(const k of ['servings','ovenTemp','prepMinutes','cookMinutes','rating']){const n=Number(r[k]);if(r[k]!==''&&r[k]!=null&&isFinite(n)&&n>0)o[k]=n}
-  if(DRINK(o.kind)){delete o.prepMinutes;const n=Number(r.drinkValue);o.drinkValue=r.drinkValue!==''&&r.drinkValue!=null&&isFinite(n)&&n>=0?Math.round(n*100)/100:(o.kind==='shot'?1:1.5)}
+  if(DRINK(o.kind)){delete o.prepMinutes;const n=Number(r.drinkValue);if(!na.has('drinkValue'))o.drinkValue=r.drinkValue!==''&&r.drinkValue!=null&&isFinite(n)&&n>=0?Math.round(n*100)/100:(o.kind==='shot'?1:1.5)}
   if(o.kind==='cocktail'&&!o.servings&&!na.has('servings'))o.servings=1;
   if(typeof o.ovenTemp==='number'){if(r.tempUnit==='C')o.ovenTemp=Math.round((o.ovenTemp*9/5+32)/5)*5;o.tempUnit='F'}
   o.sections=cleanSections(Array.isArray(r.sections)&&r.sections.length?r.sections:linesToSections(r.ingredients||[]));
@@ -1445,7 +1445,7 @@ function warn(t){const w=$('#warn');w.textContent=t||'';w.hidden=!t;measure()}
 /* ---------- Google Drive storage: all recipes live in one JSON file in the owner's Drive ----------
    Works like Budget Crisis: Google sign-in (drive.file permission only), changes show instantly,
    wait on the phone when offline, and are written to Drive in the background. */
-const APP_VERSION='1.54';
+const APP_VERSION='1.55';
 const CFG=window.RECIPE_CONFIG||{};
 const SCOPE='https://www.googleapis.com/auth/drive.file';
 const BOOK_PREFIX='Recipe Pal - ',FILE_NAME=BOOK_PREFIX+'My recipe book.json',OLD_FILE_NAMES=['My recipe book.json','Recipes Through Time data.json','Recipe Box data.json'],APP_TAG='recipes-through-time';
@@ -1815,6 +1815,7 @@ if(location.hostname==='127.0.0.1')window.__t={GD,put,grefresh,get recipes(){ret
 /* ---------- Settings › Update log + About ---------- */
 /* Newest first: [date, version, [what changed]]. Add one entry per release. */
 const CHANGELOG=[
+ ['12/26/26','1.55',['Fixed: choosing N/A for Literal drink value now sticks after saving, and the Drink value tile is hidden on that recipe','More drink value choices: 0.75, 1.25 and 1.75']],
  ['12/26/26','1.54',['Fixed: a sub-recipe whose main recipe is hidden by the list filter (like Rum and Coke, which goes with Steak, in the Cocktails view) no longer shows tucked under whatever recipe happens to be above it. It shows as a normal row with “for Steak” under its name','Adding a sub-recipe in Edit now opens a list you search and tap, instead of a drop-down that was easy to pick from by accident']],
  ['12/26/26','1.53',['New for cocktails and shots: Literal drink value, how many standard drinks one serving is. Cocktails start at 1.5 and shots at 1, and you can change it in Edit','The recipe shows it next to Glass and Garnish, with the total when you change Serves or Recipe size']],
  ['12/26/26','1.52',['Fixed: with App size below 100%, the recipe list now reaches the bottom of the screen again','The top bar is measured again after folding, unfolding or leaving full screen, so the recipe list lines up under it']],
@@ -2078,7 +2079,7 @@ function renderCard(passive){
     r.grillFan?tdial('Grill fan',r.grillFan):'',
     r.prepMinutes&&!DRINK(r.kind)?`<div class="dial"><small>Prep</small><strong>${mins(r.prepMinutes)}</strong></div>`:'',
     r.cookMinutes?`<button class="dial dialb" data-tmadd="${r.cookMinutes*60000}" data-tml="${esc(r.title+' · cook')}" aria-label="Start a ${esc(mins(r.cookMinutes))} cook timer"><small>Cook <span class="dgo">⏱ start</span></small><strong>${mins(r.cookMinutes)}</strong></button>`:'',
-    DRINK(r.kind)?(()=>{const dv=dvOf(r),tot=Math.round(dv*(base?target:k)*100)/100;return `<div class="dial ddv"><small>Drink value</small><strong>${dv}</strong>${tot!==dv?`<span class="dvt">${tot} total</span>`:''}</div>`})():'',
+    dvOf(r)?(()=>{const dv=dvOf(r),tot=Math.round(dv*(base?target:k)*100)/100;return `<div class="dial ddv"><small>Drink value</small><strong>${dv}</strong>${tot!==dv?`<span class="dvt">${tot} total</span>`:''}</div>`})():'',
     r.glass?tdial('Glass',r.glass):'',
     r.garnish?tdial('Garnish',r.garnish):'',
     r.rim&&r.kind==='cocktail'?tdial('Rim',r.rim):''].join('');
@@ -2413,7 +2414,7 @@ document.addEventListener('input',e=>{const q=e.target.closest&&e.target.closest
 document.addEventListener('change',e=>{if(e.target.id!=='phin'||!e.target.files||!e.target.files[0])return;const f=e.target.files[0];e.target.value='';frImg(f)});
 const MORE='<button type="button" class="more\" data-more="1" aria-label="Show all options">⋯</button>';
 /* Literal drink value: standard drinks per serving. Cocktails 1.5 and shots 1 unless set (Gravy, 12/26/26) */
-function dvOf(r){if(!r||!DRINK(r.kind))return 0;const n=Number(r.drinkValue);return r.drinkValue!==''&&r.drinkValue!=null&&isFinite(n)&&n>=0?n:(r.kind==='shot'?1:1.5)}
+function dvOf(r){if(!r||!DRINK(r.kind)||(r.na||[]).includes('drinkValue'))return 0;const n=Number(r.drinkValue);return r.drinkValue!==''&&r.drinkValue!=null&&isFinite(n)&&n>=0?n:(r.kind==='shot'?1:1.5)}
 function pick(r,k,label,list,o={}){
   const isNA=(r.na||[]).includes(k)||NONE.test(String(r[k]??'').trim()),cur=isNA?'':String(r[k]??''),lc=cur.toLowerCase();
   const vals=list.map(v=>Array.isArray(v)?v:[String(v),String(v)]);
@@ -2479,7 +2480,7 @@ function renderEdit(p){
     ${isS?'':pick(r,'category',isC?'Style':'Course',isC?PRE.category[K].filter(x=>x!=='Shot'):PRE.category[KC])}
     ${isS?'':isC?pick(r,'glass','Glass',PRE.glass)+pick(r,'garnish','Garnish',PRE.garnish)+pick(r,'rim','Rim',PRE.rim,{used:false}):pick(r,'cuisine','Cuisine',PRE.cuisine)}
     ${pick(r,'method','Method',PRE.method[K])}
-    ${isC?pick({...r,drinkValue:String(dvOf(r))},'drinkValue','Literal drink value <small class="dauto">how many standard drinks one serving is</small>',['0.5','1','1.5','2','2.5','3'].map(v=>[v,v]),{used:false,keep:true,type:'number',x:'min="0" step="0.25" inputmode="decimal"',ph:'e.g. 1.5'}):''}
+    ${isC?pick({...r,drinkValue:(r.na||[]).includes('drinkValue')?'':String(dvOf(r))},'drinkValue','Literal drink value <small class="dauto">how many standard drinks one serving is</small>',['0.5','0.75','1','1.25','1.5','1.75','2','2.5','3'].map(v=>[v,v]),{used:false,keep:true,type:'number',x:'min="0" step="0.25" inputmode="decimal"',ph:'e.g. 1.5'}):''}
     ${isS?'':(()=>{const sn=(r.na||[]).includes('servings');return `<div class="f pf${r.servings||sn?' collapsed':''}${sn?' isna':''}" data-k="servings"><span>Servings</span><div class="pg" data-g="servings"><span class="stp"><button type="button" data-sv="-1" aria-label="Fewer">−</button><input name="servings" type="number" min="0" step="any" inputmode="decimal" value="${esc(r.servings??'')}" style="width:76px;text-align:center"><button type="button" data-sv="1" aria-label="More">+</button></span>${SERV.map(n=>`<button type="button" class="chip${Number(r.servings)===n?' on':''}" data-pick="servings" data-v="${n}">${n}</button>`).join('')}${naChip('servings',sn)}${MORE}</div></div>`})()}
     ${isC?'':`${(()=>{const on=(r.na||[]).includes('ovenTemp');return `<div class="f pf${r.ovenTemp||on?' collapsed':''}${on?' isna':''}"><span>Temperature<input type="hidden" name="tempUnit" value="F"></span>${pick(r,'ovenTemp','',OVEN.F.map(n=>[String(n),n+'°']).concat(HEATS.map(h=>[h,h])),{used:false,type:'text',x:'inputmode="text"',ph:'Exact temperature or setting'}).replace(/^<div class="f pf[^"]*"><span><\/span>/,'').replace(/<\/div>$/,'')}</div>`})()}
     ${pick(r,'grillFan','Grill fan speed',PRE.grillFan,{ph:'e.g. 3 of 10'})}`}
