@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="config.js?v=1.55"></script>
+<script src="config.js?v=1.56"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1445,7 +1445,7 @@ function warn(t){const w=$('#warn');w.textContent=t||'';w.hidden=!t;measure()}
 /* ---------- Google Drive storage: all recipes live in one JSON file in the owner's Drive ----------
    Works like Budget Crisis: Google sign-in (drive.file permission only), changes show instantly,
    wait on the phone when offline, and are written to Drive in the background. */
-const APP_VERSION='1.55';
+const APP_VERSION='1.56';
 const CFG=window.RECIPE_CONFIG||{};
 const SCOPE='https://www.googleapis.com/auth/drive.file';
 const BOOK_PREFIX='Recipe Pal - ',FILE_NAME=BOOK_PREFIX+'My recipe book.json',OLD_FILE_NAMES=['My recipe book.json','Recipes Through Time data.json','Recipe Box data.json'],APP_TAG='recipes-through-time';
@@ -1815,6 +1815,7 @@ if(location.hostname==='127.0.0.1')window.__t={GD,put,grefresh,get recipes(){ret
 /* ---------- Settings › Update log + About ---------- */
 /* Newest first: [date, version, [what changed]]. Add one entry per release. */
 const CHANGELOG=[
+ ['12/27/26','1.56',['The Made log now counts drinks for cocktails and shots: each entry shows how many drinks that batch was (Drink value × Serves × Recipe size), with a total at the top and in the Details summary','New filter: Drink value, so you can show only 1-drink or 1.5-drink recipes and so on']],
  ['12/26/26','1.55',['Fixed: choosing N/A for Literal drink value now sticks after saving, and the Drink value tile is hidden on that recipe','More drink value choices: 0.75, 1.25 and 1.75']],
  ['12/26/26','1.54',['Fixed: a sub-recipe whose main recipe is hidden by the list filter (like Rum and Coke, which goes with Steak, in the Cocktails view) no longer shows tucked under whatever recipe happens to be above it. It shows as a normal row with “for Steak” under its name','Adding a sub-recipe in Edit now opens a list you search and tap, instead of a drop-down that was easy to pick from by accident']],
  ['12/26/26','1.53',['New for cocktails and shots: Literal drink value, how many standard drinks one serving is. Cocktails start at 1.5 and shots at 1, and you can change it in Edit','The recipe shows it next to Glass and Garnish, with the total when you change Serves or Recipe size']],
@@ -1930,7 +1931,7 @@ function resume(){const el=document.querySelector('#cardp .ing li:not(.done),#ca
 const S={pick:null,ing:new Set(),q:'',kind:'all',f:{},sort:'az',sel:null,view:'list',editing:null,scale:null,unitC:false,done:new Set()};
 const STATUS={incomplete:'Incomplete',needswork:'Needs work',needstesting:'Needs testing'};
 const stPill=r=>r.status?`<span class="stp-${r.status}">${STATUS[r.status]}</span>`:'';
-const FACETS=[['status','Status'],['makers','Chef'],['category','Category / style'],['cuisine','Cuisine'],['glass','Glass'],['method','Method'],['time','Total time'],['serves','Serves'],['difficulty','Difficulty'],['made','Made it'],['tags','Tags']];
+const FACETS=[['status','Status'],['makers','Chef'],['category','Category / style'],['cuisine','Cuisine'],['glass','Glass'],['method','Method'],['time','Total time'],['serves','Serves'],['dv','Drink value'],['difficulty','Difficulty'],['made','Made it'],['tags','Tags']];
 function facetVals(r,k){
   if(k==='tags')return r.tags||[];
   if(k==='time'){const t=(r.prepMinutes||0)+(r.cookMinutes||0);return t?[t<=15?'15 min or less':t<=30?'30 min or less':t<=60?'Under an hour':t<=180?'1 to 3 hours':'Over 3 hours']:[]}
@@ -1938,6 +1939,7 @@ function facetVals(r,k){
   if(k==='fan')return r.grillFan?[r.grillFan]:[];
   if(k==='serves'){const n=r.servings;return n?[n<=2?'1 to 2':n<=4?'3 to 4':n<=8?'5 to 8':'9 or more']:[]}
   if(k==='difficulty'){const d=effDiff(r);return d?[d]:[]}
+  if(k==='dv'){const d=dvOf(r);return d?[dvTxt(d)]:[]}
   if(k==='makers')return r.makers||[];
   if(k==='status')return[STATUS[r.status]||'Ready'];
   if(k==='made')return[(r.cookLog||[]).length?'Made at least once':'Never made yet'];
@@ -2112,10 +2114,10 @@ function renderCard(passive){
         <button class="odel" data-act="del"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg><span>Delete</span></button>
       </div>
     </div>
-    <details class="rdet" id="rdet"${DETOPEN?' open':''}><summary><span>Details</span><small>${[r.private?'Private':'Public',r.tags.length?r.tags.length+' tag'+(r.tags.length>1?'s':''):'',log.length?'made '+log.length+'×':''].filter(Boolean).join(' · ')}</small></summary>
+    <details class="rdet" id="rdet"${DETOPEN?' open':''}><summary><span>Details</span><small>${[r.private?'Private':'Public',r.tags.length?r.tags.length+' tag'+(r.tags.length>1?'s':''):'',log.length?'made '+log.length+'×':'',(()=>{const t=log.reduce((a,e)=>a+dvEntry(r,e),0);return t?dvTxt(t):''})()].filter(Boolean).join(' · ')}</small></summary>
     ${r.tags.length?`<h2 class="sh2">Tags</h2><div class="tags" style="margin-top:0">${r.tags.map(t=>`<button class="tag" data-tag="${esc(t)}">#${esc(t)}</button>`).join('')}</div>`:''}
     ${privHTML(r)}
-    ${log.length?`<p class="hint" style="margin-top:14px">Made ${log.length} time${log.length>1?'s':''}</p><ul class="log">${log.slice(0,8).map((e,i)=>`<li>${esc(logDate(e.date))}${e.by?` · <b class="lgby">${esc(e.by)}</b>`:''}${e.note?' · '+esc(e.note):''} <button class="tag" data-unlog="${esc(e.date)}" aria-label="Remove ${esc(e.date)}">✕</button></li>`).join('')}</ul>`:'<p class="hint" style="margin-top:14px">Not made yet.</p>'}
+    ${log.length?`<p class="hint" style="margin-top:14px">Made ${log.length} time${log.length>1?'s':''}${(()=>{const t=log.reduce((a,e)=>a+dvEntry(r,e),0);return t?` · ${dvTxt(t)} in all`:''})()}</p><ul class="log">${log.slice(0,8).map((e,i)=>`<li>${esc(logDate(e.date))}${e.by?` · <b class="lgby">${esc(e.by)}</b>`:''}${dvEntry(r,e)?` · <span class="lgdv">${dvTxt(dvEntry(r,e))}</span>`:''}${e.note?' · '+esc(e.note):''} <button class="tag" data-unlog="${esc(e.date)}" aria-label="Remove ${esc(e.date)}">✕</button></li>`).join('')}</ul>`:'<p class="hint" style="margin-top:14px">Not made yet.</p>'}
     </details>
   </article>`;
   if(html===lastCard&&p.querySelector('.card'))return;
@@ -2162,7 +2164,7 @@ function privHTML(r){
 /* serves and recipe size read as fractions on every kind, like ½× (Gravy, 12/25/26) */
 const fracNum=v=>{const w=Math.floor(v+1e-9),f=v-w;const F=[[0,''],[.125,'⅛'],[.25,'¼'],[1/3,'⅓'],[.375,'⅜'],[.5,'½'],[.625,'⅝'],[2/3,'⅔'],[.75,'¾'],[.875,'⅞'],[1,'']];let best=F[0],d=9;for(const x of F){const dd=Math.abs(f-x[0]);if(dd<d){d=dd;best=x}}if(d>.02)return String(Math.round(v*100)/100);const ww=best[0]===1?w+1:w;return (ww?String(ww):'')+best[1]||'0'};
 const daysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-function logPast(r,ds){const c=structuredClone(r);c.cookLog=[...(c.cookLog||[]),{date:ds,...(meName()?{by:meName()}:{})}];c.updatedAt=new Date().toISOString();L('log made on '+ds,put)(c);const [y,m,dd]=ds.split('-').map(Number);toast('Logged for '+new Date(y,m-1,dd).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))}
+function logPast(r,ds){const c=structuredClone(r);c.cookLog=[...(c.cookLog||[]),{date:ds,...(meName()?{by:meName()}:{}),...(dvBatch(r)?{dv:dvBatch(r)}:{})}];c.updatedAt=new Date().toISOString();L('log made on '+ds,put)(c);const [y,m,dd]=ds.split('-').map(Number);toast('Logged for '+new Date(y,m-1,dd).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))}
 
 /* ---------- made log: what was made per day / week / month ---------- */
 function lgRange(per,off){const d=new Date();d.setHours(0,0,0,0);let a,b,label;
@@ -2414,6 +2416,10 @@ document.addEventListener('input',e=>{const q=e.target.closest&&e.target.closest
 document.addEventListener('change',e=>{if(e.target.id!=='phin'||!e.target.files||!e.target.files[0])return;const f=e.target.files[0];e.target.value='';frImg(f)});
 const MORE='<button type="button" class="more\" data-more="1" aria-label="Show all options">⋯</button>';
 /* Literal drink value: standard drinks per serving. Cocktails 1.5 and shots 1 unless set (Gravy, 12/26/26) */
+const dvTxt=n=>(Math.round(n*100)/100)+' drink'+(n===1?'':'s');
+/* drinks in one batch as shown right now (Serves × Recipe size), stored on each Made entry */
+function dvBatch(r){const d=dvOf(r);return d?Math.round(d*(r.servings||1)*(S.mult||1)*100)/100:0}
+const dvEntry=(r,e)=>{if(!dvOf(r)&&!(e&&e.dv))return 0;return e&&isFinite(+e.dv)&&e.dv!==undefined?+e.dv:Math.round(dvOf(r)*(r.servings||1)*100)/100};
 function dvOf(r){if(!r||!DRINK(r.kind)||(r.na||[]).includes('drinkValue'))return 0;const n=Number(r.drinkValue);return r.drinkValue!==''&&r.drinkValue!=null&&isFinite(n)&&n>=0?n:(r.kind==='shot'?1:1.5)}
 function pick(r,k,label,list,o={}){
   const isNA=(r.na||[]).includes(k)||NONE.test(String(r[k]??'').trim()),cur=isNA?'':String(r[k]??''),lc=cur.toLowerCase();
@@ -2831,7 +2837,7 @@ function modal(html,kind){const m=$('#modal'),b=$('#mbox');b.innerHTML=html;m.cl
 function closeModal(){$('#modal').hidden=true}
 function filters(){
   const c=facetCounts();
-  modal(`<div class="mh"><h2>Filter</h2><button class="ib" data-act="close" aria-label="Close">✕</button></div>`+FACETS.map(([k,l])=>{const vs=[...c[k].entries()].sort((a,b)=>b[1]-a[1]);if(!vs.length)return'';const on=S.f[k]||new Set();return `<div class="fg"><h3>${l}</h3><div>${vs.slice(0,40).map(([v,n])=>`<button class="chip${on.has(v)?' on':''}" data-fk="${k}" data-v="${esc(v)}">${esc(v)}<b>${n}</b></button>`).join('')}</div></div>`}).join('')+(Object.keys(c).every(k=>!c[k].size)?'<p class="hint">Filters appear once recipes have a category, cuisine, spirit, method or tags.</p>':'')+`<div class="btns"><button class="btn pri" data-act="close">Show results</button><button class="btn" data-act="clearf">Clear filters</button></div>`);
+  modal(`<div class="mh"><h2>Filter</h2><button class="ib" data-act="close" aria-label="Close">✕</button></div>`+FACETS.map(([k,l])=>{const vs=[...c[k].entries()].sort(k==='dv'?(a,b)=>parseFloat(a[0])-parseFloat(b[0]):(a,b)=>b[1]-a[1]);if(!vs.length)return'';const on=S.f[k]||new Set();return `<div class="fg"><h3>${l}</h3><div>${vs.slice(0,40).map(([v,n])=>`<button class="chip${on.has(v)?' on':''}" data-fk="${k}" data-v="${esc(v)}">${esc(v)}<b>${n}</b></button>`).join('')}</div></div>`}).join('')+(Object.keys(c).every(k=>!c[k].size)?'<p class="hint">Filters appear once recipes have a category, cuisine, spirit, method or tags.</p>':'')+`<div class="btns"><button class="btn pri" data-act="close">Show results</button><button class="btn" data-act="clearf">Clear filters</button></div>`);
 }
 function measure(){const h=$('#top').offsetHeight;if(!h&&document.body.classList.contains('fs'))return;document.documentElement.style.setProperty('--toph',h+'px')}
 new ResizeObserver(measure).observe($('#top'));
@@ -3224,7 +3230,7 @@ document.addEventListener('click',async e=>{
     case 'undo':hstep(-1);break;
     case 'redo':hstep(1);break;
     case 'resetprog':{const rid=d.rid||S.sel,prev=PROG[rid]?structuredClone(PROG[rid]):null;if(prev)hrec({label:'reset progress',undo:()=>setProg(rid,prev),redo:()=>setProg(rid,null)})}if(d.rid&&d.rid!==S.sel){delete PROG[d.rid];try{localStorage.setItem('recipebox.prog',JSON.stringify(PROG))}catch(err){}renderList();toast('Progress reset');break}S.ing=new Set();S.done=new Set();saveProg();toast('Progress reset');document.querySelectorAll('#cardp .ing li.done,#cardp .steps li.done').forEach(x=>{x.classList.remove('done');x.setAttribute('aria-checked','false')});break;
-    case 'made':{{const bb=b.getBoundingClientRect();burst(bb.left+bb.width/2,bb.top+bb.height/2,false)}const rid=r.id,prev=PROG[rid]?structuredClone(PROG[rid]):null;await hbatch('I made this',async()=>{if(prev){hrec({label:'',undo:()=>setProg(rid,prev),redo:()=>setProg(rid,null)})}S.ing=new Set();S.done=new Set();saveProg();const c=structuredClone(r);c.cookLog=[...(c.cookLog||[]),{date:today(),at:new Date().toISOString(),...(meName()?{by:meName()}:{})}];c.updatedAt=new Date().toISOString();await put(c)});toast('Logged for '+today());break}
+    case 'made':{{const bb=b.getBoundingClientRect();burst(bb.left+bb.width/2,bb.top+bb.height/2,false)}const rid=r.id,prev=PROG[rid]?structuredClone(PROG[rid]):null;await hbatch('I made this',async()=>{if(prev){hrec({label:'',undo:()=>setProg(rid,prev),redo:()=>setProg(rid,null)})}S.ing=new Set();S.done=new Set();saveProg();const c=structuredClone(r);c.cookLog=[...(c.cookLog||[]),{date:today(),at:new Date().toISOString(),...(meName()?{by:meName()}:{}),...(dvBatch(r)?{dv:dvBatch(r)}:{})}];c.updatedAt=new Date().toISOString();await put(c)});toast('Logged for '+today());break}
     case 'fav':{if(!r.favorite){const bb=b.getBoundingClientRect();burst(bb.left+bb.width/2,bb.top+bb.height/2,false)}const c=structuredClone(r);c.favorite=!c.favorite;c.updatedAt=new Date().toISOString();L(c.favorite?'favorite':'unfavorite',put)(c);break}
     case 'del':if(b.dataset.arm){S.sel=null;go('');drop(r.id);toast('Deleted '+r.title+'. Undo brings it back.')}else{b.dataset.arm=1;b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Delete'}},3000)}break;
     case 'parse':{const t=$('#csvt').value;if(!t.trim()){toast('Paste some rows first');break}const tab=t.includes('\t');loadCSV(tab?Papa.unparse(t.split(/\r?\n/).map(l=>l.split('\t'))):t,'pasted rows');break}
