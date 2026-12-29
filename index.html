@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="config.js?v=1.56"></script>
+<script src="config.js?v=1.57"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -690,6 +690,7 @@ body.ro #ef .phf{display:none}
 .rdnote{margin:4px 0 16px}
 .ddv .dvt{display:block;font-size:12px;font-weight:600;color:var(--mute);margin-top:2px}
 .lkpick{margin-top:10px;border:1.5px solid var(--line);border-radius:12px;padding:10px;max-height:320px;overflow:auto}.lkq{width:100%;margin-bottom:8px}.lkgp{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.lkgl{width:100%;margin:2px 0 0;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}.lkgp [hidden]{display:none}
+.lgdvs{font-weight:600;font-size:13px;color:var(--mute);margin-left:auto;margin-right:10px;white-space:nowrap}.lgd h3 .lgdvs{margin:0}
 .rdet{margin:16px 0 0;border:1.5px solid var(--line);border-radius:14px;padding:0 14px}
 .rdet>summary{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;list-style:none;font-weight:700;font-size:16px}
 .rdet>summary::-webkit-details-marker{display:none}
@@ -1445,7 +1446,7 @@ function warn(t){const w=$('#warn');w.textContent=t||'';w.hidden=!t;measure()}
 /* ---------- Google Drive storage: all recipes live in one JSON file in the owner's Drive ----------
    Works like Budget Crisis: Google sign-in (drive.file permission only), changes show instantly,
    wait on the phone when offline, and are written to Drive in the background. */
-const APP_VERSION='1.56';
+const APP_VERSION='1.57';
 const CFG=window.RECIPE_CONFIG||{};
 const SCOPE='https://www.googleapis.com/auth/drive.file';
 const BOOK_PREFIX='Recipe Pal - ',FILE_NAME=BOOK_PREFIX+'My recipe book.json',OLD_FILE_NAMES=['My recipe book.json','Recipes Through Time data.json','Recipe Box data.json'],APP_TAG='recipes-through-time';
@@ -1815,6 +1816,7 @@ if(location.hostname==='127.0.0.1')window.__t={GD,put,grefresh,get recipes(){ret
 /* ---------- Settings › Update log + About ---------- */
 /* Newest first: [date, version, [what changed]]. Add one entry per release. */
 const CHANGELOG=[
+ ['12/29/26','1.57',['The Made log page now shows True drink values: the total standard drinks logged for the day, week or month, plus the drinks for each recipe and each day']],
  ['12/27/26','1.56',['The Made log now counts drinks for cocktails and shots: each entry shows how many drinks that batch was (Drink value × Serves × Recipe size), with a total at the top and in the Details summary','New filter: Drink value, so you can show only 1-drink or 1.5-drink recipes and so on']],
  ['12/26/26','1.55',['Fixed: choosing N/A for Literal drink value now sticks after saving, and the Drink value tile is hidden on that recipe','More drink value choices: 0.75, 1.25 and 1.75']],
  ['12/26/26','1.54',['Fixed: a sub-recipe whose main recipe is hidden by the list filter (like Rum and Coke, which goes with Steak, in the Cocktails view) no longer shows tucked under whatever recipe happens to be above it. It shows as a normal row with “for Steak” under its name','Adding a sub-recipe in Edit now opens a list you search and tap, instead of a drop-down that was easy to pick from by accident']],
@@ -2177,6 +2179,9 @@ function renderLog(p){
   const okKind=r=>L.kind==='all'?true:L.kind==='drinks'?DRINK(r.kind):!DRINK(r.kind);
   const ents=[];for(const r of recipes.values())if(okKind(r))for(const e of r.cookLog||[])if(e&&e.date>=R.a&&e.date<R.b)ents.push({r,e});
   const cnt=new Map();for(const {r} of ents)cnt.set(r.id,(cnt.get(r.id)||0)+1);
+  /* true drink values: standard drinks actually logged (Gravy, 12/29/26) */
+  const tdv=new Map(),dday=new Map();let tdvAll=0;for(const {r,e} of ents){const v=dvEntry(r,e);if(!v)continue;tdvAll+=v;tdv.set(r.id,(tdv.get(r.id)||0)+v);dday.set(e.date,(dday.get(e.date)||0)+v)}
+  const r2=n=>Math.round(n*100)/100;
   const top=[...cnt.entries()].sort((x,y)=>y[1]-x[1]||recipes.get(x[0]).title.localeCompare(recipes.get(y[0]).title));
   const days=new Map();for(const x of ents){if(!days.has(x.e.date))days.set(x.e.date,new Map());const m=days.get(x.e.date);m.set(x.r.id,(m.get(x.r.id)||0)+1)}
   const dl=ds=>{const [y,mo,da]=ds.split('-').map(Number);return new Date(y,mo-1,da).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})};
@@ -2187,9 +2192,9 @@ function renderLog(p){
     <h1>Made log</h1>
     <div class="lgf"><div class="pg">${chip('lgper','day','Day',L.per)}${chip('lgper','week','Week',L.per)}${chip('lgper','month','Month',L.per)}</div><div class="pg">${chip('lgkind','drinks','Drinks',L.kind)}${chip('lgkind','food','Food',L.kind)}${chip('lgkind','all','All',L.kind)}</div></div>
     <div class="lgn"><button class="ib" data-lgnav="-1" aria-label="Earlier">‹</button><strong>${esc(R.label)}</strong><button class="ib" data-lgnav="1" aria-label="Later"${L.off>=0?' disabled':''}>›</button></div>
-    ${ents.length?`<div class="lgs"><div><b>${ents.length}</b><span>${ents.length===1?noun.replace(/e?s$/,'')+' made':noun+' made'}</span></div><div><b>${cnt.size}</b><span>different</span></div>${L.per!=='day'?`<div><b>${days.size}</b><span>day${days.size===1?'':'s'}</span></div>`:''}</div>
-    <h2>Most made</h2><ul class="lgt">${top.map(([id,n])=>{const r=recipes.get(id);return `<li><button class="lgr k-${r.kind}" data-open="${esc(id)}"><span>${esc(r.title)}</span><b>×${n}</b></button></li>`}).join('')}</ul>
-    ${L.per!=='day'?`<h2>By day</h2>${[...days.entries()].sort((x,y)=>y[0].localeCompare(x[0])).map(([ds,m])=>`<div class="lgd"><h3>${esc(dl(ds))}</h3><div class="lgdc">${[...m.entries()].map(([id,n])=>{const r=recipes.get(id);return `<button class="lkc k-${r.kind}" data-open="${esc(id)}">${esc(r.title)}${n>1?' ×'+n:''}</button>`}).join('')}</div></div>`).join('')}`:''}`
+    ${ents.length?`<div class="lgs"><div><b>${ents.length}</b><span>${ents.length===1?noun.replace(/e?s$/,'')+' made':noun+' made'}</span></div><div><b>${cnt.size}</b><span>different</span></div>${tdvAll?`<div class="lgtdv"><b>${r2(tdvAll)}</b><span>true drink value${r2(tdvAll)===1?'':'s'}</span></div>`:''}${L.per!=='day'?`<div><b>${days.size}</b><span>day${days.size===1?'':'s'}</span></div>`:''}</div>
+    <h2>Most made</h2><ul class="lgt">${top.map(([id,n])=>{const r=recipes.get(id);return `<li><button class="lgr k-${r.kind}" data-open="${esc(id)}"><span>${esc(r.title)}</span>${tdv.get(id)?`<small class="lgdvs">${r2(tdv.get(id))} drink${r2(tdv.get(id))===1?'':'s'}</small>`:''}<b>×${n}</b></button></li>`}).join('')}</ul>
+    ${L.per!=='day'?`<h2>By day</h2>${[...days.entries()].sort((x,y)=>y[0].localeCompare(x[0])).map(([ds,m])=>`<div class="lgd"><h3>${esc(dl(ds))}${dday.get(ds)?`<small class="lgdvs"> · ${r2(dday.get(ds))} true drink value${r2(dday.get(ds))===1?'':'s'}</small>`:''}</h3><div class="lgdc">${[...m.entries()].map(([id,n])=>{const r=recipes.get(id);return `<button class="lkc k-${r.kind}" data-open="${esc(id)}">${esc(r.title)}${n>1?' ×'+n:''}</button>`}).join('')}</div></div>`).join('')}`:''}`
     :`<div class="empty" style="margin-top:14px"><h2>Nothing logged</h2><p>No ${noun} were logged for ${esc(R.label.toLowerCase())}. Tap “Made today” on a recipe to log it.</p></div>`}
   </section>`;
 }
