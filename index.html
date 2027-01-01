@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="config.js?v=1.60"></script>
+<script src="config.js?v=1.61"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -690,7 +690,7 @@ body.ro #ef .phf{display:none}
 .rdnote{margin:4px 0 16px}
 .ddv .dvt{display:block;font-size:12px;font-weight:600;color:var(--mute);margin-top:2px}
 .lkpick{margin-top:10px;border:1.5px solid var(--line);border-radius:12px;padding:10px;max-height:320px;overflow:auto}.lkq{width:100%;margin-bottom:8px}.lkgp{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.lkgl{width:100%;margin:2px 0 0;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}.lkgp [hidden]{display:none}
-.lgwho{flex-wrap:wrap}.lgpp .lgr{border-left-color:var(--mute)}
+.lgwho{flex-wrap:wrap}.lglim{margin:4px 0 10px;text-align:center}.lglimn{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--chip,rgba(0,0,0,.06));font-weight:700;font-size:14px;color:var(--ink)}.lglim .lglimn{font-size:16px;padding:6px 14px}.lglimn.over{background:#b3261e;color:#fff}.lgd h3 .lglimn{font-size:12px;margin-left:6px;vertical-align:1px}.lgpp .lgr{border-left-color:var(--mute)}
 .lgdvs{font-weight:600;font-size:13px;color:var(--mute);margin-left:auto;margin-right:10px;white-space:nowrap}.lgd h3 .lgdvs{margin:0}
 .rdet{margin:16px 0 0;border:1.5px solid var(--line);border-radius:14px;padding:0 14px}
 .rdet>summary{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;list-style:none;font-weight:700;font-size:16px}
@@ -1447,7 +1447,7 @@ function warn(t){const w=$('#warn');w.textContent=t||'';w.hidden=!t;measure()}
 /* ---------- Google Drive storage: all recipes live in one JSON file in the owner's Drive ----------
    Works like Budget Crisis: Google sign-in (drive.file permission only), changes show instantly,
    wait on the phone when offline, and are written to Drive in the background. */
-const APP_VERSION='1.60';
+const APP_VERSION='1.61';
 const CFG=window.RECIPE_CONFIG||{};
 const SCOPE='https://www.googleapis.com/auth/drive.file';
 const BOOK_PREFIX='Recipe Pal - ',FILE_NAME=BOOK_PREFIX+'My recipe book.json',OLD_FILE_NAMES=['My recipe book.json','Recipes Through Time data.json','Recipe Box data.json'],APP_TAG='recipes-through-time';
@@ -1817,6 +1817,7 @@ if(location.hostname==='127.0.0.1')window.__t={GD,put,grefresh,get recipes(){ret
 /* ---------- Settings › Update log + About ---------- */
 /* Newest first: [date, version, [what changed]]. Add one entry per release. */
 const CHANGELOG=[
+ ['1/1/27','1.61',['New in Settings: Daily drink limit. Pick Male (2 a day), Female (1 a day) or Don’t track. It’s saved only on this device','With a limit set, the Made log shows your drinks against it, like “You: 1.5 of 2 today”, and marks any day you went over']],
  ['12/29/26','1.60',['Removed App full screen and Always open full screen. The app never switches the browser to full screen anymore']],
  ['12/29/26','1.59',['A recipe’s full-screen button now fills just the app window. It no longer switches the browser to full screen. Use the back gesture, Esc or the ✕ to leave it']],
  ['12/29/26','1.58',['The Made log page can now show one person at a time: tap Everyone or a name. With Everyone, a new By person list shows how many each person made and their true drink values. Tap a name there to see just theirs']],
@@ -2153,6 +2154,11 @@ function fitDials(){const g=document.querySelector('#cardp .dials');if(!g)return
 
 /* log a make on an earlier day (forgot to tap Made today) */
 /* who tapped Made today: the GitHub version knows from your Google sign-in (Gravy, 12/24/26) */
+/* daily drink limit, kept only on this device (Gravy, 1/1/27): Male 2, Female 1, or Don't track */
+let DLIM='';try{DLIM=localStorage.getItem('recipebox.dlim')||''}catch(e){}
+const dlimN=()=>DLIM==='m'?2:DLIM==='f'?1:0;
+const isMine=e=>{const me=meName();return me?(e.by||'')===me:!(e.by||'').trim()};
+function myDrinks(ds){let t=0;for(const r of recipes.values())for(const e of r.cookLog||[])if(e&&e.date===ds&&isMine(e))t+=dvEntry(r,e);return Math.round(t*100)/100}
 const meName=()=>{try{return String(window.__me||'').slice(0,40)}catch(e){return ''}};
 const logDate=ds=>{const [y,m,d]=String(ds).split('-').map(Number);const t=new Date(y,m-1,d);return isNaN(t)?ds:t.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',...(y!==new Date().getFullYear()?{year:'numeric'}:{})})};
 /* public / private recipes (Gravy, 12/25/26). Private recipes are hidden in the app from everyone the book is shared with, except
@@ -2188,6 +2194,8 @@ function renderLog(p){
   const who=L.who||'*';const ents=who==='*'?allEnts:allEnts.filter(x=>whoOf(x.e)===who);
   const pname=w=>w===NOBODY?'No name':w;
   const plist=[...people.entries()].sort((a,b)=>(a[0]===NOBODY)-(b[0]===NOBODY)||b[1].n-a[1].n||a[0].localeCompare(b[0]));
+  const LIM=dlimN(),me=meName(),meKey=me||NOBODY,showLim=LIM&&L.kind!=='food'&&(who==='*'||who===meKey);
+  const limTxt=(n,tail)=>`<span class="lglimn${n>LIM?' over':''}">You: ${r2(n)} of ${LIM}${tail||''}${n>LIM?' · over':''}</span>`;
   const pnames=[...new Set([...plist.map(x=>x[0]),...(who!=='*'?[who]:[])])];
   const cnt=new Map();for(const {r} of ents)cnt.set(r.id,(cnt.get(r.id)||0)+1);
   /* true drink values: standard drinks actually logged (Gravy, 12/29/26) */
@@ -2203,10 +2211,11 @@ function renderLog(p){
     <h1>Made log</h1>
     <div class="lgf"><div class="pg">${chip('lgper','day','Day',L.per)}${chip('lgper','week','Week',L.per)}${chip('lgper','month','Month',L.per)}</div><div class="pg">${chip('lgkind','drinks','Drinks',L.kind)}${chip('lgkind','food','Food',L.kind)}${chip('lgkind','all','All',L.kind)}</div>${pnames.length>1||who!=='*'||(pnames.length===1&&pnames[0]!==NOBODY)?`<div class="pg lgwho">${chip('lgwho','*','Everyone',who)}${pnames.map(w=>chip('lgwho',esc(w),esc(pname(w)),who)).join('')}</div>`:''}</div>
     <div class="lgn"><button class="ib" data-lgnav="-1" aria-label="Earlier">‹</button><strong>${esc(R.label)}</strong><button class="ib" data-lgnav="1" aria-label="Later"${L.off>=0?' disabled':''}>›</button></div>
+    ${showLim&&L.per==='day'?`<p class="lglim">${limTxt(myDrinks(R.a),R.a===today()?' today':' that day')}</p>`:''}
     ${ents.length?`<div class="lgs"><div><b>${ents.length}</b><span>${ents.length===1?noun.replace(/e?s$/,'')+' made':noun+' made'}</span></div><div><b>${cnt.size}</b><span>different</span></div>${tdvAll?`<div class="lgtdv"><b>${r2(tdvAll)}</b><span>true drink value${r2(tdvAll)===1?'':'s'}</span></div>`:''}${L.per!=='day'?`<div><b>${days.size}</b><span>day${days.size===1?'':'s'}</span></div>`:''}</div>
     ${who==='*'&&people.size>1?`<h2>By person</h2><ul class="lgt lgpp">${plist.map(([w,v])=>`<li><button class="lgr" data-lgwho="${esc(w)}"><span>${esc(pname(w))}</span>${v.dv?`<small class="lgdvs">${r2(v.dv)} true drink value${r2(v.dv)===1?'':'s'}</small>`:''}<b>×${v.n}</b></button></li>`).join('')}</ul>`:''}
     <h2>Most made</h2><ul class="lgt">${top.map(([id,n])=>{const r=recipes.get(id);return `<li><button class="lgr k-${r.kind}" data-open="${esc(id)}"><span>${esc(r.title)}</span>${tdv.get(id)?`<small class="lgdvs">${r2(tdv.get(id))} drink${r2(tdv.get(id))===1?'':'s'}</small>`:''}<b>×${n}</b></button></li>`}).join('')}</ul>
-    ${L.per!=='day'?`<h2>By day</h2>${[...days.entries()].sort((x,y)=>y[0].localeCompare(x[0])).map(([ds,m])=>`<div class="lgd"><h3>${esc(dl(ds))}${dday.get(ds)?`<small class="lgdvs"> · ${r2(dday.get(ds))} true drink value${r2(dday.get(ds))===1?'':'s'}</small>`:''}</h3><div class="lgdc">${[...m.entries()].map(([id,n])=>{const r=recipes.get(id);return `<button class="lkc k-${r.kind}" data-open="${esc(id)}">${esc(r.title)}${n>1?' ×'+n:''}</button>`}).join('')}</div></div>`).join('')}`:''}`
+    ${L.per!=='day'?`<h2>By day</h2>${[...days.entries()].sort((x,y)=>y[0].localeCompare(x[0])).map(([ds,m])=>`<div class="lgd"><h3>${esc(dl(ds))}${dday.get(ds)?`<small class="lgdvs"> · ${r2(dday.get(ds))} true drink value${r2(dday.get(ds))===1?'':'s'}</small>`:''}${showLim&&myDrinks(ds)?` ${limTxt(myDrinks(ds))}`:''}</h3><div class="lgdc">${[...m.entries()].map(([id,n])=>{const r=recipes.get(id);return `<button class="lkc k-${r.kind}" data-open="${esc(id)}">${esc(r.title)}${n>1?' ×'+n:''}</button>`}).join('')}</div></div>`).join('')}`:''}`
     :`<div class="empty" style="margin-top:14px"><h2>Nothing logged</h2><p>No ${noun} were logged${who!=='*'?' by '+esc(pname(who)):''} for ${esc(R.label.toLowerCase())}. Tap “Made today” on a recipe to log it.</p></div>`}
   </section>`;
 }
@@ -2661,6 +2670,7 @@ function tools(){
   <div class="sw"><span>Recipe list text size</span>${stepper('l',pct(ZL),zi(ZL),ZOOMS.length)}</div>
   <div class="sw"><span>Recipe text size</span>${stepper('r',pct(ZM),zi(ZM),ZOOMS.length)}</div>
   <div class="sw"><span>Ingredient text size</span>${stepper('i',pct(IFS/20),ii,IFSZ.length)}</div>
+  <div class="sw"><span>Daily drink limit</span><select id="dlimsel" aria-label="Daily drink limit, saved on this device only"><option value=""${!DLIM?' selected':''}>Don’t track</option><option value="m"${DLIM==='m'?' selected':''}>Male · 2 a day</option><option value="f"${DLIM==='f'?' selected':''}>Female · 1 a day</option></select></div>
   <div class="sw"><span>Timer sound</span><select id="tsnd" aria-label="Timer sound">${SOUNDS.map(([id,n])=>`<option value="${id}"${id===SND?' selected':''}>${n}</option>`).join('')}</select><button class="btn sm tsb" data-act="tsound" aria-label="Test the timer sound">Test</button></div>
   ${sw('Moving backgrounds (battery)',!document.documentElement.classList.contains('noanim'),'noanim')}
   ${sw('Recipe on the left, list on the right',document.body.classList.contains('swaps'),'swap')}
@@ -2904,7 +2914,8 @@ function beep(which){if(!actx)return;try{const t0=actx.currentTime+.01,w=which||
   else if(w==='buzz'){tone('sawtooth',196,t0,.55,.12,.01);tone('square',98,t0,.55,.06,.01)}
   else{for(let i=0;i<3;i++){const o=actx.createOscillator(),g=actx.createGain();o.type='square';o.frequency.value=i===2?1320:880;g.gain.setValueAtTime(0,t0+i*.22);g.gain.linearRampToValueAtTime(.18,t0+i*.22+.01);g.gain.linearRampToValueAtTime(0,t0+i*.22+.16);o.connect(g).connect(actx.destination);o.start(t0+i*.22);o.stop(t0+i*.22+.18)}}
 }catch(e){}}
-document.addEventListener('change',e=>{if(e.target&&e.target.id==='tsnd'){SND=e.target.value;try{localStorage.setItem('recipebox.sound',SND)}catch(err){}unlockAudio();setTimeout(()=>beep(SND),60)}});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='dlimsel'){DLIM=e.target.value;try{DLIM?localStorage.setItem('recipebox.dlim',DLIM):localStorage.removeItem('recipebox.dlim')}catch(err){}if(S.view==='log'||document.querySelector('.lgc'))renderCard();return}
+  if(e.target&&e.target.id==='tsnd'){SND=e.target.value;try{localStorage.setItem('recipebox.sound',SND)}catch(err){}unlockAudio();setTimeout(()=>beep(SND),60)}});
 function addTimer(ms,label){unlockAudio();TM.push({id:uid(),label:label||'Timer',dur:ms,end:Date.now()+ms,left:ms,state:'run'});saveTM();renderTimers();toast('Timer started: '+fmtLabel(ms))}
 let tmOpen=false;
 const tmSum=()=>{const run=TM.filter(t=>t.state==='run'),done=TM.filter(t=>t.state==='done'),soon=run.slice().sort((a,b)=>a.end-b.end)[0];return done.length?`${done.length} done! Tap to stop`:soon?`${fmt(leftOf(soon))}${run.length>1?' · '+run.length+' running':''}`:TM.length?`${TM.length} paused`:'Tap to set one'};
